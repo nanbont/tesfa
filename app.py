@@ -45,6 +45,7 @@ st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Noto+Sans+Ethiopic:wght@600&display=swap');
 html, body, [class*="css"], .stMarkdown, button, input, textarea {font-family: Inter, system-ui, sans-serif;}
 .block-container {max-width: 1140px; padding-top: 1.2rem;}
+.st-key-tts {margin-top:-6px;} .st-key-tts audio {height:34px;}
 h1, h2, h3, h4 {font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.01em;}
 .t-head {display:flex; align-items:center; justify-content:space-between; padding:6px 0 18px; border-bottom:1px solid #E3E6EE; margin-bottom:24px;}
 .t-logo {display:flex; align-items:center; gap:12px;}
@@ -95,6 +96,11 @@ def go(page: str, **kw):
 
 BUSY = "The AI is busy right now. Nothing you wrote is lost. Please try again in a moment."
 log = logging.getLogger("tesfa")
+if not log.handlers:  # show model timings in the terminal, e.g. "gemini:gemini-3.8-flash answered in 2.31 s"
+    _h = logging.StreamHandler()
+    _h.setFormatter(logging.Formatter("%(asctime)s  %(message)s", "%H:%M:%S"))
+    log.addHandler(_h)
+    log.setLevel(logging.INFO)
 
 
 def safely(action, *args, message: str = BUSY):
@@ -254,20 +260,24 @@ def page_practice():
         if VOICE_ON and last and st.session_state.spoken != len(turns):
             st.session_state.spoken = len(turns)
             try:
-                st.audio(voice.speak(last), format="audio/mp3", autoplay=True)
+                sound = voice.speak(last)
+                with st.container(key="tts"):
+                    st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
+                    st.audio(sound, format="audio/mp3", autoplay=True)
             except Exception:
-                pass  # no sound available: the caption is still shown
+                log.exception("Text to speech failed")  # the caption is still shown
         st.write("")
         if partner.finished:
             st.success("The conversation is over.")
             st.button("Get my feedback", type="primary", on_click=finish, use_container_width=True)
         else:
             answer = None
-            audio = st.audio_input("Press the mic and answer out loud")
-            if audio is not None and audio != st.session_state.last_audio:
-                st.session_state.last_audio = audio
+            # a fresh recorder for every turn, so an old recording is never sent twice
+            audio = st.audio_input("Press the mic to start. Press it again to stop and send.", key=f"mic_{len(turns)}")
+            if audio is not None and audio.file_id != st.session_state.last_audio:
+                st.session_state.last_audio = audio.file_id
                 if VOICE_IN:
-                    with st.spinner("Listening..."):
+                    with st.spinner("Writing down what you said..."):
                         _, answer = safely(voice.transcribe, audio.getvalue(),
                                            message="I could not hear that recording. Please record again, or type your answer.")
                     if not answer:

@@ -35,7 +35,7 @@ class FakeClient:
 
 def make(clients, fallbacks=()):
     cfg = ModelConfig("gemini", "main-model", 0.7, list(fallbacks))
-    return ChatModel(cfg, client_factory=lambda provider: clients[provider], sleep=lambda s: None)
+    return ChatModel(cfg, client_factory=lambda provider, timeout=60: clients[provider], sleep=lambda s: None)
 
 
 def test_busy_server_is_retried():
@@ -88,3 +88,40 @@ def test_fallback_setting_is_parsed():
     assert parse_fallbacks("gemini:a-model, nebius:org/b-model") == [("gemini", "a-model"), ("nebius", "org/b-model")]
     with pytest.raises(ValueError):
         parse_fallbacks("unknown:x")
+
+
+class RecordingClient(FakeClient):
+    """Also remembers the settings each request was sent with."""
+
+    def create(self, **kwargs):
+        self.last_kwargs = kwargs
+        return super().create(**kwargs)
+
+
+def test_partner_thinks_little_and_judge_keeps_default(monkeypatch):
+    from tesfa.llm import config_from_env
+    monkeypatch.setenv("PARTNER_PROVIDER", "gemini")
+    monkeypatch.setenv("JUDGE_PROVIDER", "gemini")
+    partner, judge_cfg = config_from_env("PARTNER"), config_from_env("JUDGE")
+    assert (partner.reasoning, partner.timeout) == ("low", 20.0)
+    assert (judge_cfg.reasoning, judge_cfg.timeout) == (None, 60.0)
+
+
+def test_thinking_level_is_sent_to_gemini_only():
+    gemini, nebius = RecordingClient(["hi"]), RecordingClient(["hi"])
+    cfg = ModelConfig("gemini", "g", 0.7, [], reasoning="low")
+    ChatModel(cfg, client_factory=lambda p, t=60: gemini, sleep=lambda s: None).chat([])
+    assert gemini.last_kwargs["reasoning_effort"] == "low"
+    cfg = ModelConfig("nebius", "n", 0.7, [], reasoning="low")
+    ChatModel(cfg, client_factory=lambda p, t=60: nebius, sleep=lambda s: None).chat([])
+    assert "reasoning_effort" not in nebius.last_kwargs
+
+
+def test_voice_uses_the_reliable_path():
+    from tesfa import voice
+    client = RecordingClient([Busy(), "um I built the login page"])
+    cfg = ModelConfig("gemini", "voice-model", 0.0, [], reasoning="low", timeout=20)
+    model = ChatModel(cfg, client_factory=lambda p, t=60: client, sleep=lambda s: None)
+    assert voice.transcribe(b"RIFF fake wav", model) == "um I built the login page"
+    sent = client.last_kwargs["messages"][0]["content"]
+    assert sent[1]["type"] == "input_audio" and sent[1]["input_audio"]["format"] == "wav"
