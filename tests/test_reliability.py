@@ -125,3 +125,22 @@ def test_voice_uses_the_reliable_path():
     assert voice.transcribe(b"RIFF fake wav", model) == "um I built the login page"
     sent = client.last_kwargs["messages"][0]["content"]
     assert sent[1]["type"] == "input_audio" and sent[1]["input_audio"]["format"] == "wav"
+
+
+class QuotaUsed(Exception):
+    status_code = 429
+
+
+def test_used_up_quota_skips_to_next_model_without_retries():
+    main = FakeClient([QuotaUsed()])
+    backup = FakeClient(["from backup"])
+    clients = {"gemini": None}
+    cfg = ModelConfig("gemini", "main", 0.7, [("nebius", "backup")])
+    m = ChatModel(cfg, client_factory=lambda p, t=60: {"gemini": main, "nebius": backup}[p], sleep=lambda s: None)
+    assert m.chat([]) == "from backup" and main.calls == 1
+
+
+def test_last_model_still_retries_on_quota():
+    only = FakeClient([QuotaUsed(), "ok"])
+    m = make({"gemini": only})
+    assert m.chat([]) == "ok" and only.calls == 2
