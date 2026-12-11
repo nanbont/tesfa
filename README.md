@@ -103,7 +103,7 @@ python -m pytest
 
 The main question: **can an LLM judge, using a fixed rubric, score interview answers consistently and in line with human raters?**
 
-The rubric, the plan and the test answers are written and frozen **before** the judge is run on them, and every result is reported, including failures. Tests include judge vs human agreement (exact, within one point, weighted kappa), human vs human agreement, consistency over repeated runs, ranking of answers of known quality, length bias, invented quotes, and whether the partner stays in role.
+The rubric, the plan, the test answers and the final model choices **will be frozen in one commit before** the judge is run on them, and every result will be reported, including failures. They are still drafts: the known-quality test answers and the practice round with a second rater come first. Tests include judge vs human agreement (exact, within one point, weighted kappa), human vs human agreement, consistency over repeated runs, ranking of answers of known quality, length bias, invented quotes, and whether the partner stays in role.
 
 See [`evaluation/PLAN.md`](evaluation/PLAN.md), [`evaluation/RUBRIC.md`](evaluation/RUBRIC.md) and [`evaluation/PERSONAS.md`](evaluation/PERSONAS.md) (drafts, frozen after the practice round).
 
