@@ -33,21 +33,25 @@ The idea also comes from my critical review in this course. A cue does not mean 
 | **Job interview prep** | Paste your CV and the job ad. Choose an HR screening call, a behavioural interview or a one-way AI interview. The questions are tailored to your CV and the role. |
 | **Any conversation** | Describe your situation: a meeting with your professor, asking for a deadline extension, speaking at a community meeting. Tesfa builds the scenario and plays the other person. |
 | **Prep sheet** | Before you practise: the context, the likely questions, what to say, what to avoid, and how to prepare (for example, timed coding practice when the job ad suggests a technical interview). |
-| **Voice practice** *(experimental)* | Answer out loud with the mic. The other person replies by voice, with live captions. Typing works too. Voice is built but not yet tested end to end. |
+| **Voice practice** | Answer out loud with the mic. The other person replies by voice, with live captions. Typing works too. Voice works end to end; response speed is being improved. |
 | **Honest feedback** | A separate AI judge scores you on a fixed rubric, quotes your own words, and checks that every quote really appears in what you said. |
 | **Try again** | Practise again and compare your attempts on the same criteria. |
 
 ## 📸 Screens
 
-| Prepare | Prep sheet |
+Real screenshots of one practice session with a live Gemini model, using the fictional candidate Lena Horvat and a fictional job ad (Adria Apps). The answers were spoken into the mic.
+
+| Prepare | Prep sheet, tailored to the CV and job ad |
 |---|---|
 | ![Setup](docs/images/2-setup.png) | ![Prep sheet](docs/images/3-prep.png) |
 
-| Practise by voice | Feedback |
+| Practise by voice: the interviewer follows up on vague answers | Feedback on the fixed rubric |
 |---|---|
 | ![Practice](docs/images/4-practice.png) | ![Feedback](docs/images/5-feedback.png) |
 
-*These screenshots show the app in demo mode (no AI model connected), so the questions and scores are scripted placeholders. With a model connected, the prep sheet and the feedback are generated from your own CV, job ad and answers.*
+![Feedback tips with quotes from the spoken answers](docs/images/6-feedback-tips.png)
+
+*Every tip quotes the user's own words, taken from the transcript of the spoken answers. The first tests also show where the judge still needs work (for example, scores that are too generous for vague answers). This is measured in the evaluation.*
 
 ## ⚙️ How it works
 
@@ -126,8 +130,9 @@ See [`evaluation/PLAN.md`](evaluation/PLAN.md), [`evaluation/RUBRIC.md`](evaluat
 - [x] Prep sheet with the context questions
 - [x] Partner and judge, with the quote check
 - [x] Voice-first practice screen, demo mode and tests
-- [ ] Connect and compare real models (partner and judge)
-- [ ] Voice tested end to end
+- [x] First full session with a live Gemini model, by voice
+- [ ] Faster turns (lower thinking for the partner, lighter transcription model)
+- [ ] Compare models for the partner and the judge
 - [ ] Evaluation runs and pilot with students
 - [ ] Online deployment
 - [ ] More languages: Italian and Amharic (exploratory)
