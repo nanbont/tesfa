@@ -6,6 +6,7 @@ Run with:  streamlit run app.py
 """
 
 import html
+import logging
 import os
 
 import streamlit as st
@@ -92,11 +93,27 @@ def go(page: str, **kw):
     st.session_state.update(page=page, **kw)
 
 
+BUSY = "The AI is busy right now. Nothing you wrote is lost. Please try again in a moment."
+log = logging.getLogger("tesfa")
+
+
+def safely(action, *args, message: str = BUSY):
+    """Run a step that needs the AI model. If it fails, show a friendly note instead of an error page."""
+    try:
+        return True, action(*args)
+    except Exception:  # noqa: BLE001 - the user must never see a crash page
+        log.exception("Model step failed")  # full details stay in the terminal for the developer
+        st.session_state.notice = message
+        return False, None
+
+
 def header():
     pill = "<span class='t-pill'>Demo mode · no AI model connected</span>" if DEMO else ""
     st.markdown(f"""<div class='t-head'><div class='t-logo'><div class='t-mark'>ተስፋ</div>
       <div><div class='t-name'>Tesfa</div><div class='t-sub'>ተስፋ means hope · practise the conversation before it happens</div></div>
       </div>{pill}</div>""", unsafe_allow_html=True)
+    if st.session_state.get("notice"):
+        st.warning(st.session_state.pop("notice"), icon="⏳")
 
 
 # ---------- pages ----------
@@ -144,7 +161,7 @@ def page_setup_interview():
     c1, c2 = st.columns([1, 3])
     c1.button("← Back", on_click=go, args=("home",), use_container_width=True)
     if c2.button("Prepare me", type="primary", use_container_width=True, disabled=not (cv.strip() and ad.strip())):
-        start_prep(with_context(INTERVIEWS[choice], cv, ad))
+        ok, _ = safely(start_prep, with_context(INTERVIEWS[choice], cv, ad))
         st.rerun()
 
 
@@ -163,9 +180,10 @@ def page_setup_custom():
     c1.button("← Back", on_click=go, args=("home",), use_container_width=True)
     if c2.button("Prepare me", type="primary", use_container_width=True, disabled=not (situation.strip() and goal.strip())):
         with st.spinner("Building your scenario..."):
-            scenario = build_custom(situation, other, goal, feeling,
-                                    model(PARTNER_CFG, [demo.custom_reply(situation, other, goal)]))
-        start_prep(scenario)
+            ok, scenario = safely(lambda: build_custom(situation, other, goal, feeling,
+                                  model(PARTNER_CFG, [demo.custom_reply(situation, other, goal)])))
+        if ok:
+            safely(start_prep, scenario)
         st.rerun()
 
 
@@ -208,10 +226,12 @@ def page_prep():
 
 
 def start_practice():
-    s = st.session_state.scenario
-    partner = Partner(s, model(PARTNER_CFG, demo.partner_replies(s)))
-    partner.start()
-    go("practice", partner=partner, spoken=0, last_audio=None)
+    def begin():
+        s = st.session_state.scenario
+        partner = Partner(s, model(PARTNER_CFG, demo.partner_replies(s)))
+        partner.start()
+        go("practice", partner=partner, spoken=0, last_audio=None, pending=None)
+    safely(begin)
 
 
 def page_practice():
@@ -248,13 +268,23 @@ def page_practice():
                 st.session_state.last_audio = audio
                 if VOICE_IN:
                     with st.spinner("Listening..."):
-                        answer = voice.transcribe(audio.getvalue())
+                        _, answer = safely(voice.transcribe, audio.getvalue(),
+                                           message="I could not hear that recording. Please record again, or type your answer.")
+                    if not answer:
+                        st.rerun()
                 else:
                     st.info("Voice answers need a model key. In demo mode, type your answer below.")
+            pending = st.session_state.get("pending")
+            if pending:
+                st.info(f"Your last answer was not sent yet: “{pending}”")
+                if st.button("Send it again", type="primary"):
+                    answer = pending
             typed = st.chat_input("...or type your answer")
             answer = answer or typed
             if answer:
-                partner.answer(answer)
+                with st.spinner(f"{p['name']} is thinking..."):
+                    ok, _ = safely(partner.answer, answer)
+                st.session_state.pending = None if ok else answer
                 st.rerun()
     with side:
         lines = "".join(
@@ -271,10 +301,17 @@ def page_practice():
 def finish():
     s, partner = st.session_state.scenario, st.session_state.partner
     transcript = partner.transcript()
-    fb = judge(s, transcript, model(JUDGE_CFG, [demo.judge_reply(s, transcript)]))
+    ok, fb = safely(lambda: judge(s, transcript, model(JUDGE_CFG, [demo.judge_reply(s, transcript)])),
+                    message="The feedback could not be prepared right now. Your conversation is saved here. "
+                            "Please press the feedback button again in a moment.")
+    if not ok:
+        return  # stay on the practice page with the conversation intact
     st.session_state.attempts.append(fb)
-    save_session(s["id"], len(st.session_state.attempts), transcript, fb,
-                 {"partner": vars(PARTNER_CFG), "judge": vars(JUDGE_CFG)})
+    try:
+        save_session(s["id"], len(st.session_state.attempts), transcript, fb,
+                     {"partner": vars(PARTNER_CFG), "judge": vars(JUDGE_CFG)})
+    except OSError:
+        log.exception("Could not write the session log")  # logging must never block the user
     go("feedback")
 
 

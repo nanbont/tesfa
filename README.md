@@ -74,6 +74,7 @@ The idea also comes from my critical review in this course. A cue does not mean 
 - **Two separate AI roles.** The partner only plays the person. The judge only scores. This keeps the partner in role and the scoring consistent.
 - **Fairness rule.** Grammar, accent and fluency are not scored unless they stop the meaning. Many users, including the author, speak English as a second language.
 - **Switchable models.** Gemini and Nebius Token Factory (open models such as NVIDIA Nemotron, Llama and Qwen) both offer an OpenAI-compatible API, so one setting changes the model. The judge uses a different model family from the partner.
+- **Never breaks on a busy server.** A busy or slow model is retried with growing waits, then backup models take over (another Gemini model, then Nebius). If every model is down, the user sees a short friendly note, keeps everything they wrote, and can send it again.
 - **Privacy.** CVs and audio are never saved. Only text transcripts are logged, for testing.
 
 ## 🚀 Run it

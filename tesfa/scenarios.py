@@ -8,7 +8,7 @@ the same shape, so the rest of the app treats both the same way.
 import json
 from pathlib import Path
 
-from .llm import ChatModel, extract_json
+from .llm import ChatModel, ModelUnavailable, chat_json
 
 SCENARIO_DIR = Path(__file__).resolve().parent.parent / "scenarios"
 REQUIRED_KEYS = {"id", "title", "partner", "goal", "questions", "rubric"}
@@ -61,7 +61,10 @@ Return ONLY JSON:
 {{"title": "<short title>",
   "partner": {{"name": "<a first name>", "role": "<who they are, one line>", "mood": "<how they behave, realistic, one line>"}},
   "questions": ["<4 things this person would realistically say or ask, in order, each one sentence>"]}}"""
-    data = extract_json(model.chat([{"role": "user", "content": prompt}]))
+    data, _ = chat_json(model, [{"role": "user", "content": prompt}])
+    partner = data.get("partner") or {}
+    if not data.get("questions") or not all(partner.get(k) for k in ("name", "role", "mood")):
+        raise ModelUnavailable("The model returned an incomplete scenario.")
     scenario = {
         "id": "custom",
         "kind": "custom",

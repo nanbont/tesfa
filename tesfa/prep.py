@@ -6,7 +6,7 @@ of a body-language podcast: the same cue can mean different things in
 different contexts, so good communication starts by reading the context.
 """
 
-from .llm import ChatModel, extract_json
+from .llm import ChatModel, chat_json
 
 
 def build_prompt(scenario: dict) -> str:
@@ -35,7 +35,7 @@ Base everything on the information given. Do not invent facts about the user."""
 
 
 def make_prep_sheet(scenario: dict, model: ChatModel) -> dict:
-    data = extract_json(model.chat([{"role": "user", "content": build_prompt(scenario)}]))
+    data, _ = chat_json(model, [{"role": "user", "content": build_prompt(scenario)}])
     ctx = data.get("context", {})
     return {
         "context": {k: str(ctx.get(k, "")) for k in ("who", "where", "what_else")},
