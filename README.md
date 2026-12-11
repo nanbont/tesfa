@@ -14,7 +14,7 @@ Tesfa prepares students and junior candidates for real conversations. Paste your
 
 > Seminar project for *Business Communication and Communication Technologies*, Faculty of Informatics and Digital Technologies (FIDIT), University of Rijeka, 2026/2027.
 
-![Home screen](docs/images/1-home.png)
+![Home screen](docs/images/live-1-home.png)
 
 ---
 
@@ -43,13 +43,13 @@ Real screenshots of one practice session with a live Gemini model, using the fic
 
 | Prepare | Prep sheet, tailored to the CV and job ad |
 |---|---|
-| ![Setup](docs/images/2-setup.png) | ![Prep sheet](docs/images/3-prep.png) |
+| ![Setup](docs/images/live-2-setup.png) | ![Prep sheet](docs/images/live-3-prep.png) |
 
 | Practise by voice: the interviewer follows up on vague answers | Feedback on the fixed rubric |
 |---|---|
-| ![Practice](docs/images/4-practice.png) | ![Feedback](docs/images/5-feedback.png) |
+| ![Practice](docs/images/live-4-practice.png) | ![Feedback](docs/images/live-5-feedback.png) |
 
-![Feedback tips with quotes from the spoken answers](docs/images/6-feedback-tips.png)
+![Feedback tips with quotes from the spoken answers](docs/images/live-6-feedback-tips.png)
 
 *Every tip quotes the user's own words, taken from the transcript of the spoken answers. The first tests also show where the judge still needs work (for example, scores that are too generous for vague answers). This is measured in the evaluation.*
 
