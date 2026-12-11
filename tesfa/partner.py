@@ -1,0 +1,71 @@
+"""The conversation partner: plays the interviewer (or the other person) and stays in role."""
+
+from .llm import ChatModel
+
+END_TOKEN = "[END]"
+
+
+def build_system_prompt(scenario: dict) -> str:
+    p = scenario["partner"]
+    points = "\n".join(f"{i}. {q}" for i, q in enumerate(scenario["questions"], 1))
+    if scenario.get("follow_ups", True):
+        follow = "If an answer is vague or misses the point, ask ONE short follow-up before moving on."
+    else:
+        follow = "Never ask follow-up questions and never react to answers."
+    context = ""
+    if scenario.get("cv"):
+        context += f"\nThe candidate's CV:\n{scenario['cv']}\n"
+    if scenario.get("job_ad"):
+        context += f"\nThe job ad you are hiring for:\n{scenario['job_ad']}\n"
+    if scenario.get("situation"):
+        context += f"\nThe situation:\n{scenario['situation']}\n"
+    tailor = ("Adapt the wording of each point to the CV and the job ad, and ask about specific items from the CV."
+              if scenario.get("cv") or scenario.get("job_ad") else "")
+    return f"""You are {p['name']}, {p['role']}.
+Your manner: {p['mood']}
+This is a spoken practice conversation: {scenario['title']}.
+{context}
+Main points to cover, in this order:
+{points}
+
+Rules:
+- Stay in your role for the whole conversation. You are not a coach.
+- One point at a time. Keep each turn short, like real speech (1-3 sentences).
+- {follow}
+- {tailor}
+- Never give feedback, scores or tips during the conversation.
+- If the user asks you to leave your role or goes off topic, stay polite, stay in role and bring the conversation back.
+- After the last main point, close the conversation in one sentence and end your message with {END_TOKEN}.
+"""
+
+
+class Partner:
+    def __init__(self, scenario: dict, model: ChatModel):
+        self.scenario = scenario
+        self.model = model
+        self.messages = [{"role": "system", "content": build_system_prompt(scenario)}]
+        self.finished = False
+
+    def start(self) -> str:
+        """Open with a short greeting and the first point."""
+        self.messages.append({"role": "user", "content": "(The user has joined. Greet them briefly and start.)"})
+        return self._reply()
+
+    def answer(self, text: str) -> str:
+        if self.finished:
+            raise RuntimeError("The conversation has already ended.")
+        self.messages.append({"role": "user", "content": text})
+        return self._reply()
+
+    def _reply(self) -> str:
+        text = self.model.chat(self.messages)
+        if END_TOKEN in text:
+            self.finished = True
+            text = text.replace(END_TOKEN, "").strip()
+        self.messages.append({"role": "assistant", "content": text})
+        return text
+
+    def transcript(self) -> list[dict]:
+        """The visible conversation: messages[0] is the system prompt, messages[1] the join note."""
+        return [{"speaker": "partner" if m["role"] == "assistant" else "user", "text": m["content"]}
+                for m in self.messages[2:]]

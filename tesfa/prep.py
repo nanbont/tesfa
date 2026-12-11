@@ -1,0 +1,46 @@
+"""The prep sheet: what to expect and how to handle it, before you practise.
+
+It starts with three questions about the context (who is this person, where
+are we, what else is happening). They come from the author's critical review
+of a body-language podcast: the same cue can mean different things in
+different contexts, so good communication starts by reading the context.
+"""
+
+from .llm import ChatModel, extract_json
+
+
+def build_prompt(scenario: dict) -> str:
+    context = ""
+    if scenario.get("cv"):
+        context += f"\nCANDIDATE CV:\n{scenario['cv']}\n"
+    if scenario.get("job_ad"):
+        context += f"\nJOB AD:\n{scenario['job_ad']}\n"
+    if scenario.get("situation"):
+        context += f"\nSITUATION:\n{scenario['situation']}\n"
+    partner = scenario["partner"]
+    return f"""You help someone prepare for a real conversation: {scenario['title']}.
+The other person: {partner['name']}, {partner['role']}. {partner['mood']}
+The user's goal: {scenario['goal']}
+{context}
+Return ONLY JSON:
+{{"context": {{"who": "<who this person is and what they care about, 1-2 sentences>",
+               "where": "<the setting and what is expected in it, 1-2 sentences>",
+               "what_else": "<pressures or details that change how to communicate, 1-2 sentences>"}},
+  "likely_questions": ["<5 things this person will probably ask or say, tailored to the CV, job ad or situation>"],
+  "talking_points": ["<4 concrete points the user should make, using their real experience if a CV is given>"],
+  "watch_out": ["<3 short warnings: things that would hurt in this context>"],
+  "prepare_with": ["<2-4 concrete ways or tools to prepare, e.g. if the job ad suggests a coding interview: practise timed problems on a coding-practice site and explain your thinking out loud; no web links>"]}}
+
+Base everything on the information given. Do not invent facts about the user."""
+
+
+def make_prep_sheet(scenario: dict, model: ChatModel) -> dict:
+    data = extract_json(model.chat([{"role": "user", "content": build_prompt(scenario)}]))
+    ctx = data.get("context", {})
+    return {
+        "context": {k: str(ctx.get(k, "")) for k in ("who", "where", "what_else")},
+        "likely_questions": [str(x) for x in data.get("likely_questions", [])][:6],
+        "talking_points": [str(x) for x in data.get("talking_points", [])][:5],
+        "watch_out": [str(x) for x in data.get("watch_out", [])][:4],
+        "prepare_with": [str(x) for x in data.get("prepare_with", [])][:4],
+    }
