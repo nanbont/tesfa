@@ -1,0 +1,83 @@
+"""Tests that run without any API key (demo provider)."""
+
+import pytest
+
+from tesfa import demo, examples
+from tesfa.judge import judge, validate
+from tesfa.llm import ChatModel, ModelConfig
+from tesfa.partner import Partner, build_system_prompt
+from tesfa.prep import make_prep_sheet
+from tesfa.scenarios import build_custom, load_interviews, with_context
+
+MOCK = ModelConfig("mock", "mock-model")
+INTERVIEWS = load_interviews()
+
+
+def run_conversation(scenario):
+    p = Partner(scenario, ChatModel(MOCK, mock_replies=demo.partner_replies(scenario)))
+    p.start()
+    while not p.finished:
+        p.answer("In my booking app project I built the login page in React and we delivered on time.")
+    return p.transcript()
+
+
+def test_interviews_load_in_order():
+    assert list(INTERVIEWS) == ["hr_screening", "behavioural", "one_way_ai"]
+
+
+@pytest.mark.parametrize("sid", ["hr_screening", "behavioural", "one_way_ai"])
+def test_interview_flow(sid):
+    s = with_context(INTERVIEWS[sid], examples.EXAMPLE_CV, examples.EXAMPLE_JOB_AD)
+    sheet = make_prep_sheet(s, ChatModel(MOCK, mock_replies=[demo.prep_reply(s)]))
+    assert set(sheet["context"]) == {"who", "where", "what_else"} and sheet["likely_questions"]
+    transcript = run_conversation(s)
+    assert transcript[0]["speaker"] == "partner" and "[END]" not in transcript[-1]["text"]
+    fb = judge(s, transcript, ChatModel(MOCK, mock_replies=[demo.judge_reply(s, transcript)]))
+    assert [x["criterion"] for x in fb["scores"]] == [c["id"] for c in s["rubric"]]
+    assert all(x["quote_found"] for x in fb["scores"])
+
+
+def test_cv_and_job_ad_reach_the_partner():
+    s = with_context(INTERVIEWS["hr_screening"], examples.EXAMPLE_CV, examples.EXAMPLE_JOB_AD)
+    prompt = build_system_prompt(s)
+    assert "Lena Horvat" in prompt and "Adria Apps" in prompt
+
+
+def test_one_way_interview_has_no_follow_ups():
+    assert "Never ask follow-up" in build_system_prompt(INTERVIEWS["one_way_ai"])
+
+
+def test_custom_scenario_flow():
+    e = examples.EXAMPLE_SITUATION
+    s = build_custom(e["situation"], e["other_person"], e["goal"], e["feeling"],
+                     ChatModel(MOCK, mock_replies=[demo.custom_reply(e["situation"], e["other_person"], e["goal"])]))
+    assert s["kind"] == "custom" and len(s["rubric"]) == 4
+    transcript = run_conversation(s)
+    fb = judge(s, transcript, ChatModel(MOCK, mock_replies=[demo.judge_reply(s, transcript)]))
+    assert len(fb["scores"]) == 4
+
+
+def test_invented_quote_is_flagged():
+    s = INTERVIEWS["behavioural"]
+    transcript = [{"speaker": "partner", "text": "Tell me about yourself."},
+                  {"speaker": "user", "text": "I study computer science in Rijeka."}]
+    result = {"scores": [{"criterion": c["id"], "score": 4, "quote": "I led a team of ten people",
+                          "label": "general_rule", "tip": "x"} for c in s["rubric"]]}
+    checked = validate(result, s, transcript)
+    assert not any(x["quote_found"] for x in checked["scores"])
+
+
+def test_bad_output_is_cleaned():
+    s = INTERVIEWS["hr_screening"]
+    transcript = [{"speaker": "user", "text": "hello"}]
+    checked = validate({"scores": [{"criterion": "answers_question", "score": "9", "quote": "hello", "label": "?"}]}, s, transcript)
+    assert checked["scores"][0]["score"] == 5 and checked["scores"][0]["label"] == "general_rule"
+    assert sum(p.startswith("missing") for p in checked["problems"]) == 3
+
+
+def test_fenced_json_is_accepted():
+    s = INTERVIEWS["one_way_ai"]
+    transcript = [{"speaker": "user", "text": "I built a REST API with FastAPI."}]
+    body = demo.judge_reply(s, transcript)
+    fb = judge(s, transcript, ChatModel(MOCK, mock_replies=[f"Here you go:\n```json\n{body}\n```"]))
+    assert len(fb["scores"]) == 4
