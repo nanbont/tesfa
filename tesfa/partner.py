@@ -49,13 +49,21 @@ class Partner:
     def start(self) -> str:
         """Open with a short greeting and the first point."""
         self.messages.append({"role": "user", "content": "(The user has joined. Greet them briefly and start.)"})
-        return self._reply()
+        try:
+            return self._reply()
+        except Exception:
+            self.messages.pop()
+            raise
 
     def answer(self, text: str) -> str:
         if self.finished:
             raise RuntimeError("The conversation has already ended.")
         self.messages.append({"role": "user", "content": text})
-        return self._reply()
+        try:
+            return self._reply()
+        except Exception:
+            self.messages.pop()  # keep the conversation clean; the app lets the user send it again
+            raise
 
     def _reply(self) -> str:
         text = self.model.chat(self.messages)

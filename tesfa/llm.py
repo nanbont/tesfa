@@ -1,15 +1,38 @@
-"""One small wrapper around chat models.
+"""One small wrapper around chat models, built so a busy server never breaks the app.
 
 Gemini and Nebius Token Factory both offer an OpenAI-compatible API, so the
 same client works for both. Only the base URL, the key and the model name
 change. The "mock" provider returns scripted text, so the app and the tests
 run without any API key.
+
+Reliability, in three layers:
+1. Retry: a busy or slow server (429, 5xx, timeout) is retried with growing waits.
+2. Backup models: if the main model keeps failing, the next model in
+   <ROLE>_FALLBACKS is tried, for example another Gemini model, then Nebius.
+3. If every model fails, ModelUnavailable is raised, and the app shows a
+   friendly message instead of crashing. Nothing the user said is lost.
 """
 
 import json
 import os
 import re
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, field
+
+PROVIDERS = {
+    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "key_env": "GEMINI_API_KEY"},
+    "nebius": {"base_url": "https://api.tokenfactory.nebius.com/v1/", "key_env": "NEBIUS_API_KEY"},
+    "mock": {"base_url": None, "key_env": None},
+}
+
+RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}  # busy, rate-limited or temporary server errors
+RETRY_ERRORS = {"APIConnectionError", "APITimeoutError", "RateLimitError", "InternalServerError"}
+ATTEMPTS_PER_MODEL = 3
+FIRST_WAIT_SECONDS = 1.0  # then 2 s, then 4 s
+
+
+class ModelUnavailable(RuntimeError):
+    """Every model in the chain failed. The app shows a friendly message."""
 
 
 def extract_json(text: str) -> dict:
@@ -19,17 +42,16 @@ def extract_json(text: str) -> dict:
         raise ValueError("The model did not return JSON.")
     return json.loads(match.group(0))
 
-PROVIDERS = {
-    "gemini": {
-        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-        "key_env": "GEMINI_API_KEY",
-    },
-    "nebius": {
-        "base_url": "https://api.tokenfactory.nebius.com/v1/",
-        "key_env": "NEBIUS_API_KEY",
-    },
-    "mock": {"base_url": None, "key_env": None},
-}
+
+def chat_json(model: "ChatModel", messages: list[dict], tries: int = 2) -> tuple[dict, str]:
+    """Ask for JSON; if the reply is not valid JSON, ask once more. Returns (data, raw text)."""
+    for attempt in range(tries):
+        raw = model.chat(messages)
+        try:
+            return extract_json(raw), raw
+        except ValueError:  # json.JSONDecodeError is a ValueError too
+            if attempt == tries - 1:
+                raise ModelUnavailable("The model did not return valid JSON.")
 
 
 @dataclass
@@ -37,40 +59,86 @@ class ModelConfig:
     provider: str  # "gemini", "nebius" or "mock"
     model: str  # exact model name, saved in every log for reproducibility
     temperature: float = 0.7
+    fallbacks: list = field(default_factory=list)  # [(provider, model), ...] tried in order
+
+
+def parse_fallbacks(text: str) -> list:
+    """'gemini:model-a, nebius:org/model-b' -> [('gemini', 'model-a'), ('nebius', 'org/model-b')]"""
+    pairs = []
+    for item in filter(None, (x.strip() for x in (text or "").split(","))):
+        provider, _, model = item.partition(":")
+        provider = provider.strip().lower()
+        if provider not in PROVIDERS or provider == "mock" or not model.strip():
+            raise ValueError(f"Bad fallback '{item}'. Use provider:model, e.g. gemini:model-name")
+        pairs.append((provider, model.strip()))
+    return pairs
 
 
 def config_from_env(role: str) -> ModelConfig:
-    """Read the model for one role ("PARTNER" or "JUDGE") from environment variables."""
+    """Read the models for one role ("PARTNER" or "JUDGE") from environment variables."""
     provider = os.getenv(f"{role}_PROVIDER", os.getenv("PROVIDER", "mock")).lower()
     model = os.getenv(f"{role}_MODEL", os.getenv("MODEL", "mock-model"))
     temperature = float(os.getenv(f"{role}_TEMPERATURE", "0.7" if role == "PARTNER" else "0.0"))
     if provider not in PROVIDERS:
         raise ValueError(f"Unknown provider '{provider}'. Use one of: {', '.join(PROVIDERS)}")
-    return ModelConfig(provider, model, temperature)
+    return ModelConfig(provider, model, temperature, parse_fallbacks(os.getenv(f"{role}_FALLBACKS", "")))
+
+
+def _make_client(provider: str):
+    from openai import OpenAI  # imported here so demo mode needs no package
+
+    info = PROVIDERS[provider]
+    key = os.getenv(info["key_env"])
+    if not key:
+        return None  # this provider is not set up; skip it
+    # max_retries=0: retries are handled below, so they can move on to a backup model
+    return OpenAI(api_key=key, base_url=info["base_url"], timeout=60, max_retries=0)
+
+
+def _is_temporary(error: Exception) -> bool:
+    status = getattr(error, "status_code", None)
+    return status in RETRY_STATUS or type(error).__name__ in RETRY_ERRORS
 
 
 class ChatModel:
     """Send a list of chat messages, get the reply text back."""
 
-    def __init__(self, config: ModelConfig, mock_replies=None):
+    def __init__(self, config: ModelConfig, mock_replies=None, client_factory=_make_client, sleep=time.sleep):
         self.config = config
         self._mock_replies = list(mock_replies or [])
-        self._client = None
+        self._sleep = sleep
+        self.last_used = None  # (provider, model) that actually answered, for the logs
+        self._chain = []
         if config.provider != "mock":
-            from openai import OpenAI  # imported here so the mock needs no package
-
-            info = PROVIDERS[config.provider]
-            key = os.getenv(info["key_env"])
-            if not key:
-                raise RuntimeError(f"Set {info['key_env']} in your .env file to use {config.provider}.")
-            self._client = OpenAI(api_key=key, base_url=info["base_url"])
+            for provider, model in [(config.provider, config.model)] + list(config.fallbacks):
+                client = client_factory(provider)
+                if client is not None:
+                    self._chain.append((provider, model, client))
+            if not self._chain:
+                key = PROVIDERS[config.provider]["key_env"]
+                raise RuntimeError(f"Set {key} in your .env file to use {config.provider}.")
 
     def chat(self, messages: list[dict]) -> str:
-        if self._client is None:  # mock provider
+        if self.config.provider == "mock":
+            self.last_used = ("mock", self.config.model)
             return self._mock_replies.pop(0) if self._mock_replies else "[mock reply]"
-        response = self._client.chat.completions.create(
-            model=self.config.model,
-            messages=messages,
-            temperature=self.config.temperature,
-        )
-        return (response.choices[0].message.content or "").strip()
+        problems = []
+        for provider, model, client in self._chain:
+            wait = FIRST_WAIT_SECONDS
+            for attempt in range(1, ATTEMPTS_PER_MODEL + 1):
+                try:
+                    response = client.chat.completions.create(
+                        model=model, messages=messages, temperature=self.config.temperature)
+                    text = (response.choices[0].message.content or "").strip()
+                    if not text:
+                        raise ValueError("empty reply")
+                    self.last_used = (provider, model)
+                    return text
+                except Exception as error:  # noqa: BLE001 - every failure is handled below
+                    problems.append(f"{provider}:{model} attempt {attempt}: {type(error).__name__}")
+                    if not (_is_temporary(error) or isinstance(error, ValueError)):
+                        break  # wrong key or model name: retrying will not help, go to the backup
+                    if attempt < ATTEMPTS_PER_MODEL:
+                        self._sleep(wait)
+                        wait *= 2
+        raise ModelUnavailable("; ".join(problems))

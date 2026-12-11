@@ -8,7 +8,7 @@ Each tip is labelled "general rule" or "depends on context".
 
 import re
 
-from .llm import ChatModel, extract_json
+from .llm import ChatModel, chat_json
 
 LABELS = {"general_rule", "depends_on_context"}
 
@@ -80,7 +80,7 @@ def validate(result: dict, scenario: dict, transcript: list[dict]) -> dict:
 
 
 def judge(scenario: dict, transcript: list[dict], model: ChatModel) -> dict:
-    raw = model.chat(build_prompt(scenario, transcript))
-    result = validate(extract_json(raw), scenario, transcript)
+    data, raw = chat_json(model, build_prompt(scenario, transcript))
+    result = validate(data, scenario, transcript)
     result["raw"] = raw
     return result
