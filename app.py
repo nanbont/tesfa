@@ -19,6 +19,7 @@ except ImportError:
     pass
 
 from tesfa import demo, examples, voice
+from tesfa.avatars import avatar_svg
 from tesfa.judge import judge
 from tesfa.llm import ChatModel, config_from_env
 from tesfa.partner import Partner
@@ -37,11 +38,6 @@ DEMO = PARTNER_CFG.provider == "mock"
 VOICE_ON = os.getenv("VOICE", "on") == "on"
 VOICE_IN = VOICE_ON and not DEMO and bool(os.getenv("GEMINI_API_KEY"))
 
-AVATAR = """<svg viewBox="0 0 120 120" width="{s}" height="{s}" role="img" aria-label="{label}">
-<circle cx="60" cy="60" r="58" fill="#E6ECFB"/><path d="M22 112c4-22 20-34 38-34s34 12 38 34" fill="#1F4FD1"/>
-<circle cx="60" cy="48" r="22" fill="#F2C9A6"/><path d="M38 46c0-16 10-24 22-24s22 8 22 22c-6-6-14-9-22-9s-16 4-22 11z" fill="#141B2D"/>
-<circle cx="52" cy="50" r="2.2" fill="#141B2D"/><circle cx="68" cy="50" r="2.2" fill="#141B2D"/>
-<path d="M53 59c4 3 10 3 14 0" stroke="#141B2D" stroke-width="2" fill="none" stroke-linecap="round"/></svg>"""
 WAVE = "".join(f"<span style='height:{h}px'></span>" for h in [10, 18, 28, 16, 34, 24, 12, 30, 38, 22, 14, 26, 36, 20, 30, 16, 24, 32, 18, 12])
 
 st.markdown("""<style>
@@ -256,17 +252,17 @@ def page_practice():
     main, side = st.columns([3, 2], gap="large")
     with main:
         last = turns[-1]["text"] if turns and turns[-1]["speaker"] == "partner" else ""
-        st.markdown(f"<div class='t-stage'>{AVATAR.format(s=150, label=esc(p['name']))}"
+        st.markdown(f"<div class='t-stage'>{avatar_svg(p, 150)}"
                     f"<div class='who'>{esc(p['name'])}</div><div class='role'>{esc(p['role'])}</div>"
                     f"<div class='t-wave' aria-hidden='true'>{WAVE}</div>"
                     f"<div class='say'>“{esc(last)}”</div></div>", unsafe_allow_html=True)
         if VOICE_ON and last and st.session_state.spoken != len(turns):
             st.session_state.spoken = len(turns)
             try:
-                sound = voice.speak(last)
+                sound, mime = voice.speak(last, p)
                 with st.container(key="tts"):
                     st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
-                    st.audio(sound, format="audio/mp3", autoplay=True)
+                    st.audio(sound, format=mime, autoplay=True)
             except Exception:
                 log.exception("Text to speech failed")  # the caption is still shown
         st.write("")

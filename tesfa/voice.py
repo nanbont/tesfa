@@ -5,17 +5,30 @@ Gemini model as audio and comes back as text. It goes through the same
 reliable path as every other model call: a short time limit, retries,
 backup models, and a clean error the app can turn into a friendly note.
 
-Text to speech: gTTS turns the partner's reply into an MP3.
+Text to speech: each partner has their own voice (for example Marco sounds
+male, Ana female). Gemini's speech model is used when a key is set. If it
+fails for any reason, gTTS (one standard voice) is used instead, so the
+partner is always heard.
 """
 
 import base64
 import io
+import json
+import logging
 import os
+import struct
+import urllib.request
 
 from .llm import ChatModel, ModelConfig, parse_fallbacks
 
+log = logging.getLogger("tesfa.voice")
+
 PROMPT = ("Transcribe this spoken answer word for word, including filler words such as 'um' and 'uh'. "
           "Return only the transcript, with no comments.")
+
+# Gemini prebuilt voices used by Tesfa, grouped by how they sound.
+VOICES = {"male": "Puck", "female": "Kore", "neutral": "Charon"}
+TTS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
 
 def voice_config() -> ModelConfig:
@@ -41,10 +54,75 @@ def transcribe(wav_bytes: bytes, model: ChatModel | None = None) -> str:
     ]}])
 
 
-def speak(text: str, lang: str = "en") -> bytes:
-    """Turn the partner's reply into MP3 bytes (with a time limit, so it never blocks the page)."""
+def voice_for(partner: dict) -> str:
+    """The Gemini voice for a partner: an explicit 'voice', else one that fits their 'gender'."""
+    return partner.get("voice") or VOICES.get(str(partner.get("gender", "")).lower(), VOICES["neutral"])
+
+
+def _wav_from_pcm(pcm: bytes, rate: int = 24000) -> bytes:
+    """Wrap raw 16-bit mono PCM in a WAV header so the browser can play it."""
+    header = b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack(
+        "<IHHIIHH", 16, 1, 1, rate, rate * 2, 2, 16) + b"data" + struct.pack("<I", len(pcm))
+    return header + pcm
+
+
+def _find_audio(node) -> bytes | None:
+    """Find the base64 audio anywhere in the JSON reply (the exact field layout can change)."""
+    if isinstance(node, dict):
+        for key in ("data", "audio", "inline_data", "inlineData"):
+            value = node.get(key)
+            if isinstance(value, str) and len(value) > 200:
+                try:
+                    return base64.b64decode(value)
+                except ValueError:
+                    pass
+        node = list(node.values())
+    if isinstance(node, list):
+        for item in node:
+            found = _find_audio(item)
+            if found:
+                return found
+    return None
+
+
+def speak_gemini(text: str, voice: str, timeout: float = 15.0) -> tuple[bytes, str]:
+    """Gemini text to speech with a chosen voice. Returns (audio bytes, mime type)."""
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("no GEMINI_API_KEY")
+    body = {
+        "model": os.getenv("TTS_MODEL", "gemini-3.8-flash-lite-tts"),
+        "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice}]},
+    }
+    request = urllib.request.Request(TTS_URL, data=json.dumps(body).encode(), method="POST",
+                                     headers={"x-goog-api-key": key, "Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        payload = response.read()
+        content_type = response.headers.get("Content-Type", "")
+    if payload[:4] == b"RIFF":  # the reply is the WAV file itself
+        return payload, "audio/wav"
+    audio = _find_audio(json.loads(payload)) if "json" in content_type or payload[:1] == b"{" else None
+    if not audio:
+        raise ValueError("no audio found in the speech reply")
+    return (audio if audio[:4] == b"RIFF" else _wav_from_pcm(audio)), "audio/wav"
+
+
+def speak_gtts(text: str, lang: str = "en") -> tuple[bytes, str]:
+    """Backup voice: gTTS has one standard voice, but it always works when online."""
     from gtts import gTTS
 
     buffer = io.BytesIO()
     gTTS(text=text, lang=lang, timeout=10).write_to_fp(buffer)
-    return buffer.getvalue()
+    return buffer.getvalue(), "audio/mp3"
+
+
+def speak(text: str, partner: dict | None = None) -> tuple[bytes, str]:
+    """The partner's reply as speech, in their own voice when possible."""
+    if os.getenv("GEMINI_API_KEY") and os.getenv("TTS", "gemini") == "gemini":
+        try:
+            return speak_gemini(text, voice_for(partner or {}))
+        except Exception as error:  # noqa: BLE001 - fall back to the standard voice
+            log.warning("Gemini voice failed (%s: %s); using the standard voice", type(error).__name__, error)
+    return speak_gtts(text)
