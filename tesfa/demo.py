@@ -43,7 +43,7 @@ def prep_reply(scenario: dict) -> str:
 def custom_reply(situation: str, other_person: str, goal: str) -> str:
     return json.dumps({
         "title": "My conversation",
-        "partner": {"name": "Alex", "role": other_person or "The other person", "mood": "Polite but busy."},
+        "partner": {"name": "Alex", "gender": "male", "role": other_person or "The other person", "mood": "Polite but busy."},
         "questions": ["Hello, what can I do for you?", "Why is this important to you?",
                       "What exactly are you asking me for?", "What will you do differently next time?"],
     })

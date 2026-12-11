@@ -8,7 +8,9 @@
   "partner": {
     "name": "Ana",
     "role": "Team lead who will work with the new hire",
-    "mood": "Friendly but precise. Asks one follow-up when an answer is vague."
+    "mood": "Friendly but precise. Asks one follow-up when an answer is vague.",
+    "gender": "female",
+    "avatar": "female"
   },
   "goal": "Show with real stories that you have the skills the job ad asks for.",
   "questions": [
@@ -18,9 +20,25 @@
     "Tell me about something you are proud of in your studies or work."
   ],
   "rubric": [
-    {"id": "answers_question", "name": "Answers the question", "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked."},
-    {"id": "structure", "name": "Structure (STAR)", "description": "1: situation, action and result missing or unclear. 3: two of the three present and clear. 5: all three present and clear. Order does not matter."},
-    {"id": "specific_details", "name": "Specific details", "description": "1: only general claims ('I worked hard'). 3: one specific detail (a name, tool, number or concrete action). 5: several specific details that make the story checkable."},
-    {"id": "relevance", "name": "Relevance to the job ad", "description": "1: no link to the role. 3: indirect link. 5: clearly shows a skill the job ad asks for."}
+    {
+      "id": "answers_question",
+      "name": "Answers the question",
+      "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked."
+    },
+    {
+      "id": "structure",
+      "name": "Structure (STAR)",
+      "description": "1: situation, action and result missing or unclear. 3: two of the three present and clear. 5: all three present and clear. Order does not matter."
+    },
+    {
+      "id": "specific_details",
+      "name": "Specific details",
+      "description": "1: only general claims ('I worked hard'). 3: one specific detail (a name, tool, number or concrete action). 5: several specific details that make the story checkable."
+    },
+    {
+      "id": "relevance",
+      "name": "Relevance to the job ad",
+      "description": "1: no link to the role. 3: indirect link. 5: clearly shows a skill the job ad asks for."
+    }
   ]
 }

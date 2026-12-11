@@ -59,19 +59,22 @@ How the user feels about it: {feeling or "not said"}
 
 Return ONLY JSON:
 {{"title": "<short title>",
-  "partner": {{"name": "<a first name>", "role": "<who they are, one line>", "mood": "<how they behave, realistic, one line>"}},
+  "partner": {{"name": "<a first name>", "gender": "male" or "female", "role": "<who they are, one line>", "mood": "<how they behave, realistic, one line>"}},
   "questions": ["<4 things this person would realistically say or ask, in order, each one sentence>"]}}"""
     data, _ = chat_json(model, [{"role": "user", "content": prompt}])
     partner = data.get("partner") or {}
     if not data.get("questions") or not all(partner.get(k) for k in ("name", "role", "mood")):
         raise ModelUnavailable("The model returned an incomplete scenario.")
+    if partner.get("gender") not in ("male", "female"):
+        partner["gender"] = "neutral"
+    partner["avatar"] = partner["gender"] if partner["gender"] != "neutral" else "system"
     scenario = {
         "id": "custom",
         "kind": "custom",
         "title": data.get("title") or "My scenario",
         "tag": "My scenario",
         "description": situation,
-        "partner": data["partner"],
+        "partner": partner,
         "goal": goal,
         "situation": situation,
         "questions": data["questions"][:6],

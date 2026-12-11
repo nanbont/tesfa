@@ -8,7 +8,9 @@
   "partner": {
     "name": "Screening system",
     "role": "Automated interview system used by the hiring company",
-    "mood": "Neutral and formal. Never reacts to answers and never asks follow-ups."
+    "mood": "Neutral and formal. Never reacts to answers and never asks follow-ups.",
+    "gender": "neutral",
+    "avatar": "system"
   },
   "goal": "Give complete answers without anyone guiding you.",
   "follow_ups": false,
@@ -19,9 +21,25 @@
     "Why should we choose you for this position?"
   ],
   "rubric": [
-    {"id": "answers_question", "name": "Answers the question", "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked."},
-    {"id": "structure", "name": "Structure (STAR)", "description": "1: situation, action and result missing or unclear. 3: two of the three present and clear. 5: all three present and clear."},
-    {"id": "specific_details", "name": "Specific details", "description": "1: only general claims. 3: one specific detail. 5: several specific details that make the answer checkable."},
-    {"id": "relevance", "name": "Relevance to the job ad", "description": "1: no link to the role. 3: indirect link. 5: clearly shows a skill the job ad asks for."}
+    {
+      "id": "answers_question",
+      "name": "Answers the question",
+      "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked."
+    },
+    {
+      "id": "structure",
+      "name": "Structure (STAR)",
+      "description": "1: situation, action and result missing or unclear. 3: two of the three present and clear. 5: all three present and clear."
+    },
+    {
+      "id": "specific_details",
+      "name": "Specific details",
+      "description": "1: only general claims. 3: one specific detail. 5: several specific details that make the answer checkable."
+    },
+    {
+      "id": "relevance",
+      "name": "Relevance to the job ad",
+      "description": "1: no link to the role. 3: indirect link. 5: clearly shows a skill the job ad asks for."
+    }
   ]
 }

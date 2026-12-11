@@ -131,7 +131,8 @@ See [`evaluation/PLAN.md`](evaluation/PLAN.md), [`evaluation/RUBRIC.md`](evaluat
 - [x] Partner and judge, with the quote check
 - [x] Voice-first practice screen, demo mode and tests
 - [x] First full session with a live Gemini model, by voice
-- [ ] Faster turns (lower thinking for the partner, lighter transcription model)
+- [x] Faster turns (lower thinking for the partner, time limits, backup models)
+- [x] Matching voice and picture for each partner (first version)
 - [ ] Compare models for the partner and the judge
 - [ ] Evaluation runs and pilot with students
 - [ ] Online deployment
