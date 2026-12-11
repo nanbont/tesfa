@@ -5,6 +5,7 @@ by voice or text -> written feedback -> try again.
 Run with:  streamlit run app.py
 """
 
+import dataclasses
 import html
 import logging
 import os
@@ -30,6 +31,8 @@ st.set_page_config(page_title="Tesfa · interview and conversation practice", pa
 INTERVIEWS = load_interviews()
 PARTNER_CFG = config_from_env("PARTNER")
 JUDGE_CFG = config_from_env("JUDGE")
+# Long written replies (prep sheet, custom scenario) get more time than short spoken turns.
+LONG_CFG = dataclasses.replace(PARTNER_CFG, timeout=max(PARTNER_CFG.timeout, float(os.getenv("LONG_TIMEOUT", "60"))))
 DEMO = PARTNER_CFG.provider == "mock"
 VOICE_ON = os.getenv("VOICE", "on") == "on"
 VOICE_IN = VOICE_ON and not DEMO and bool(os.getenv("GEMINI_API_KEY"))
@@ -187,7 +190,7 @@ def page_setup_custom():
     if c2.button("Prepare me", type="primary", use_container_width=True, disabled=not (situation.strip() and goal.strip())):
         with st.spinner("Building your scenario..."):
             ok, scenario = safely(lambda: build_custom(situation, other, goal, feeling,
-                                  model(PARTNER_CFG, [demo.custom_reply(situation, other, goal)])))
+                                  model(LONG_CFG, [demo.custom_reply(situation, other, goal)])))
         if ok:
             safely(start_prep, scenario)
         st.rerun()
@@ -195,7 +198,7 @@ def page_setup_custom():
 
 def start_prep(scenario: dict):
     with st.spinner("Preparing your prep sheet..."):
-        sheet = make_prep_sheet(scenario, model(PARTNER_CFG, [demo.prep_reply(scenario)]))
+        sheet = make_prep_sheet(scenario, model(LONG_CFG, [demo.prep_reply(scenario)]))
     go("prep", scenario=scenario, sheet=sheet, attempts=[])
 
 

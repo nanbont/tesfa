@@ -159,6 +159,8 @@ class ChatModel:
                                 time.monotonic() - started, type(error).__name__)
                     if not (_is_temporary(error) or isinstance(error, ValueError)):
                         break  # wrong key or model name: retrying will not help, go to the backup
+                    if getattr(error, "status_code", None) == 429 and (provider, model) != self._chain[-1][:2]:
+                        break  # this model's quota is used up for now: go straight to the next model
                     if attempt < ATTEMPTS_PER_MODEL:
                         self._sleep(wait)
                         wait *= 2
