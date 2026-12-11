@@ -96,6 +96,11 @@ def go(page: str, **kw):
 
 BUSY = "The AI is busy right now. Nothing you wrote is lost. Please try again in a moment."
 log = logging.getLogger("tesfa")
+if not log.handlers:  # show model timings in the terminal, e.g. "gemini:gemini-3.8-flash answered in 2.31 s"
+    _h = logging.StreamHandler()
+    _h.setFormatter(logging.Formatter("%(asctime)s  %(message)s", "%H:%M:%S"))
+    log.addHandler(_h)
+    log.setLevel(logging.INFO)
 
 
 def safely(action, *args, message: str = BUSY):
