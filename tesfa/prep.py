@@ -6,6 +6,7 @@ of a body-language podcast: the same cue can mean different things in
 different contexts, so good communication starts by reading the context.
 """
 
+from . import languages
 from .knowledge import KnowledgeBase, select_for_conversation
 from .llm import ChatModel, chat_json
 
@@ -33,6 +34,7 @@ Return ONLY JSON:
   "prepare_with": ["<2-4 concrete ways or tools to prepare, e.g. if the job ad suggests a coding interview: practise timed problems on a coding-practice site and explain your thinking out loud; no web links>"]}}
 
 Base everything on the information given. Do not invent facts about the user.
+{languages.rule(scenario.get("language"), "every text value (keep the JSON keys in English)")}
 Where they fit, follow these COACHING SOURCES (course slides and official career guides):
 {sources or "(none)"}"""
 
