@@ -43,12 +43,13 @@ def load_interviews(folder: Path = SCENARIO_DIR) -> dict[str, dict]:
     return {s["id"]: s for s in items}
 
 
-def with_context(scenario: dict, cv: str = "", job_ad: str = "") -> dict:
-    """Attach the user's CV and job ad to an interview scenario (a copy)."""
-    return {**scenario, "cv": cv.strip(), "job_ad": job_ad.strip()}
+def with_context(scenario: dict, cv: str = "", job_ad: str = "", language: str = "en") -> dict:
+    """Attach the user's CV, job ad and conversation language to an interview scenario (a copy)."""
+    return {**scenario, "cv": cv.strip(), "job_ad": job_ad.strip(), "language": language}
 
 
-def build_custom(situation: str, other_person: str, goal: str, feeling: str, model: ChatModel) -> dict:
+def build_custom(situation: str, other_person: str, goal: str, feeling: str, model: ChatModel,
+                 language: str = "en") -> dict:
     """Turn the user's description into a scenario the partner can play."""
     prompt = f"""A user wants to practise a real conversation. Design the practice scenario.
 
@@ -79,5 +80,6 @@ Return ONLY JSON:
         "situation": situation,
         "questions": data["questions"][:6],
         "rubric": CUSTOM_RUBRIC,
+        "language": language,
     }
     return check(scenario, "custom scenario")

@@ -20,7 +20,7 @@ try:  # read keys from a local .env file if python-dotenv is installed
 except ImportError:
     pass
 
-from tesfa import coach, demo, examples, voice
+from tesfa import coach, demo, examples, languages, voice
 from tesfa.avatars import avatar_svg
 from tesfa.browser_voice import say as browser_say
 from tesfa.judge import judge
@@ -56,7 +56,8 @@ h1, h2, h3, h4 {font-family: 'Space Grotesk', sans-serif !important; letter-spac
 .st-key-tts {margin-top:-4px;} .st-key-tts audio {height:34px;}
 [data-testid="stHeaderActionElements"] {display:none;}
 div.stButton > button {border-radius:12px; min-height:46px; font-weight:600; border:1px solid var(--line);}
-div.stButton > button[kind="primary"] {background: var(--blue); border-color: var(--blue);}
+div.stButton > button[kind="primary"] {background: var(--blue); border-color: var(--blue); color:#fff;}
+div.stButton > button[kind="primary"]:disabled {opacity:.45; color:#fff;}
 
 /* header */
 .t-head {display:flex; align-items:center; justify-content:space-between; padding:4px 0 16px; margin-bottom:22px; border-bottom:1px solid var(--line);}
@@ -330,10 +331,11 @@ def page_setup_interview():
     labels = {s["id"]: f"{s['title']} · about {s['minutes']} min" for s in INTERVIEWS.values()}
     choice = st.radio("Interview type", list(labels), format_func=labels.get, horizontal=True, label_visibility="collapsed")
     st.caption(INTERVIEWS[choice]["description"])
+    lang = language_picker("lang_interview")
     c1, c2 = st.columns([1, 3])
     c1.button("← Back", on_click=go, args=("home",), use_container_width=True)
     if c2.button("Prepare me", type="primary", use_container_width=True, disabled=not (cv.strip() and ad.strip())):
-        ok, _ = safely(start_prep, with_context(INTERVIEWS[choice], cv, ad))
+        ok, _ = safely(start_prep, with_context(INTERVIEWS[choice], cv, ad, lang))
         st.rerun()
 
 
@@ -347,15 +349,22 @@ def page_setup_custom():
     other = l.text_input("Who will you talk to?", key="c_other_person")
     goal = r.text_input("What do you want to achieve?", key="c_goal")
     feeling = st.text_input("How do you feel about it? (optional)", key="c_feeling")
+    lang = language_picker("lang_custom")
     c1, c2 = st.columns([1, 3])
     c1.button("← Back", on_click=go, args=("home",), use_container_width=True)
     if c2.button("Prepare me", type="primary", use_container_width=True, disabled=not (situation.strip() and goal.strip())):
         with st.spinner("Building your scenario..."):
             ok, scenario = safely(lambda: build_custom(situation, other, goal, feeling,
-                                  model(LONG_CFG, [demo.custom_reply(situation, other, goal)])))
+                                  model(LONG_CFG, [demo.custom_reply(situation, other, goal)]), lang))
         if ok:
             safely(start_prep, scenario)
         st.rerun()
+
+
+def language_picker(key: str) -> str:
+    codes = list(languages.LANGUAGES)
+    return st.radio("Language of the conversation", codes, key=key, horizontal=True,
+                    format_func=lambda c: f"{languages.get(c)['native']}" + ("" if c == "en" else f" ({languages.get(c)['name']})"))
 
 
 def start_prep(scenario: dict):
@@ -442,7 +451,7 @@ def page_practice():
             try:
                 with st.spinner(f"{p['name']} is about to speak..."):
                     t0 = time.monotonic()
-                    sound, mime = voice.speak(last, p)
+                    sound, mime = voice.speak(last, p, languages.get(s.get("language"))["tts"])
                 log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
                 if mime == "audio/wav":
                     talk_secs = max(1.0, voice.wav_seconds(sound))
@@ -459,7 +468,7 @@ def page_practice():
     room, side = st.columns([2.3, 1], gap="large")
     with room:
         st.markdown(f"""<div class='t-room'>
-          <div class='t-roombar'><span><span class='live'>●</span> <b>{esc(s['title'])}</b> · attempt {attempt}</span>
+          <div class='t-roombar'><span><span class='live'>●</span> <b>{esc(s['title'])}</b> · attempt {attempt}{' · ' + languages.get(s.get('language'))['native'] if s.get('language', 'en') != 'en' else ''}</span>
             <span>Question {asked} of {total} · <span class='t-clock' style='animation-delay:-{elapsed}s'></span>
               <span style='opacity:.6'> / about {s.get('minutes', 10)} min</span></span></div>
           <div class='t-progressbar'><div style='width:{asked / total * 100:.0f}%'></div></div>
@@ -477,7 +486,7 @@ def page_practice():
         </div>""", unsafe_allow_html=True)
         if fresh and VOICE_ON and mime == "silent":
             # the AI voice failed: speak in the visitor's browser with a voice that fits the partner
-            browser_say(last, str(p.get("gender", "")), f"{id(partner)}_{len(turns)}")
+            browser_say(last, str(p.get("gender", "")), f"{id(partner)}_{len(turns)}", languages.get(s.get("language"))["tts"])
             st.caption(f"🔊 {p['name']} is speaking with your browser's voice (the AI voice is busy right now).")
         if sound:
             with st.container(key="tts"):
@@ -523,7 +532,7 @@ def answer_box():
     turns = partner.transcript()
     answer, secs = None, 0.0
     if VOICE_IN:
-        rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}")
+        rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}", lang=languages.get(s.get("language"))["speech"])
         if rec:
             wav, secs, heard = rec
             if len(heard.split()) >= 2:  # the browser already wrote the words down: no extra model call
@@ -656,10 +665,11 @@ def page_coach():
     for col, q in zip(cols, COACH_EXAMPLES):
         if col.button(q, use_container_width=True):
             st.session_state.coach_q = q
+    lang = language_picker("lang_coach")
     q = st.chat_input("Ask about interviews, CVs, LinkedIn or application letters...") or st.session_state.pop("coach_q", None)
     if q and within_daily_limit():
         with st.spinner("Looking in the guide..."):
-            ok, a = safely(coach.answer, q, KB, None if DEMO else model(PARTNER_CFG, None))
+            ok, a = safely(coach.answer, q, KB, None if DEMO else model(PARTNER_CFG, None), lang)
         if ok:
             st.session_state.coach_last = (q, a)
     if st.session_state.get("coach_last"):

@@ -35,7 +35,7 @@ def test_audio_is_found_in_any_reply_shape():
 def test_voice_service_failure_falls_back(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "fake")
     monkeypatch.setattr(voice, "speak_gemini", lambda text, v: (_ for _ in ()).throw(TimeoutError()))
-    monkeypatch.setattr(voice, "speak_gtts", lambda text: (b"mp3", "audio/mp3"))
+    monkeypatch.setattr(voice, "speak_gtts", lambda text, lang="en": (b"mp3", "audio/mp3"))
     assert voice.speak("Hello", {"gender": "female"}) == (b"mp3", "audio/mp3")
 
 

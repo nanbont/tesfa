@@ -10,6 +10,7 @@ In demo mode (no model), step 2 shows the passage itself and step 3 says
 honestly that the guide has no answer.
 """
 
+from . import languages
 from .knowledge import MIN_SCORE, KnowledgeBase
 from .llm import ChatModel
 
@@ -24,36 +25,38 @@ def find(kb: KnowledgeBase, question: str, k: int = 3) -> list:
     return [h for h in hits if h.score >= hits[0].score / 2]
 
 
-def grounded_prompt(question: str, kb: KnowledgeBase, passages: list[dict]) -> list[dict]:
+def grounded_prompt(question: str, kb: KnowledgeBase, passages: list[dict], language: str = "en") -> list[dict]:
     return [{"role": "system", "content": f"""You are Tesfa's coach for students preparing for {SCOPE}.
 Answer ONLY from the SOURCES below. Do not add facts that are not in them.
 Write 3 to 6 short sentences in plain English, then 2 or 3 bullet points the student can act on.
 Put the id of the source you used in square brackets after each point, for example [K01].
 If the sources only partly answer the question, say what they do not cover.
+{languages.rule(language, "your answer")}
 
 SOURCES:
 {kb.as_prompt(passages)}"""},
             {"role": "user", "content": question}]
 
 
-def general_prompt(question: str) -> list[dict]:
+def general_prompt(question: str, language: str = "en") -> list[dict]:
     return [{"role": "system", "content": f"""You are Tesfa's coach for students preparing for {SCOPE}.
 The course sources do not cover this question. If it is about {SCOPE}, give short, practical, general advice
 (at most 5 sentences) and do not state facts about specific companies, laws, prices or dates.
-If it is about something else, say in one sentence: "Tesfa only helps with {SCOPE}." """},
+If it is about something else, say in one sentence: "Tesfa only helps with {SCOPE}." (in English, exactly).
+{languages.rule(language, "any other answer")}"""},
             {"role": "user", "content": question}]
 
 
-def answer(question: str, kb: KnowledgeBase, model: ChatModel | None) -> dict:
+def answer(question: str, kb: KnowledgeBase, model: ChatModel | None, language: str = "en") -> dict:
     """Returns {"mode": "sources" | "general" | "out_of_scope" | "none", "text": str, "passages": [passage, ...]}."""
     hits = find(kb, question)
     passages = [h.passage for h in hits]
     if passages:
         if model is None:
             return {"mode": "sources", "text": passages[0]["text"], "passages": passages}
-        return {"mode": "sources", "text": model.chat(grounded_prompt(question, kb, passages)), "passages": passages}
+        return {"mode": "sources", "text": model.chat(grounded_prompt(question, kb, passages, language)), "passages": passages}
     if model is None:
         return {"mode": "none", "text": "My guide has nothing on that yet.", "passages": []}
-    text = model.chat(general_prompt(question))
+    text = model.chat(general_prompt(question, language))
     mode = "out_of_scope" if "only helps with" in text.lower() else "general"
     return {"mode": mode, "text": text, "passages": []}
