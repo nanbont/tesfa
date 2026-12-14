@@ -1,0 +1,49 @@
+{
+  "id": "classic_questions",
+  "kind": "interview",
+  "title": "The classic questions (from the course)",
+  "tag": "Course",
+  "minutes": 12,
+  "description": "The five classic interview questions from our course slides, each with a hidden goal: five years, an achievement, thinking outside the box, your weakness, and why you.",
+  "partner": {
+    "name": "Petra",
+    "role": "HR manager running the second-round interview",
+    "mood": "Calm and polite. Listens carefully and asks one follow-up if an answer avoids the point.",
+    "gender": "female",
+    "avatar": "female"
+  },
+  "goal": "Answer each classic question in a way that meets what it is really checking.",
+  "questions": [
+    "Where do you see yourself in five years?",
+    "Tell me about an achievement you are proud of.",
+    "Tell me about a time you had to think outside the box.",
+    "What would a former boss or teacher say is your weakness?",
+    "Why should we choose you over the other candidates?"
+  ],
+  "rubric": [
+    {
+      "id": "goal_of_question",
+      "name": "Meets the goal of the question",
+      "description": "1: misses what the question checks (for example 'I am a perfectionist' as a weakness). 3: answers the words of the question but not what it checks. 5: clearly answers what the question checks: goals, handling something big, initiative that was carried out, an honest weakness, what the company gains.",
+      "sources": ["K08", "K09", "K10", "K11", "K12"]
+    },
+    {
+      "id": "specific_details",
+      "name": "Specific details",
+      "description": "1: only general claims ('I am creative'). 3: one specific detail (a name, tool, number or concrete action). 5: several specific details that make the answer checkable.",
+      "sources": ["K09", "K29", "K50"]
+    },
+    {
+      "id": "differentiation",
+      "name": "Shows what makes you different",
+      "description": "1: nothing that sets you apart from other candidates. 3: one reason, without evidence. 5: clear reasons, each supported by evidence from your experience.",
+      "sources": ["K05", "K12", "K29"]
+    },
+    {
+      "id": "honest_framing",
+      "name": "Honest and constructive",
+      "description": "1: cliches, or claims that sound untrue or contradict the CV. 3: honest but not framed toward growth. 5: honest and believable, weaknesses and goals framed as growth.",
+      "sources": ["K11", "K20", "K61"]
+    }
+  ]
+}

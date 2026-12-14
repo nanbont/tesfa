@@ -1,0 +1,943 @@
+{
+ "about": "Tesfa knowledge base. Short passages written in my own words from the course slides and official career guides. Each passage names its source and where in the source it comes from. Course slides are summarised, not copied.",
+ "version": "2026-12-14",
+ "sources": [
+  {
+   "id": "S1",
+   "short": "Course slides: Creativity and job interviewing",
+   "citation": "Stančin, K. (2026). Kreativnost i razgovor za posao [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S2",
+   "short": "Course slides: Writing a CV",
+   "citation": "Stančin, K. (2026). Izrada životopisa [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S3",
+   "short": "Course: CV scoring criteria",
+   "citation": "Stančin, K. (2026). Kriteriji za bodovanje životopisa [Scoring criteria]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S4",
+   "short": "Europass Croatia: the CV",
+   "citation": "Europass Hrvatska. (n.d.). Životopis. Retrieved 14 December 2026.",
+   "type": "official",
+   "language": "hr",
+   "url": "https://www.europass.hr/europass-dokumenti/zivotopis"
+  },
+  {
+   "id": "S5",
+   "short": "MIT Career Advising: the STAR method",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). Using the STAR method for your next behavioral interview. Retrieved 14 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/the-star-method-for-behavioral-interviews"
+  },
+  {
+   "id": "S6",
+   "short": "EURES: impressing employers in interviews",
+   "citation": "EURES. (2022, April 8). How to impress employers in job interviews. European Labour Authority. Retrieved 14 December 2026.",
+   "type": "official",
+   "language": "hr",
+   "url": "https://eures.europa.eu/how-impress-employers-job-interviews-2022-04-08_hr"
+  },
+  {
+   "id": "S7",
+   "short": "My critical review (context of cues)",
+   "citation": "Alemu, N. T. (2026). Verbal and nonverbal cues under review: A critical review of Vanessa Van Edwards on The Diary Of A CEO [Critical review]. FIDIT, University of Rijeka.",
+   "type": "own",
+   "language": "en",
+   "url": ""
+  }
+ ],
+ "passages": [
+  {
+   "id": "K01",
+   "source": "S1",
+   "where": "slide 15",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "Prepare a strategy, not a script",
+   "text": "Come prepared, calm and relaxed, but not too relaxed. Be clever without acting like a know-it-all. Some questions come up so often that it makes sense to prepare for them, but the aim is a strategy, not answers learned by heart. In every answer, bring forward the parts of your experience that match what the interviewer is looking for.",
+   "keywords": [
+    "prepare",
+    "preparation",
+    "strategy",
+    "script",
+    "memorise",
+    "calm",
+    "nervous",
+    "priprema",
+    "strategija",
+    "smiren"
+   ],
+   "criteria": [
+    "answers_question",
+    "relevance",
+    "concise"
+   ]
+  },
+  {
+   "id": "K02",
+   "source": "S1",
+   "where": "slide 16",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "What employers check (1): do you have the skills?",
+   "text": "The first thing an employer wants to know is whether you have the skills the job needs. They check this by asking about your earlier jobs and projects. They also look for soft skills, such as teamwork and communication, that help you do the work and fit into the organisation. Answer with real examples that show each skill.",
+   "keywords": [
+    "skills",
+    "experience",
+    "soft skills",
+    "teamwork",
+    "communication",
+    "previous job",
+    "vještine",
+    "iskustvo",
+    "timski rad"
+   ],
+   "criteria": [
+    "specific_details",
+    "relevance",
+    "consistent_cv"
+   ]
+  },
+  {
+   "id": "K03",
+   "source": "S1",
+   "where": "slide 16",
+   "topic": "interview",
+   "kind": "depends_on_context",
+   "title": "What employers check (2): will you fit in?",
+   "text": "Every employer cares whether a candidate fits the organisation and the team. The interviewer tries to find out whether you fit the work of the company and the department, and whether your talents complement those of your future colleagues. What counts as a good fit depends on the team and the company culture, so learn about them first.",
+   "keywords": [
+    "fit",
+    "culture",
+    "team",
+    "colleagues",
+    "organisation",
+    "uklapanje",
+    "tim",
+    "kultura"
+   ],
+   "criteria": [
+    "relevance",
+    "motivation"
+   ]
+  },
+  {
+   "id": "K04",
+   "source": "S1",
+   "where": "slide 17",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "What employers check (3): do you understand the company?",
+   "text": "Employers do not want someone who takes a job only because it is a job and matches their skills. They want candidates who are interested in the company's mission and its work. If the organisation fits your career goals, you will be motivated to work well and stay longer. Show that you know what the company does and why it matters to you.",
+   "keywords": [
+    "company",
+    "mission",
+    "why this job",
+    "why us",
+    "motivation",
+    "research the company",
+    "misija",
+    "tvrtka",
+    "motivacija",
+    "zašto"
+   ],
+   "criteria": [
+    "motivation"
+   ]
+  },
+  {
+   "id": "K05",
+   "source": "S1",
+   "where": "slide 17",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "What employers check (4): how do you compare?",
+   "text": "You are always being compared with the other candidates for the same job. Every answer is part of that comparison, so give the interviewer clear reasons and evidence that set you apart.",
+   "keywords": [
+    "competition",
+    "other candidates",
+    "compare",
+    "stand out",
+    "konkurencija",
+    "kandidati",
+    "usporedba"
+   ],
+   "criteria": [
+    "differentiation",
+    "specific_details"
+   ]
+  },
+  {
+   "id": "K06",
+   "source": "S1",
+   "where": "slide 18",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "What employers check (5): the right attitude",
+   "text": "Someone who focuses on getting the job done despite obstacles, who likes challenges and is motivated to face them, has the right attitude for almost any company. Stories about obstacles you overcame show this better than describing yourself.",
+   "keywords": [
+    "attitude",
+    "obstacles",
+    "challenge",
+    "motivated",
+    "problem",
+    "stav",
+    "izazov",
+    "prepreke"
+   ],
+   "criteria": [
+    "specific_details",
+    "structure"
+   ]
+  },
+  {
+   "id": "K07",
+   "source": "S1",
+   "where": "slide 18",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "What employers check (6): do you really want the job?",
+   "text": "Employers know that some candidates are only exploring options or practising their interview skills. You have to show that you really want this job, for example with specific reasons tied to the role and the company.",
+   "keywords": [
+    "want the job",
+    "interest",
+    "motivation",
+    "why this role",
+    "želite li posao",
+    "motivacija",
+    "interes"
+   ],
+   "criteria": [
+    "motivation"
+   ]
+  },
+  {
+   "id": "K08",
+   "source": "S1",
+   "where": "slide 19",
+   "topic": "classic_questions",
+   "kind": "depends_on_context",
+   "title": "\"Where do you see yourself in five years?\"",
+   "text": "Early in a career, the interviewer wants to understand your goals, ambition, motivation and the direction you want your career to take. Decide what you want to share. If your real plan is to leave and start your own company, that is not something to reveal. If promotion is valued in this company, an ambitious goal is fine to say. You can answer directly, or more modestly, for example by saying you want solid experience in the field and the skills for several roles in it.",
+   "keywords": [
+    "five years",
+    "5 years",
+    "future",
+    "career goal",
+    "ambition",
+    "plans",
+    "pet godina",
+    "budućnost",
+    "cilj",
+    "karijera"
+   ],
+   "criteria": [
+    "goal_of_question",
+    "motivation",
+    "honest_framing"
+   ]
+  },
+  {
+   "id": "K09",
+   "source": "S1",
+   "where": "slide 20",
+   "topic": "classic_questions",
+   "kind": "general_rule",
+   "title": "\"Tell me about an achievement you are proud of\"",
+   "text": "The interviewer wants to hear how you handle something big, told as a complete and well-organised story. Choose a larger project that mattered to you and has plenty of detail. Think again about the situation and your role. Then describe what you did: how you analysed the problem, the steps you set up and the obstacles you overcame. End with the result and what you are most proud of.",
+   "keywords": [
+    "achievement",
+    "proud",
+    "project",
+    "story",
+    "result",
+    "postignuće",
+    "ponosan",
+    "projekt",
+    "rezultat"
+   ],
+   "criteria": [
+    "structure",
+    "specific_details",
+    "goal_of_question"
+   ]
+  },
+  {
+   "id": "K10",
+   "source": "S1",
+   "where": "slide 21",
+   "topic": "classic_questions",
+   "kind": "general_rule",
+   "title": "\"Tell me about a time you had to think outside the box\"",
+   "text": "This question checks innovation, creativity and initiative, and also whether you actually carried the idea out. Pick an example linked to the job, where your own part was significant. Explain how you found a creative solution, improved a way of working, or reached a goal with a new approach.",
+   "keywords": [
+    "outside the box",
+    "creative",
+    "creativity",
+    "innovation",
+    "initiative",
+    "idea",
+    "kreativnost",
+    "inovativnost",
+    "inicijativa",
+    "ideja"
+   ],
+   "criteria": [
+    "goal_of_question",
+    "specific_details",
+    "structure"
+   ]
+  },
+  {
+   "id": "K11",
+   "source": "S1",
+   "where": "slide 22",
+   "topic": "classic_questions",
+   "kind": "general_rule",
+   "title": "\"What would your former boss say is your weakness?\"",
+   "text": "This is a subtle way of asking about your weaknesses. Talk about a real weakness that can grow into a strength, and frame it as an area your boss saw you developing in, not as a failure. Do not say you are too hard-working or a perfectionist: these answers are too obvious.",
+   "keywords": [
+    "weakness",
+    "weaknesses",
+    "boss",
+    "negative",
+    "perfectionist",
+    "hard-working",
+    "slabost",
+    "šef",
+    "perfekcionist"
+   ],
+   "criteria": [
+    "honest_framing",
+    "goal_of_question"
+   ]
+  },
+  {
+   "id": "K12",
+   "source": "S1",
+   "where": "slide 23",
+   "topic": "classic_questions",
+   "kind": "general_rule",
+   "title": "\"Why should we choose you over other candidates?\"",
+   "text": "This question really asks what the company gains by hiring you, and what makes you different from the others. Think about what you can offer: experience related to the job, specific knowledge and skills, contacts, proven loyalty and enthusiasm, and your potential. Make a short list of your strongest reasons, put them in a logical order and support each with evidence.",
+   "keywords": [
+    "why you",
+    "choose you",
+    "hire you",
+    "advantage",
+    "different",
+    "other candidates",
+    "prednosti",
+    "zašto vi",
+    "razlikujete"
+   ],
+   "criteria": [
+    "differentiation",
+    "specific_details",
+    "goal_of_question"
+   ]
+  },
+  {
+   "id": "K13",
+   "source": "S1",
+   "where": "slides 24-28",
+   "topic": "classic_questions",
+   "kind": "general_rule",
+   "title": "Puzzle and problem-solving questions",
+   "text": "Some companies ask puzzles, such as how much to charge for washing all the windows in a city, or how to design an evacuation plan. They want to see how you approach a problem, not a perfect number. Look for a simpler way to answer than the one that first seems necessary, ask a clarifying question when the task is unclear (for example: what kind of disaster are we planning for?), reason step by step out loud, and be able to explain a complex idea in simple words.",
+   "keywords": [
+    "puzzle",
+    "brain teaser",
+    "logic",
+    "problem solving",
+    "estimate",
+    "google",
+    "clarifying question",
+    "zagonetka",
+    "logika",
+    "rješavanje problema"
+   ],
+   "criteria": [
+    "answers_question",
+    "structure"
+   ]
+  },
+  {
+   "id": "K14",
+   "source": "S1",
+   "where": "slides 3-5",
+   "topic": "creativity",
+   "kind": "general_rule",
+   "title": "Creativity means divergent thinking",
+   "text": "Creativity is the mental process of creating new ideas, or new links between existing ideas. It needs divergent thinking: looking for several possible solutions to a problem, instead of one 'right' answer (convergent thinking). Noticing the unusual, including humour, is also a sign of creativity. In an interview, showing more than one way you considered is a good sign of creative thinking.",
+   "keywords": [
+    "creativity",
+    "divergent",
+    "convergent",
+    "solutions",
+    "ideas",
+    "kreativnost",
+    "divergentno",
+    "rješenja"
+   ],
+   "criteria": [
+    "goal_of_question"
+   ]
+  },
+  {
+   "id": "K20",
+   "source": "S2",
+   "where": "slide 2",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "A CV must be true",
+   "text": "Never put false information in a CV, and leave out anything you would feel uncomfortable talking about in an interview. Everything on the CV can become an interview question, so you must be able to explain it.",
+   "keywords": [
+    "true",
+    "truthful",
+    "honest",
+    "lie",
+    "false",
+    "cv",
+    "istinitost",
+    "životopis",
+    "laž"
+   ],
+   "criteria": [
+    "consistent_cv",
+    "honest_framing"
+   ]
+  },
+  {
+   "id": "K21",
+   "source": "S2",
+   "where": "slides 2-3",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Length, order and neatness of a CV",
+   "text": "Match the length to your experience: without much work experience, do not over-expand the other sections. Present details objectively, in bullet points with short explanations. List education and work in reverse chronological order, use professional terms and avoid too many abbreviations. Write the CV on a computer, ideally as a table, with one font and one size, and check grammar carefully. Send it as PDF or RTF, not DOCX.",
+   "keywords": [
+    "length",
+    "order",
+    "reverse chronological",
+    "font",
+    "format",
+    "pdf",
+    "neat",
+    "duljina",
+    "redoslijed",
+    "urednost",
+    "font"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K22",
+   "source": "S2",
+   "where": "slides 4-6",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Personal data, education and extra courses",
+   "text": "Name, date and place of birth, address, phone and e-mail are expected, and leaving one out can look careless. For education, give exact periods, the exact name of the institution and the programme, newest first. If you are looking for your first job, briefly describe the knowledge from your studies that matters for this role instead of listing every course, and mention your average grade if it is strong. Courses, seminars and projects show engagement even when they are not directly linked to the job: give the name, short content, period and institution.",
+   "keywords": [
+    "education",
+    "courses",
+    "grades",
+    "average",
+    "seminar",
+    "first job",
+    "student",
+    "obrazovanje",
+    "prosjek",
+    "tečajevi",
+    "prvi posao"
+   ],
+   "criteria": [
+    "consistent_cv",
+    "relevance"
+   ]
+  },
+  {
+   "id": "K23",
+   "source": "S2",
+   "where": "slide 7",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Work experience on a CV",
+   "text": "List jobs newest first with the company name, place, exact period (month and year), a short description of the company, your position and your responsibilities. Adapt the description to the job you are applying for. Include part-time and student jobs: relevant ones as experience, others as proof of extra engagement.",
+   "keywords": [
+    "work experience",
+    "job",
+    "part-time",
+    "student job",
+    "responsibilities",
+    "radno iskustvo",
+    "studentski posao",
+    "honorarni"
+   ],
+   "criteria": [
+    "consistent_cv",
+    "specific_details"
+   ]
+  },
+  {
+   "id": "K24",
+   "source": "S2",
+   "where": "slide 8",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Languages and computer skills: do not exaggerate",
+   "text": "Give the languages you know and your level, and the applications and tools you know and how well. Do not overrate yourself: your knowledge may be tested in the interview.",
+   "keywords": [
+    "languages",
+    "language level",
+    "tools",
+    "software",
+    "computer skills",
+    "exaggerate",
+    "jezici",
+    "računalne vještine",
+    "pretjerivanje"
+   ],
+   "criteria": [
+    "consistent_cv",
+    "honest_framing"
+   ]
+  },
+  {
+   "id": "K25",
+   "source": "S2",
+   "where": "slides 9-10",
+   "topic": "cv",
+   "kind": "depends_on_context",
+   "title": "Activities, awards, motivation and references",
+   "text": "Memberships, hobbies and sport show a well-rounded person, and a hobby can be an advantage if it relates to the work or the clients. Awards are worth listing even when they are not about the job. Add a short career goal that clearly relates to the position. For references, give former professors or employers, but ask them first.",
+   "keywords": [
+    "hobbies",
+    "activities",
+    "awards",
+    "references",
+    "career goal",
+    "hobi",
+    "nagrade",
+    "preporuke",
+    "aktivnosti"
+   ],
+   "criteria": [
+    "motivation"
+   ]
+  },
+  {
+   "id": "K26",
+   "source": "S2",
+   "where": "slide 11",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Tailor the application to the job ad",
+   "text": "After the first draft, read the job ad again and check that nothing it asks for is missing. Show the achievements, experience and qualifications that prove you meet the conditions. The employer wants to know what you will contribute to the company, not how much you need the job. If you do not meet a condition, prepare an answer that explains why you are still a strong candidate.",
+   "keywords": [
+    "job ad",
+    "tailor",
+    "requirements",
+    "conditions",
+    "contribute",
+    "need a job",
+    "oglas",
+    "natječaj",
+    "uvjeti",
+    "doprinos"
+   ],
+   "criteria": [
+    "relevance",
+    "motivation"
+   ]
+  },
+  {
+   "id": "K27",
+   "source": "S2",
+   "where": "slide 12",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "What to avoid in a CV",
+   "text": "Spelling and typing mistakes send the wrong message: haste, carelessness and lack of respect. Avoid descriptions that are too long or too short, and use numbers wherever you can. Leave out irrelevant information, background images and too many pictures. Use a suitable profile photo and a professional e-mail address.",
+   "keywords": [
+    "mistakes",
+    "typos",
+    "avoid",
+    "numbers",
+    "quantify",
+    "email address",
+    "photo",
+    "pogreške",
+    "izbjegavati",
+    "brojke"
+   ],
+   "criteria": [
+    "specific_details",
+    "concise"
+   ]
+  },
+  {
+   "id": "K28",
+   "source": "S2",
+   "where": "slide 22",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Video CV tips",
+   "text": "Plan a video CV in advance, with a script and a place to record. Do not just read your Europass CV aloud. Keep it short: 2 to 3 minutes is recommended. Use the best video and sound quality you can, check that sound and picture are in sync, and record several takes. You can combine video, infographics, animations and photos. Be creative, but stay professional.",
+   "keywords": [
+    "video cv",
+    "video",
+    "recording",
+    "script",
+    "minutes",
+    "video životopis",
+    "snimanje",
+    "scenarij"
+   ],
+   "criteria": [
+    "concise",
+    "structure"
+   ]
+  },
+  {
+   "id": "K29",
+   "source": "S2",
+   "where": "slides 35, 41",
+   "topic": "linkedin",
+   "kind": "general_rule",
+   "title": "Avoid empty phrases about yourself",
+   "text": "Your LinkedIn headline should say who you are and what you do, briefly and clearly. The summary should give your years of experience, your most relevant skills, achievements and the role you are looking for. Avoid phrases like 'critical thinker', 'good communication skills' or 'team player': recruiters have stopped noticing them. The same holds in an interview: show the skill with an example instead of naming it.",
+   "keywords": [
+    "linkedin",
+    "headline",
+    "summary",
+    "team player",
+    "communication skills",
+    "buzzwords",
+    "phrases",
+    "zaglavlje",
+    "sažetak",
+    "fraze"
+   ],
+   "criteria": [
+    "specific_details",
+    "concise",
+    "differentiation"
+   ]
+  },
+  {
+   "id": "K30",
+   "source": "S2",
+   "where": "slides 44-47",
+   "topic": "course",
+   "kind": "general_rule",
+   "title": "The course final exam: from CV to job interview",
+   "text": "In this course, the final exam has five parts: a Europass CV, a video CV, a LinkedIn profile, an application for a real job vacancy, and a 1 to 2 page reflection on the whole business communication, from writing the application to the job interview, with a focus on communication skills. Students who are not invited to an interview make a graphic CV instead. Job ads can be found on moj-posao.net, the HZZ job portal and LinkedIn.",
+   "keywords": [
+    "final exam",
+    "course",
+    "application",
+    "reflection",
+    "zamolba",
+    "osvrt",
+    "završni ispit",
+    "moj-posao",
+    "hzz"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K31",
+   "source": "S3",
+   "where": "whole page",
+   "topic": "course",
+   "kind": "general_rule",
+   "title": "How the course scores the CV activity",
+   "text": "The CV activity is worth 30 points, and each part must reach at least half its points. Europass CV: 5 points (length and objectivity, structure and order, content, spelling). Video CV: 8 points (length, structure, content, creativity, recording quality). LinkedIn: 7 points. Application letter: 5 points, mostly for the structure of a business document. Reflection on the interview: 5 points, mostly for analysing the business communication.",
+   "keywords": [
+    "scoring",
+    "points",
+    "criteria",
+    "grading",
+    "bodovanje",
+    "kriteriji",
+    "bodovi"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K40",
+   "source": "S4",
+   "where": "section 'Profile'",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Europass: a profile tailored to each job",
+   "text": "Keep a Europass profile with your education, training, experience and skills, and build a new CV from it for each application. Update the 'About me' part for every job to show why you fit that specific role, leave out unnecessary details and focus on facts.",
+   "keywords": [
+    "europass",
+    "profile",
+    "about me",
+    "tailor",
+    "europass profil",
+    "o meni"
+   ],
+   "criteria": [
+    "relevance"
+   ]
+  },
+  {
+   "id": "K41",
+   "source": "S4",
+   "where": "sections 'Experience' and 'Style'",
+   "topic": "cv",
+   "kind": "general_rule",
+   "title": "Europass: show skills with examples and the ad's keywords",
+   "text": "Use practical examples to show how you gained the skills that matter for the job. Read the job ad carefully and use its keywords. List your newest experience first, explain longer gaps and how you kept learning during them. Write clearly and simply, start points with strong action verbs such as 'managed', 'developed' or 'increased', and proofread before sending.",
+   "keywords": [
+    "keywords",
+    "action verbs",
+    "examples",
+    "gaps",
+    "proofread",
+    "ključne riječi",
+    "glagoli",
+    "primjeri"
+   ],
+   "criteria": [
+    "specific_details",
+    "relevance"
+   ]
+  },
+  {
+   "id": "K50",
+   "source": "S5",
+   "where": "section 'What is STAR'",
+   "topic": "behavioural",
+   "kind": "general_rule",
+   "title": "The STAR method",
+   "text": "Behavioural questions ('Tell me about a time when...') are best answered as a STAR story. Situation: enough context to follow the example. Task: your responsibility or goal. Action: what you personally did and which skills you used; this is the core of the answer. Result: the outcome, with numbers if possible, and what you learned. As a rough guide, about 20% situation, 10% task, 60% action and 10% result.",
+   "keywords": [
+    "star",
+    "situation",
+    "task",
+    "action",
+    "result",
+    "behavioural",
+    "behavioral",
+    "tell me about a time",
+    "story",
+    "situacija",
+    "zadatak",
+    "akcija",
+    "rezultat",
+    "failed",
+    "failure",
+    "mistake",
+    "conflict",
+    "stands for",
+    "acronym",
+    "star method"
+   ],
+   "criteria": [
+    "structure",
+    "specific_details"
+   ]
+  },
+  {
+   "id": "K51",
+   "source": "S5",
+   "where": "section 'Tips'",
+   "topic": "behavioural",
+   "kind": "general_rule",
+   "title": "Preparing STAR stories",
+   "text": "Be truthful: exaggerated stories sound insincere and may not match your CV. Use 'I', not only 'we', so your own part is clear. Be specific and tie each example to a skill from the job ad. Prepare 3 to 5 stories as bullet points and adapt them to different questions, but do not memorise scripts, because they sound unnatural. Practise out loud, for example with a career advisor or an AI practice tool.",
+   "keywords": [
+    "stories",
+    "I statements",
+    "we",
+    "truthful",
+    "practise",
+    "practice",
+    "memorise",
+    "priče",
+    "vježbati"
+   ],
+   "criteria": [
+    "specific_details",
+    "consistent_cv",
+    "relevance"
+   ]
+  },
+  {
+   "id": "K60",
+   "source": "S6",
+   "where": "tip 1",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "Research the company before the interview",
+   "text": "Read the company's 'About us' page and social media to learn what it does and what it values. In the interview, mention specific projects that interest you.",
+   "keywords": [
+    "research",
+    "company",
+    "about us",
+    "values",
+    "projects",
+    "istražite",
+    "tvrtka",
+    "vrijednosti"
+   ],
+   "criteria": [
+    "motivation"
+   ]
+  },
+  {
+   "id": "K61",
+   "source": "S6",
+   "where": "tip 4",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "Strengths and weaknesses",
+   "text": "Prepare for the question about strengths and weaknesses. Mention relevant strengths, including some beyond the job ad. Be honest about a weakness and explain how you are working on it, for example by learning.",
+   "keywords": [
+    "strengths",
+    "weaknesses",
+    "honest",
+    "improve",
+    "snage",
+    "slabosti"
+   ],
+   "criteria": [
+    "honest_framing"
+   ]
+  },
+  {
+   "id": "K62",
+   "source": "S6",
+   "where": "tip 6",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "Achievements without much work experience",
+   "text": "Prepare a short list of relevant achievements. If you have little work experience, examples from school, university, volunteering or everyday life count too.",
+   "keywords": [
+    "achievements",
+    "no experience",
+    "student",
+    "university project",
+    "volunteering",
+    "postignuća",
+    "bez iskustva",
+    "fakultet"
+   ],
+   "criteria": [
+    "specific_details",
+    "consistent_cv"
+   ]
+  },
+  {
+   "id": "K63",
+   "source": "S6",
+   "where": "tips 7 and 9",
+   "topic": "interview",
+   "kind": "general_rule",
+   "title": "Ask questions and close well",
+   "text": "Prepare a few questions of your own, for example about the team you would join, how the role may develop, or how remote work is organised. At the end, say again that you are interested in the position and thank the interviewer.",
+   "keywords": [
+    "questions for me",
+    "any questions",
+    "ask",
+    "end",
+    "thank",
+    "close",
+    "pitanja",
+    "zahvala",
+    "kraj"
+   ],
+   "criteria": [
+    "motivation"
+   ]
+  },
+  {
+   "id": "K64",
+   "source": "S6",
+   "where": "tips 2, 3 and 8",
+   "topic": "interview",
+   "kind": "depends_on_context",
+   "title": "Dress, arrival and body language",
+   "text": "Dress professionally and unobtrusively; business casual is often safe, depending on the company. Arrive 10 to 15 minutes early. Sit up straight, avoid fidgeting and keep eye contact. Caution: what counts as good eye contact or the right clothing depends on the culture and the company, so treat these as starting points, not fixed rules.",
+   "keywords": [
+    "dress",
+    "clothes",
+    "arrive",
+    "early",
+    "body language",
+    "eye contact",
+    "posture",
+    "odjeća",
+    "govor tijela",
+    "kontakt očima",
+    "wear",
+    "outfit",
+    "late",
+    "handshake"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K70",
+   "source": "S7",
+   "where": "section 5, 'A practical alternative'",
+   "topic": "context",
+   "kind": "depends_on_context",
+   "title": "Three questions before interpreting any cue",
+   "text": "The same cue can mean different things for different people. Before interpreting a cue, ask three questions. Who is this person: what are their culture, language and habits? Where are we: a job interview, a dormitory, a video call? What else is happening: are they nervous, thinking, or speaking a second language? Tesfa's prep sheet starts with these three questions.",
+   "keywords": [
+    "context",
+    "culture",
+    "cue",
+    "who",
+    "where",
+    "second language",
+    "kontekst",
+    "kultura",
+    "signal"
+   ],
+   "criteria": [
+    "fits_person"
+   ]
+  },
+  {
+   "id": "K71",
+   "source": "S7",
+   "where": "sections 4-5",
+   "topic": "context",
+   "kind": "depends_on_context",
+   "title": "A look away is not proof of lying",
+   "text": "Rules about eye contact and personal distance differ between cultures, and research shows the same gap: preferred distance from a stranger differs from country to country, and a direct gaze can feel less approachable in some cultures. If an interviewer believes that looking away means lying, an honest candidate who is nervous or thinking in a second language can lose the job. This is why Tesfa does not score grammar, accent or fluency unless they stop the meaning from being understood.",
+   "keywords": [
+    "accent",
+    "grammar",
+    "second language",
+    "fairness",
+    "eye contact",
+    "naglasak",
+    "gramatika",
+    "pravednost"
+   ],
+   "criteria": []
+  }
+ ]
+}

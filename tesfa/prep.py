@@ -6,10 +6,11 @@ of a body-language podcast: the same cue can mean different things in
 different contexts, so good communication starts by reading the context.
 """
 
+from .knowledge import KnowledgeBase, select_for_conversation
 from .llm import ChatModel, chat_json
 
 
-def build_prompt(scenario: dict) -> str:
+def build_prompt(scenario: dict, sources: str = "") -> str:
     context = ""
     if scenario.get("cv"):
         context += f"\nCANDIDATE CV:\n{scenario['cv']}\n"
@@ -31,11 +32,15 @@ Return ONLY JSON:
   "watch_out": ["<3 short warnings: things that would hurt in this context>"],
   "prepare_with": ["<2-4 concrete ways or tools to prepare, e.g. if the job ad suggests a coding interview: practise timed problems on a coding-practice site and explain your thinking out loud; no web links>"]}}
 
-Base everything on the information given. Do not invent facts about the user."""
+Base everything on the information given. Do not invent facts about the user.
+Where they fit, follow these COACHING SOURCES (course slides and official career guides):
+{sources or "(none)"}"""
 
 
-def make_prep_sheet(scenario: dict, model: ChatModel) -> dict:
-    data, _ = chat_json(model, [{"role": "user", "content": build_prompt(scenario)}])
+def make_prep_sheet(scenario: dict, model: ChatModel, kb: KnowledgeBase | None = None) -> dict:
+    passages = select_for_conversation(kb, scenario, k=4)[:4] if kb else []
+    sources = kb.as_prompt(passages) if kb else ""
+    data, _ = chat_json(model, [{"role": "user", "content": build_prompt(scenario, sources)}])
     ctx = data.get("context", {})
     return {
         "context": {k: str(ctx.get(k, "")) for k in ("who", "where", "what_else")},
@@ -43,4 +48,7 @@ def make_prep_sheet(scenario: dict, model: ChatModel) -> dict:
         "talking_points": [str(x) for x in data.get("talking_points", [])][:5],
         "watch_out": [str(x) for x in data.get("watch_out", [])][:4],
         "prepare_with": [str(x) for x in data.get("prepare_with", [])][:4],
+        # shown as they are, so the user can see exactly where the advice comes from
+        "guides": [{"id": p["id"], "title": p["title"], "text": p["text"], "kind": p["kind"],
+                    "source": kb.source_label(p)} for p in passages[:3]] if kb else [],
     }

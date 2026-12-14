@@ -53,7 +53,8 @@ def judge_reply(scenario: dict, transcript: list[dict]) -> str:
     said = [t["text"] for t in transcript if t["speaker"] == "user"] or [""]
     scores = [{"criterion": c["id"], "score": 3, "quote": " ".join(said[i % len(said)].split()[:12]),
                "label": "general_rule" if i % 2 == 0 else "depends_on_context",
-               "tip": "Demo mode: connect a model to get real feedback on this criterion."}
+               "tip": "Demo mode: connect a model to get real feedback on this criterion.",
+               "source": (c.get("sources") or [""])[0]}
               for i, c in enumerate(scenario["rubric"])]
     return json.dumps({"scores": scores, "phrases": ["My part was to..., and as a result...",
                                                      "What matters most for you here is..., so I suggest..."]})

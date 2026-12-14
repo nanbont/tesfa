@@ -30,12 +30,37 @@ The idea also comes from my critical review in this course. A cue does not mean 
 
 | | |
 |---|---|
-| **Job interview prep** | Paste your CV and the job ad. Choose an HR screening call, a behavioural interview or a one-way AI interview. The questions are tailored to your CV and the role. |
+| **Job interview prep** | Paste your CV and the job ad. Choose an HR screening call, a behavioural interview, the five classic questions from our course, or a one-way AI interview. The questions are tailored to your CV and the role. |
 | **Any conversation** | Describe your situation: a meeting with your professor, asking for a deadline extension, speaking at a community meeting. Tesfa builds the scenario and plays the other person. |
 | **Prep sheet** | Before you practise: the context, the likely questions, what to say, what to avoid, and how to prepare (for example, timed coding practice when the job ad suggests a technical interview). |
 | **Voice practice** | Answer out loud with the mic. The other person replies by voice, with live captions. Typing works too. Voice works end to end; response speed is being improved. |
-| **Honest feedback** | A separate AI judge scores you on a fixed rubric, quotes your own words, and checks that every quote really appears in what you said. |
+| **Honest feedback** | A separate AI judge scores you on a fixed rubric, quotes your own words, and checks that every quote really appears in what you said. Each tip names the course slide or official guide it is based on. |
+| **Ask the coach** | Ask a question such as "Can I say I am a perfectionist?". The answer comes from the knowledge base, with the source shown. If the knowledge base has nothing, the answer is clearly marked as general AI advice. |
 | **Try again** | Practise again and compare your attempts on the same criteria. |
+
+## 📚 Knowledge base (data sources)
+
+Tesfa's advice is not made up by the model. It comes from a knowledge base of **37 short passages** in [`knowledge/kb.json`](knowledge/kb.json), which I wrote in my own words from these sources:
+
+| Source | What it gives Tesfa | Passages |
+|---|---|---|
+| Course slides: *Kreativnost i razgovor za posao* (Stančin, 2026) | What employers check, the goal behind each classic question, puzzle questions, creativity | 14 |
+| Course slides: *Izrada životopisa* (Stančin, 2026) | CV rules, video CV, LinkedIn, the course final exam | 11 |
+| Course: *Kriteriji za bodovanje životopisa* | How the CV activity is scored | 1 |
+| [Europass Croatia](https://www.europass.hr/europass-dokumenti/zivotopis) | Tailoring a CV, keywords, action verbs | 2 |
+| [MIT Career Advising](https://capd.mit.edu/resources/the-star-method-for-behavioral-interviews) | The STAR method and preparing stories | 2 |
+| [EURES](https://eures.europa.eu/how-impress-employers-job-interviews-2022-04-08_hr) | Research, strengths and weaknesses, closing questions, body language | 5 |
+| My critical review (Alemu, 2026) | The three context questions and why cues depend on culture | 2 |
+
+Each passage has a source, the exact place in it (for example *slide 22*), keywords in English and Croatian, the rubric criteria it supports, and a label: **general rule** or **depends on context**.
+
+**How it is used**
+
+1. **Prep sheet:** the passages that fit the scenario's questions are shown under *From the course and official guides*, and the model must base its advice on them.
+2. **Feedback:** the judge receives the relevant passages and must name the one each tip is based on. Unknown ids are removed and flagged.
+3. **Ask the coach:** BM25 search finds the passages; the model answers only from them. This follows the hybrid design in the course material (search first, AI only when the sources have nothing).
+
+Search is **BM25 written in plain Python** (`tesfa/knowledge.py`): no extra library, no API key, and it also matches Croatian words without accents (*zivotopis* finds *životopis*).
 
 ## 📸 Screens
 
@@ -60,6 +85,10 @@ Real screenshots of one practice session with a live Gemini model, using the fic
           │
           ▼
    Prep sheet  ── context (who / where / what else), likely questions, what to say
+          │                          ▲
+          │        knowledge base ───┤ course slides + Europass, EURES, MIT (BM25 search)
+          │                          ▼
+          │              Ask the coach (answers only from the passages)
           │
           ▼
  ┌─────────────────┐   voice: speech-to-text in, text-to-speech out
@@ -67,9 +96,9 @@ Real screenshots of one practice session with a live Gemini model, using the fic
  └────────┬────────┘   stays in role, asks follow-ups, tailored to the CV and job ad
           │ transcript
           ▼
- ┌─────────────────┐   a different model family, temperature 0,
- │   Judge model   │   fixed rubric, fairness rules,
- └────────┬────────┘   every point must quote your own words (checked)
+ ┌─────────────────┐   temperature 0, fixed rubric, fairness rules,
+ │   Judge model   │   every point must quote your own words (checked),
+ └────────┬────────┘   every tip names its source in the knowledge base
           ▼
    Feedback + attempt comparison ──► logs/sessions.jsonl (transcripts only)
 ```
@@ -77,7 +106,8 @@ Real screenshots of one practice session with a live Gemini model, using the fic
 - **Scenarios are data.** Each interview type is a JSON file in `scenarios/`. A custom scenario is built in the same shape, so the same engine runs both.
 - **Two separate AI roles.** The partner only plays the person. The judge only scores. This keeps the partner in role and the scoring consistent.
 - **Fairness rule.** Grammar, accent and fluency are not scored unless they stop the meaning. Many users, including the author, speak English as a second language.
-- **Switchable models.** Gemini and Nebius Token Factory (open models such as NVIDIA Nemotron, Llama and Qwen) both offer an OpenAI-compatible API, so one setting changes the model. The judge uses a different model family from the partner.
+- **Switchable models.** Gemini and Nebius Token Factory (open models) both offer an OpenAI-compatible API, so one setting changes the model. Gemini is used now; Nebius is supported but not yet tested. For the evaluation, the judge will come from a different model family than the partner.
+- **Score and tip must agree.** Early tests showed a generous judge: 5 out of 5, with a tip asking for a change. Now the judge is told that a missing point means at most 4, and the app checks it: a 5 that comes with a request to change something is capped at 4, and the original score is kept in the log.
 - **Never breaks on a busy server.** A busy or slow model is retried with growing waits, then backup models take over (another Gemini model, then Nebius). If every model is down, the user sees a short friendly note, keeps everything they wrote, and can send it again.
 - **Privacy.** CVs and audio are never saved. Only text transcripts are logged, for testing.
 
@@ -114,12 +144,15 @@ See [`evaluation/PLAN.md`](evaluation/PLAN.md), [`evaluation/RUBRIC.md`](evaluat
 | `app.py` | The Streamlit interface |
 | `tesfa/prep.py` | The prep sheet |
 | `tesfa/partner.py` | The conversation partner and its role rules |
-| `tesfa/judge.py` | The judge, the rubric scoring and the quote check |
+| `tesfa/judge.py` | The judge, the rubric scoring, the quote check and the score-tip check |
+| `tesfa/knowledge.py` | The knowledge base and BM25 search |
+| `tesfa/coach.py` | Ask the coach: answers from the knowledge base |
+| `knowledge/kb.json` | The knowledge base: 37 passages with their sources |
 | `tesfa/scenarios.py` | Interview types and custom scenarios |
 | `tesfa/llm.py` | One wrapper for Gemini, Nebius and demo mode |
 | `tesfa/voice.py` | Speech to text and text to speech |
 | `tesfa/examples.py` | One-click example inputs (fictional) |
-| `scenarios/*.json` | Interview types, questions and rubrics |
+| `scenarios/*.json` | Interview types, questions and rubrics (each criterion names its sources) |
 | `evaluation/` | Evaluation plan, rubric, personas and the agreement script |
 | `tests/` | Tests that run without an API key |
 
@@ -133,6 +166,11 @@ See [`evaluation/PLAN.md`](evaluation/PLAN.md), [`evaluation/RUBRIC.md`](evaluat
 - [x] First full session with a live Gemini model, by voice
 - [x] Faster turns (lower thinking for the partner, time limits, backup models)
 - [x] Matching voice and picture for each partner (first version)
+- [x] Knowledge base from the course slides and official guides, with BM25 search
+- [x] Feedback and prep sheet that name their sources, and an Ask-the-coach page
+- [x] The five classic questions from the course as an interview type
+- [x] Score-tip consistency check for the judge
+- [ ] Croatian language
 - [ ] Compare models for the partner and the judge
 - [ ] Evaluation runs and pilot with students
 - [ ] Online deployment

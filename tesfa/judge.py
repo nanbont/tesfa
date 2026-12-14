@@ -4,10 +4,14 @@ A separate model call from the partner, at temperature 0, so the partner can
 stay in role and the scores stay consistent. Every score must quote the
 user's own words; quotes not found in the transcript are flagged.
 Each tip is labelled "general rule" or "depends on context".
+
+Tips are grounded in the knowledge base (course slides and official career
+guides): the judge sees the relevant passages and names the one each tip uses.
 """
 
 import re
 
+from .knowledge import KnowledgeBase, select_for_conversation
 from .llm import ChatModel, chat_json
 
 LABELS = {"general_rule", "depends_on_context"}
@@ -17,10 +21,14 @@ RULES = """Scoring rules:
 - An empty, "I don't know" or off-topic answer scores 1 on every criterion.
 - Order does not matter. Score whether something is present and clear.
 - Do NOT score grammar, spelling, accent or fluency, unless it stops the meaning from being understood. Many users speak a second language.
-- Score each criterion on its own."""
+- Score each criterion on its own.
+- The score and the tip must agree. If your tip names something missing or weak for this criterion, the score is at most 4.
+  Give 5 only when nothing important is missing; then the tip says what to keep doing.
+- Base each tip on one of the COACHING SOURCES when one fits, and give its id in "source". Use "" when none fits.
+  Do not invent rules that contradict the sources."""
 
 
-def build_prompt(scenario: dict, transcript: list[dict]) -> list[dict]:
+def build_prompt(scenario: dict, transcript: list[dict], sources: str = "") -> list[dict]:
     rubric = "\n".join(f"- {c['id']} ({c['name']}): {c['description']}" for c in scenario["rubric"])
     context = ""
     if scenario.get("cv"):
@@ -36,11 +44,15 @@ Conversation: {scenario['title']}. The user's goal: {scenario['goal']}
 Rubric (1 = poor, 5 = excellent; 2 and 4 sit between):
 {rubric}
 
+COACHING SOURCES (from the course slides and official career guides):
+{sources or "(none)"}
+
 {RULES}
 
 Return ONLY JSON:
 {{"scores": [{{"criterion": "<rubric id>", "score": <1-5>, "quote": "<words copied exactly from a USER turn>",
-              "label": "general_rule" or "depends_on_context", "tip": "<one concrete, short improvement>"}}],
+              "label": "general_rule" or "depends_on_context", "tip": "<one concrete, short improvement>",
+              "source": "<id of the coaching source the tip is based on, or empty>"}}],
   "phrases": ["<up to 3 short phrases the user could say next time>"]}}
 
 - One entry per rubric id. "quote" must be copied word for word from the user.
@@ -52,8 +64,21 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", s.lower())).strip()
 
 
-def validate(result: dict, scenario: dict, transcript: list[dict]) -> dict:
-    """Check the judge's output against the rubric and the transcript."""
+IMPROVE = re.compile(r"\b(add|include|missing|lacks?|could|should|try|next time|instead|make sure|be more|more specific|clearer|consider)\b", re.I)
+KEEP = re.compile(r"\b(keep|continue|well done|good job|already)\b", re.I)
+
+
+def tip_disagrees(score: int, tip: str) -> bool:
+    """A 5 with a tip that asks for a change, or a 1-2 with a tip that only praises."""
+    if score == 5:
+        return bool(IMPROVE.search(tip)) and not KEEP.search(tip)
+    if score <= 2:
+        return bool(KEEP.search(tip)) and not IMPROVE.search(tip)
+    return False
+
+
+def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sources: set[str] | None = None) -> dict:
+    """Check the judge's output against the rubric, the transcript and the coaching sources."""
     by_id = {s.get("criterion"): s for s in result.get("scores", [])}
     said = _norm(" ".join(t["text"] for t in transcript if t["speaker"] == "user"))
     scores, problems = [], []
@@ -73,14 +98,28 @@ def validate(result: dict, scenario: dict, transcript: list[dict]) -> dict:
         found = bool(quote) and _norm(quote) in said
         if not found:
             problems.append(f"{c['id']}: quote not found in transcript")
-        scores.append({"criterion": c["id"], "name": c["name"], "score": score, "quote": quote, "quote_found": found,
+        tip = str(s.get("tip", "")).strip()
+        source = str(s.get("source", "")).strip().strip("[]")
+        if source and allowed_sources is not None and source not in allowed_sources:
+            problems.append(f"{c['id']}: unknown source {source}")
+            source = ""
+        agrees = not tip_disagrees(score, tip)
+        model_score = score
+        if not agrees:
+            problems.append(f"{c['id']}: score {score} does not match the tip")
+            if score == 5:  # a 5 cannot come with a request to change something: cap it, and keep the original
+                score = 4
+        scores.append({"criterion": c["id"], "name": c["name"], "score": score, "model_score": model_score, "quote": quote, "quote_found": found,
                        "label": s.get("label") if s.get("label") in LABELS else "general_rule",
-                       "tip": str(s.get("tip", "")).strip()})
+                       "tip": tip, "source": source, "score_tip_agree": agrees})
     return {"scores": scores, "phrases": [str(p) for p in result.get("phrases", [])][:3], "problems": problems}
 
 
-def judge(scenario: dict, transcript: list[dict], model: ChatModel) -> dict:
-    data, raw = chat_json(model, build_prompt(scenario, transcript))
-    result = validate(data, scenario, transcript)
+def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: KnowledgeBase | None = None) -> dict:
+    passages = select_for_conversation(kb, scenario, transcript) if kb else []
+    sources = kb.as_prompt(passages) if kb else ""
+    data, raw = chat_json(model, build_prompt(scenario, transcript, sources))
+    result = validate(data, scenario, transcript, {p["id"] for p in passages} if kb else None)
+    result["sources"] = {p["id"]: kb.source_label(p) for p in passages} if kb else {}
     result["raw"] = raw
     return result

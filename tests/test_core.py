@@ -22,10 +22,10 @@ def run_conversation(scenario):
 
 
 def test_interviews_load_in_order():
-    assert list(INTERVIEWS) == ["hr_screening", "behavioural", "one_way_ai"]
+    assert list(INTERVIEWS) == ["hr_screening", "behavioural", "classic_questions", "one_way_ai"]
 
 
-@pytest.mark.parametrize("sid", ["hr_screening", "behavioural", "one_way_ai"])
+@pytest.mark.parametrize("sid", ["hr_screening", "behavioural", "classic_questions", "one_way_ai"])
 def test_interview_flow(sid):
     s = with_context(INTERVIEWS[sid], examples.EXAMPLE_CV, examples.EXAMPLE_JOB_AD)
     sheet = make_prep_sheet(s, ChatModel(MOCK, mock_replies=[demo.prep_reply(s)]))
