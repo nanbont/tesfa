@@ -37,7 +37,7 @@ def check(data: dict, name: str = "scenario") -> dict:
 
 def load_interviews(folder: Path = SCENARIO_DIR) -> dict[str, dict]:
     """The ready-made interview types, keyed by id, in a fixed order."""
-    order = ["hr_screening", "behavioural", "one_way_ai"]
+    order = ["hr_screening", "behavioural", "classic_questions", "one_way_ai"]
     items = [check(json.loads(p.read_text(encoding="utf-8")), p.name) for p in Path(folder).glob("*.json")]
     items.sort(key=lambda s: order.index(s["id"]) if s["id"] in order else 99)
     return {s["id"]: s for s in items}

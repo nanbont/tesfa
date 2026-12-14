@@ -24,22 +24,39 @@
     {
       "id": "answers_question",
       "name": "Answers the question",
-      "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked."
+      "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked.",
+      "sources": [
+        "K01"
+      ]
     },
     {
       "id": "structure",
       "name": "Structure (STAR)",
-      "description": "1: situation, action and result missing or unclear. 3: two of the three present and clear. 5: all three present and clear."
+      "description": "1: situation, action and result missing or unclear. 3: two of the three present and clear. 5: all three present and clear.",
+      "sources": [
+        "K50",
+        "K09"
+      ]
     },
     {
       "id": "specific_details",
       "name": "Specific details",
-      "description": "1: only general claims. 3: one specific detail. 5: several specific details that make the answer checkable."
+      "description": "1: only general claims. 3: one specific detail. 5: several specific details that make the answer checkable.",
+      "sources": [
+        "K50",
+        "K51",
+        "K29"
+      ]
     },
     {
       "id": "relevance",
       "name": "Relevance to the job ad",
-      "description": "1: no link to the role. 3: indirect link. 5: clearly shows a skill the job ad asks for."
+      "description": "1: no link to the role. 3: indirect link. 5: clearly shows a skill the job ad asks for.",
+      "sources": [
+        "K02",
+        "K26",
+        "K41"
+      ]
     }
   ]
 }

@@ -24,22 +24,40 @@
     {
       "id": "answers_question",
       "name": "Answers the question",
-      "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked."
+      "description": "1: talks about something else. 3: partly answers, drifts. 5: answers exactly what was asked.",
+      "sources": [
+        "K01",
+        "K13"
+      ]
     },
     {
       "id": "concise",
       "name": "Concise and relevant",
-      "description": "1: long, wanders, unrelated details. 3: mostly on point, some filler. 5: short, every sentence matters for the role."
+      "description": "1: long, wanders, unrelated details. 3: mostly on point, some filler. 5: short, every sentence matters for the role.",
+      "sources": [
+        "K01",
+        "K29"
+      ]
     },
     {
       "id": "motivation",
       "name": "Motivation linked to the job ad",
-      "description": "1: no reason, or only 'I need a job'. 3: general reasons ('good company'). 5: specific reasons tied to the role or company."
+      "description": "1: no reason, or only 'I need a job'. 3: general reasons ('good company'). 5: specific reasons tied to the role or company.",
+      "sources": [
+        "K04",
+        "K07",
+        "K26"
+      ]
     },
     {
       "id": "consistent_cv",
       "name": "Consistent with the CV",
-      "description": "1: contradicts a CV fact or claims a role or skill the CV does not show. 3: vague about the CV. 5: uses real CV experience correctly. Plausible extra detail is fine."
+      "description": "1: contradicts a CV fact or claims a role or skill the CV does not show. 3: vague about the CV. 5: uses real CV experience correctly. Plausible extra detail is fine.",
+      "sources": [
+        "K20",
+        "K24",
+        "K51"
+      ]
     }
   ]
 }

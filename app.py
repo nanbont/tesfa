@@ -2,6 +2,7 @@
 
 Flow: choose (job interview or your own scenario) -> prep sheet -> practise
 by voice or text -> written feedback -> try again.
+Ask the coach: questions about interviews and CVs, answered from the knowledge base.
 Run with:  streamlit run app.py
 """
 
@@ -18,9 +19,10 @@ try:  # read keys from a local .env file if python-dotenv is installed
 except ImportError:
     pass
 
-from tesfa import demo, examples, voice
+from tesfa import coach, demo, examples, voice
 from tesfa.avatars import avatar_svg
 from tesfa.judge import judge
+from tesfa.knowledge import KnowledgeBase
 from tesfa.llm import ChatModel, config_from_env
 from tesfa.partner import Partner
 from tesfa.prep import make_prep_sheet
@@ -30,6 +32,7 @@ from tesfa.session_log import save_session
 st.set_page_config(page_title="Tesfa · interview and conversation practice", page_icon="🎙️", layout="wide")
 
 INTERVIEWS = load_interviews()
+KB = st.cache_resource(KnowledgeBase.load)()  # course slides + official career guides, loaded once
 PARTNER_CFG = config_from_env("PARTNER")
 JUDGE_CFG = config_from_env("JUDGE")
 # Long written replies (prep sheet, custom scenario) get more time than short spoken turns.
@@ -78,6 +81,7 @@ h1, h2, h3, h4 {font-family: 'Space Grotesk', sans-serif !important; letter-spac
 .t-bar div {height:10px; border-radius:5px; background:#1F4FD1;}
 .t-bar.prev div {background:#B9C2D6;}
 div.stButton > button {border-radius:12px; min-height:46px; font-weight:600;}
+.t-src {font-size:12.5px; color:#5A6275; margin-top:10px; border-top:1px solid #EEF0F5; padding-top:8px;}
 </style>""", unsafe_allow_html=True)
 
 
@@ -130,7 +134,7 @@ def page_home():
                 "Tesfa prepares you, plays the other person by voice, and gives you honest written feedback that quotes your own words.</div>",
                 unsafe_allow_html=True)
     st.write("")
-    c1, c2 = st.columns(2, gap="large")
+    c1, c2, c3 = st.columns(3, gap="large")
     with c1:
         st.markdown("<div class='t-card'><span class='t-tag'>Job interview</span><h4>Prepare for a real interview</h4>"
                     "<p>Your CV + the job ad → likely questions, what to say, and a practice interview: "
@@ -141,6 +145,11 @@ def page_home():
                     "<p>A meeting with your professor, asking for a deadline extension, speaking at a community meeting: "
                     "describe it, and practise it.</p></div>", unsafe_allow_html=True)
         st.button("Create a scenario", use_container_width=True, on_click=go, args=("setup_custom",))
+    with c3:
+        st.markdown(f"<div class='t-card'><span class='t-tag amber'>Ask the coach</span><h4>Ask about interviews and CVs</h4>"
+                    f"<p>“How do I answer the weakness question?” Answers come from our course slides and official career guides, "
+                    f"with the source shown ({len(KB.passages)} passages).</p></div>", unsafe_allow_html=True)
+        st.button("Ask a question", use_container_width=True, on_click=go, args=("coach",))
     st.write("")
     a, b, c = st.columns(3)
     for col, (n, t, d) in zip((a, b, c), [
@@ -194,7 +203,7 @@ def page_setup_custom():
 
 def start_prep(scenario: dict):
     with st.spinner("Preparing your prep sheet..."):
-        sheet = make_prep_sheet(scenario, model(LONG_CFG, [demo.prep_reply(scenario)]))
+        sheet = make_prep_sheet(scenario, model(LONG_CFG, [demo.prep_reply(scenario)]), KB)
     go("prep", scenario=scenario, sheet=sheet, attempts=[])
 
 
@@ -224,10 +233,22 @@ def page_prep():
         st.markdown("#### How to prepare")
         for t in sheet["prepare_with"]:
             st.markdown(f"- {t}")
+    if sheet.get("guides"):
+        st.write("")
+        st.markdown("#### From the course and official guides")
+        cols = st.columns(len(sheet["guides"]))
+        for col, g in zip(cols, sheet["guides"]):
+            col.markdown(guide_card(g), unsafe_allow_html=True)
     st.write("")
     c1, c2 = st.columns([1, 3])
     c1.button("← Change", on_click=go, args=("home",), use_container_width=True)
     c2.button(f"Start practice with {p['name']}", type="primary", use_container_width=True, on_click=start_practice)
+
+
+def guide_card(g: dict) -> str:
+    lab = "<span class='t-rule'>General rule</span>" if g["kind"] == "general_rule" else "<span class='t-ctx'>Depends on context</span>"
+    return (f"<div class='t-card'>{lab}<h4 style='font-size:16px'>{esc(g['title'])}</h4><p style='font-size:14px'>{esc(g['text'])}</p>"
+            f"<div class='t-src'>📚 {esc(g['source'])}</div></div>")
 
 
 def start_practice():
@@ -310,7 +331,7 @@ def page_practice():
 def finish():
     s, partner = st.session_state.scenario, st.session_state.partner
     transcript = partner.transcript()
-    ok, fb = safely(lambda: judge(s, transcript, model(JUDGE_CFG, [demo.judge_reply(s, transcript)])),
+    ok, fb = safely(lambda: judge(s, transcript, model(JUDGE_CFG, [demo.judge_reply(s, transcript)]), KB),
                     message="The feedback could not be prepared right now. Your conversation is saved here. "
                             "Please press the feedback button again in a moment.")
     if not ok:
@@ -346,7 +367,9 @@ def page_feedback():
         lab = ("<span class='t-rule'>General rule</span>" if x["label"] == "general_rule"
                else "<span class='t-ctx'>Depends on context</span>")
         miss = "" if x["quote_found"] else " <small>(not found in your answers)</small>"
-        st.markdown(f"<div class='t-card'>{lab} · {esc(x['name'])}<div class='t-quote'>“{esc(x['quote'])}”{miss}</div>{esc(x['tip'])}</div>",
+        src = fb.get("sources", {}).get(x.get("source", ""))
+        src_html = f"<div class='t-src'>📚 Based on: {esc(src)}</div>" if src else ""
+        st.markdown(f"<div class='t-card'>{lab} · {esc(x['name'])}<div class='t-quote'>“{esc(x['quote'])}”{miss}</div>{esc(x['tip'])}{src_html}</div>",
                     unsafe_allow_html=True)
         st.write("")
     if fb["phrases"]:
@@ -360,7 +383,47 @@ def page_feedback():
     c3.button("New practice", use_container_width=True, on_click=go, args=("home",))
 
 
+COACH_EXAMPLES = ["How do I answer “Where do you see yourself in five years?”", "Can I say I am a perfectionist?",
+                  "What does STAR mean?", "How long should a video CV be?", "What should I ask at the end of an interview?"]
+
+
+def page_coach():
+    st.markdown("<div class='t-eyebrow'>Ask the coach</div><h2 style='margin:.2rem 0 .3rem'>Questions about interviews and CVs</h2>",
+                unsafe_allow_html=True)
+    st.caption(f"Answers come from {len(KB.passages)} passages written from our course slides and official career guides "
+               f"(Europass, EURES, MIT Career Advising). The source is always shown.")
+    cols = st.columns(len(COACH_EXAMPLES))
+    for col, q in zip(cols, COACH_EXAMPLES):
+        if col.button(q, use_container_width=True):
+            st.session_state.coach_q = q
+    q = st.chat_input("Ask about interviews, CVs, LinkedIn or application letters...") or st.session_state.pop("coach_q", None)
+    if q:
+        with st.spinner("Looking in the guide..."):
+            ok, a = safely(coach.answer, q, KB, None if DEMO else model(PARTNER_CFG, None))
+        if ok:
+            st.session_state.coach_last = (q, a)
+    if st.session_state.get("coach_last"):
+        q, a = st.session_state.coach_last
+        st.markdown(f"<div class='t-cap u'>You asked</div><p class='t-line'>{esc(q)}</p>", unsafe_allow_html=True)
+        if a["mode"] == "sources":
+            st.markdown("<span class='t-tag green'>From the course and official guides</span>", unsafe_allow_html=True)
+            st.markdown(a["text"])
+            for p in a["passages"]:
+                with st.expander(f"📚 {p['id']} · {p['title']} — {KB.source_label(p)}"):
+                    st.write(p["text"])
+                    url = KB.sources[p["source"]]["url"]
+                    if url:
+                        st.markdown(f"[Open the source]({url})")
+        elif a["mode"] == "general":
+            st.markdown("<span class='t-tag amber'>General advice from the AI · not from the course sources</span>", unsafe_allow_html=True)
+            st.markdown(a["text"])
+        else:
+            st.info(f"{a['text']} Try one of the example questions above, or practise an interview.")
+    st.write("")
+    st.button("← Back", on_click=go, args=("home",))
+
+
 st.session_state.setdefault("page", "home")
 header()
 {"home": page_home, "setup_interview": page_setup_interview, "setup_custom": page_setup_custom,
- "prep": page_prep, "practice": page_practice, "feedback": page_feedback}[st.session_state.page]()
+ "prep": page_prep, "practice": page_practice, "feedback": page_feedback, "coach": page_coach}[st.session_state.page]()
