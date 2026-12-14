@@ -183,6 +183,28 @@ def go(page: str, **kw):
     st.session_state.update(page=page, **kw)
 
 
+DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "0"))  # 0 = no limit; set it online so a public link cannot use up the key
+
+
+@st.cache_resource
+def _usage() -> dict:
+    return {}  # shared by every visitor of this server: {date: number of AI actions started}
+
+
+def within_daily_limit() -> bool:
+    """Count one AI action (a new practice or a coach question). False once today's limit is reached."""
+    if not DAILY_LIMIT or DEMO:
+        return True
+    today = time.strftime("%Y-%m-%d")
+    usage = _usage()
+    if usage.get(today, 0) >= DAILY_LIMIT:
+        st.session_state.notice = ("Tesfa has reached today's limit for the free online version. "
+                                   "Please come back tomorrow, or run it on your own computer with your own key.")
+        return False
+    usage[today] = usage.get(today, 0) + 1
+    return True
+
+
 BUSY = "The AI is busy right now. Nothing you wrote is lost. Please try again in a moment."
 log = logging.getLogger("tesfa")
 if not log.handlers:  # show model timings in the terminal, e.g. "gemini:gemini-3.8-flash answered in 2.31 s"
@@ -328,6 +350,8 @@ def page_setup_custom():
 
 
 def start_prep(scenario: dict):
+    if not within_daily_limit():
+        return
     with st.spinner("Preparing your prep sheet..."):
         sheet = make_prep_sheet(scenario, model(LONG_CFG, [demo.prep_reply(scenario)]), KB)
     go("prep", scenario=scenario, sheet=sheet, attempts=[])
@@ -596,7 +620,7 @@ def page_coach():
         if col.button(q, use_container_width=True):
             st.session_state.coach_q = q
     q = st.chat_input("Ask about interviews, CVs, LinkedIn or application letters...") or st.session_state.pop("coach_q", None)
-    if q:
+    if q and within_daily_limit():
         with st.spinner("Looking in the guide..."):
             ok, a = safely(coach.answer, q, KB, None if DEMO else model(PARTNER_CFG, None))
         if ok:
