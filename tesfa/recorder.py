@@ -3,6 +3,11 @@
 Press the mic to start. While recording you see a live wave and a timer, with
 two buttons: X cancels, ✓ stops and sends straight away. The browser turns the
 recording into a 16 kHz mono WAV file and sends it to Python as base64.
+
+Speed: in browsers that support it (Chrome, Edge), the browser also writes
+down the words while you speak and shows them live. Then the answer is sent at
+once, with no extra transcription step. If the browser cannot do this, the
+audio is transcribed by the model as before.
 While recording, the page gets the class "tesfa-rec", so the "You" tile can
 light up too.
 """
@@ -23,6 +28,7 @@ HTML = """
     <button class="cancel" title="Cancel" aria-label="Cancel recording">✕</button>
     <button class="send" title="Send" aria-label="Send answer">✓</button>
   </div>
+  <div class="heard" hidden></div>
   <div class="msg" hidden></div>
 </div>
 """
@@ -44,13 +50,17 @@ CSS = """
 .cancel {background:#EEF0F5; color:#4F586E;}
 .send {background:#3157F6; color:#fff;}
 .msg {color:#B42318; font-size:13px; margin-top:6px;}
+.heard {color:#12805C; font-size:14px; line-height:1.5; margin:8px 6px 0; font-style:italic;}
 """
 
 JS = """
 export default function(component) {
-  const { parentElement, setTriggerValue } = component;
+  const { parentElement, setTriggerValue, data } = component;
+  const lang = (data && data.lang) || 'en-US';
   const q = (s) => parentElement.querySelector(s);
-  const mic = q('.mic'), live = q('.live'), bars = q('.bars'), time = q('.time'), msg = q('.msg');
+  const mic = q('.mic'), live = q('.live'), bars = q('.bars'), time = q('.time'), msg = q('.msg'), heard = q('.heard');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, finalText = '', interim = '', recDone = Promise.resolve();
   if (!mic || mic.dataset.ready) return;
   mic.dataset.ready = '1';
   for (let i = 0; i < 64; i++) bars.appendChild(document.createElement('i'));
@@ -62,7 +72,32 @@ export default function(component) {
     stream && stream.getTracks().forEach(t => t.stop());
     ctx && ctx.close();
     document.documentElement.classList.remove('tesfa-rec');
-    live.hidden = true; mic.hidden = false;
+    live.hidden = true; mic.hidden = false; heard.hidden = true;
+  };
+
+  const startWords = () => {
+    finalText = ''; interim = ''; heard.textContent = ''; rec = null;
+    if (!SR) return;
+    try {
+      rec = new SR(); rec.lang = lang; rec.continuous = true; rec.interimResults = true;
+      rec.onresult = (e) => {
+        interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' ';
+          else interim += e.results[i][0].transcript;
+        }
+        heard.textContent = (finalText + interim).trim(); heard.hidden = !heard.textContent;
+      };
+      recDone = new Promise((resolve) => { rec.onend = resolve; rec.onerror = resolve; });
+      rec.start();
+    } catch (e) { rec = null; }
+  };
+
+  const stopWords = async () => {
+    if (!rec) return '';
+    try { rec.stop(); } catch (e) {}
+    await Promise.race([recDone, new Promise(r => setTimeout(r, 1200))]);  // wait for the last words
+    return (finalText + ' ' + interim).replace(/\\s+/g, ' ').trim();
   };
 
   const toWav = (buffers, rate) => {
@@ -95,6 +130,7 @@ export default function(component) {
     proc.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
     source.connect(proc); proc.connect(ctx.destination);
     started = Date.now(); mic.hidden = true; live.hidden = false;
+    startWords();
     document.documentElement.classList.add('tesfa-rec');
     timer = setInterval(() => {
       const s = Math.floor((Date.now() - started) / 1000);
@@ -109,12 +145,13 @@ export default function(component) {
     };
     draw();
   };
-  q('.cancel').onclick = () => { chunks = []; stopAll(); };
-  q('.send').onclick = () => {
+  q('.cancel').onclick = () => { chunks = []; if (rec) { try { rec.abort(); } catch (e) {} } stopAll(); };
+  q('.send').onclick = async () => {
     const secs = (Date.now() - started) / 1000, rate = ctx ? ctx.sampleRate : 48000, recorded = chunks;
     stopAll();
+    const words = await stopWords();
     if (secs < 0.7) return;
-    setTriggerValue('audio', { b64: toWav(recorded, rate), secs: secs });
+    setTriggerValue('audio', { b64: toWav(recorded, rate), secs: secs, text: words });
   };
 }
 """
@@ -122,10 +159,10 @@ export default function(component) {
 _recorder = st.components.v2.component("tesfa_recorder", html=HTML, css=CSS, js=JS)
 
 
-def record(key: str) -> tuple[bytes, float] | None:
-    """Show the recorder. Returns (wav bytes, seconds) once, right after the user presses ✓."""
-    result = _recorder(key=key, on_audio_change=lambda: None)
+def record(key: str, lang: str = "en-US") -> tuple[bytes, float, str] | None:
+    """Show the recorder. Returns (wav bytes, seconds, words the browser heard) once, right after ✓."""
+    result = _recorder(key=key, data={"lang": lang}, on_audio_change=lambda: None)
     audio = getattr(result, "audio", None)
     if not audio or not audio.get("b64"):
         return None
-    return base64.b64decode(audio["b64"]), float(audio.get("secs", 0))
+    return base64.b64decode(audio["b64"]), float(audio.get("secs", 0)), str(audio.get("text") or "").strip()

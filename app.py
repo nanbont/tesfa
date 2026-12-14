@@ -142,6 +142,8 @@ div.stButton > button[kind="primary"] {background: var(--blue); border-color: va
 .t-say {max-width:200px; animation: shut 0.01s forwards;}
 .t-wait {max-width:0; animation: open 0.01s forwards;}
 @keyframes shut {to {max-width:0;}} @keyframes open {to {max-width:200px;}}
+.t-w {opacity:0; animation: appear .25s forwards;}
+@keyframes appear {to {opacity:1;}}
 .t-rec {display:none;}
 html.tesfa-rec .t-me-ring {animation: ring 1.6s ease-in-out infinite;}
 html.tesfa-rec .t-me-wave span {animation: wave 1s ease-in-out infinite; opacity:1; background:#6EE7B7;}
@@ -424,12 +426,27 @@ def page_practice():
     asked = min(sum(1 for t in turns if t["speaker"] == "partner"), total)
     elapsed = int(time.time() - st.session_state.get("started", time.time()))
     last = turns[-1]["text"] if turns and turns[-1]["speaker"] == "partner" else ""
-    # Petra "speaks" only in the run where her new line arrives; the animation lasts about as long as the line.
+    # The partner "speaks" only in the run where the new line arrives. The voice is made first,
+    # so the caption, the animation and the sound all start together and last as long as the audio.
     fresh = bool(last) and st.session_state.spoken != len(turns)
+    sound = mime = None
     talk_secs = max(2.0, len(last.split()) / 2.5)
+    if fresh:
+        st.session_state.spoken = len(turns)
+        if VOICE_ON:
+            try:
+                with st.spinner(f"{p['name']} is about to speak..."):
+                    t0 = time.monotonic()
+                    sound, mime = voice.speak(last, p)
+                log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
+                if mime == "audio/wav":
+                    talk_secs = max(1.0, voice.wav_seconds(sound))
+            except Exception:
+                log.exception("Text to speech failed")  # the caption is still shown
     ring_style = f"animation-iteration-count:{max(1, round(talk_secs / 1.6))}" if fresh else ""
     wave_style = f"animation-iteration-count:{max(1, round(talk_secs))}" if fresh else ""
     waves = WAVE.replace("<span style='", f"<span style='{wave_style};") if fresh else WAVE
+    caption = reveal(last, talk_secs) if fresh else esc(last) if last else "…"
     your_turn = bool(last) and not partner.finished
 
     room, side = st.columns([2.3, 1], gap="large")
@@ -449,21 +466,12 @@ def page_practice():
               <div class='t-wave t-me-wave'>{WAVE}</div>
               <div class='tag'><span class='t-idle'>🎙️ {'mic ready' if VOICE_IN else 'type your answers'}</span><span class='t-rec'>🔴 recording</span></div></div>
           </div>
-          <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{esc(last) if last else '…'}”</div>
+          <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{caption}”</div>
         </div>""", unsafe_allow_html=True)
-        if VOICE_ON and fresh:
-            st.session_state.spoken = len(turns)
-            try:
-                t0 = time.monotonic()
-                sound, mime = voice.speak(last, p)
-                log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
-                with st.container(key="tts"):
-                    st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
-                    st.audio(sound, format=mime, autoplay=True)
-            except Exception:
-                log.exception("Text to speech failed")  # the caption is still shown
-        elif fresh:
-            st.session_state.spoken = len(turns)
+        if sound:
+            with st.container(key="tts"):
+                st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
+                st.audio(sound, format=mime, autoplay=True)
         st.write("")
         if partner.finished:
             st.success(f"{p['name']} has finished the interview. Your report card is ready.")
@@ -484,9 +492,17 @@ def page_practice():
             for i, t in reversed(list(enumerate(turns))):
                 who = p["name"] if t["speaker"] == "partner" else "You"
                 took = f" · {int(secs[i]) // 60}:{int(secs[i]) % 60:02d}" if i in secs else ""
+                body = reveal(t["text"], talk_secs) if fresh and i == len(turns) - 1 else esc(t["text"])
                 lines += (f"<div class='t-cap {'p' if t['speaker'] == 'partner' else 'u'}'>{esc(who)}{took}</div>"
-                          f"<p class='t-line'>{esc(t['text'])}</p>")
+                          f"<p class='t-line'>{body}</p>")
             st.markdown(f"<div style='padding:0 4px'>{lines}</div>", unsafe_allow_html=True)
+
+
+def reveal(text: str, seconds: float) -> str:
+    """Words appear one by one over `seconds`, in time with the voice, like live captions."""
+    words = text.split()
+    step = seconds / max(len(words), 1)
+    return " ".join(f"<span class='t-w' style='animation-delay:{i * step:.2f}s'>{esc(w)}</span>" for i, w in enumerate(words))
 
 
 def answer_box():
@@ -498,12 +514,16 @@ def answer_box():
     if VOICE_IN:
         rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}")
         if rec:
-            wav, secs = rec
-            with st.spinner("Sending..."):
-                t0 = time.monotonic()
-                ok, text = safely(voice.transcribe, wav,
-                                  message="I could not hear that recording. Please record again, or type your answer.")
-            log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
+            wav, secs, heard = rec
+            if len(heard.split()) >= 2:  # the browser already wrote the words down: no extra model call
+                ok, text = True, heard
+                log.info("voice in (%.1f s of audio) written by the browser", secs)
+            else:
+                with st.spinner("Sending..."):
+                    t0 = time.monotonic()
+                    ok, text = safely(voice.transcribe, wav,
+                                      message="I could not hear that recording. Please record again, or type your answer.")
+                log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
             if ok and text:
                 answer = text
             else:
