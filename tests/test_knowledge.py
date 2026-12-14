@@ -130,7 +130,7 @@ def test_ids_in_model_text_become_readable_tags():
     assert "[K" not in text and "course, slide 22" in text and "MIT Career Advising" in text
 
 
-def test_each_source_is_tagged_once_per_paragraph():
+def test_each_source_is_tagged_once():
     text = KB.readable("Do not say perfectionist [K11]. It is too obvious [K11]. Use STAR [K50].\n- Avoid cliches [K11].")
-    first, second = text.split("\n")
-    assert first.count("slide 22") == 1 and "MIT" in first and second.count("slide 22") == 1
+    assert text.count("slide 22") == 1 and "MIT" in text and "[K" not in text
+    assert "[K" not in KB.readable("Avoid buzzwords like team player [K29, K41].")
