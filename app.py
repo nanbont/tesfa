@@ -218,13 +218,17 @@ if not log.handlers:  # show model timings in the terminal, e.g. "gemini:gemini-
     log.setLevel(logging.INFO)
 
 
+QUOTA = ("Tesfa has used up its free AI quota for now (too many requests). Nothing you wrote is lost. "
+         "Please wait a minute and try again. If it keeps happening, the daily quota is used up and it resets tomorrow.")
+
+
 def safely(action, *args, message: str = BUSY):
     """Run a step that needs the AI model. If it fails, show a friendly note instead of an error page."""
     try:
         return True, action(*args)
-    except Exception:  # noqa: BLE001 - the user must never see a crash page
+    except Exception as error:  # noqa: BLE001 - the user must never see a crash page
         log.exception("Model step failed")  # full details stay in the terminal for the developer
-        st.session_state.notice = message
+        st.session_state.notice = QUOTA if ("RateLimitError" in str(error) or "429" in str(error)) and message == BUSY else message
         return False, None
 
 
@@ -441,6 +445,8 @@ def page_practice():
                 log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
                 if mime == "audio/wav":
                     talk_secs = max(1.0, voice.wav_seconds(sound))
+            except voice.NoMatchingVoice:
+                sound, mime = None, "silent"  # the caption below is shown instead
             except Exception:
                 log.exception("Text to speech failed")  # the caption is still shown
     ring_style = f"animation-iteration-count:{max(1, round(talk_secs / 1.6))}" if fresh else ""
@@ -468,6 +474,8 @@ def page_practice():
           </div>
           <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{caption}”</div>
         </div>""", unsafe_allow_html=True)
+        if fresh and VOICE_ON and mime == "silent":
+            st.caption(f"🔇 {p['name']}'s voice is not available right now. Read the caption above.")
         if sound:
             with st.container(key="tts"):
                 st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
