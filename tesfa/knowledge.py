@@ -99,6 +99,22 @@ class KnowledgeBase:
         s = self.sources[passage["source"]]
         return f"{s['short']}, {passage['where']}"
 
+    def tag(self, pid: str) -> str:
+        """A short, readable tag for a passage id, e.g. 'course slides, slide 22' or 'MIT Career Advising'."""
+        p = self.by_id.get(pid)
+        if not p:
+            return ""
+        s = self.sources[p["source"]]
+        if s["type"] == "course":
+            return f"course, {p['where']}"
+        if s["type"] == "own":
+            return "my critical review"
+        return s["short"].split(":")[0]
+
+    def readable(self, text: str) -> str:
+        """Replace ids like [K08] in model text with readable tags like (📚 course, slide 19)."""
+        return re.sub(r"\s*\[(K\d+)\]", lambda m: f" (📚 {self.tag(m.group(1))})" if m.group(1) in self.by_id else "", text)
+
     def as_prompt(self, passages: list[dict]) -> str:
         """Numbered passages for a model prompt, e.g. '[K50] The STAR method (MIT ...): ...'."""
         return "\n".join(f"[{p['id']}] {p['title']} ({self.source_label(p)}; {p['kind']}): {p['text']}" for p in passages)

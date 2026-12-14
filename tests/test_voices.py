@@ -37,3 +37,21 @@ def test_voice_service_failure_falls_back(monkeypatch):
     monkeypatch.setattr(voice, "speak_gemini", lambda text, v: (_ for _ in ()).throw(TimeoutError()))
     monkeypatch.setattr(voice, "speak_gtts", lambda text: (b"mp3", "audio/mp3"))
     assert voice.speak("Hello", {"gender": "male"}) == (b"mp3", "audio/mp3")
+
+
+def test_transcript_keeps_only_the_words():
+    from tesfa.voice import clean_transcript
+    noisy = 'It sounds like "teach the teacher". Let me check 0:19. Looks accurate.\n{"transcript": "I built the login page."}'
+    assert clean_transcript(noisy) == "I built the login page."
+    assert clean_transcript('{"transcript": ""}') == ""
+    assert clean_transcript("Bahasa Indonesia\n\nUh, I already built a booking page.") == "Uh, I already built a booking page."
+
+
+def test_recording_length_in_seconds():
+    import io
+    import wave
+    from tesfa.voice import wav_seconds
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\x00\x00" * 16000 * 3)
+    assert round(wav_seconds(buf.getvalue())) == 3

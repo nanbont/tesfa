@@ -123,3 +123,8 @@ def test_score_and_tip_must_agree(score, tip, expected):
 def test_off_topic_answer_is_labelled_outside_tesfa_topics():
     m = ChatModel(MOCK, mock_replies=["Tesfa only helps with job interviews, CVs, LinkedIn, application letters and other workplace conversations."])
     assert coach.answer("What is the capital of France?", KB, m)["mode"] == "out_of_scope"
+
+
+def test_ids_in_model_text_become_readable_tags():
+    text = KB.readable("Avoid cliches [K11]. Use STAR [K50]. Unknown [K99].")
+    assert "[K" not in text and "course, slide 22" in text and "MIT Career Advising" in text
