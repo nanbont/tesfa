@@ -339,7 +339,7 @@ Tesfa runs on Streamlit Community Cloud. The API key is stored as a secret, neve
 
 ![Croatian interview](docs/images/final-10-croatian.png)
 
-*Figure 10. An interview in Croatian.*
+*Figure 10. The same interview prepared in Croatian: the prep sheet, the questions and the advice are all in Croatian.*
 
 ## 6. Testing
 
