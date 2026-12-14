@@ -22,6 +22,7 @@ except ImportError:
 
 from tesfa import coach, demo, examples, voice
 from tesfa.avatars import avatar_svg
+from tesfa.browser_voice import say as browser_say
 from tesfa.judge import judge
 from tesfa.knowledge import KnowledgeBase
 from tesfa.llm import ChatModel, config_from_env
@@ -475,7 +476,9 @@ def page_practice():
           <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{caption}”</div>
         </div>""", unsafe_allow_html=True)
         if fresh and VOICE_ON and mime == "silent":
-            st.caption(f"🔇 {p['name']}'s voice is not available right now. Read the caption above.")
+            # the AI voice failed: speak in the visitor's browser with a voice that fits the partner
+            browser_say(last, str(p.get("gender", "")), f"{id(partner)}_{len(turns)}")
+            st.caption(f"🔊 {p['name']} is speaking with your browser's voice (the AI voice is busy right now).")
         if sound:
             with st.container(key="tts"):
                 st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")

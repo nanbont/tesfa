@@ -151,6 +151,8 @@ def speak(text: str, partner: dict | None = None) -> tuple[bytes, str]:
     for a male partner Tesfa stays silent rather than use the wrong voice (the caption is still shown).
     """
     partner = partner or {}
+    if os.getenv("TTS", "gemini") == "browser":  # always use the browser's voice (saves AI quota)
+        raise NoMatchingVoice("browser voice chosen")
     if os.getenv("GEMINI_API_KEY") and os.getenv("TTS", "gemini") == "gemini":
         try:
             return speak_gemini(text, voice_for(partner))
