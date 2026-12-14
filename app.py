@@ -50,7 +50,7 @@ st.markdown("""<style>
 :root {--ink:#0E1526; --muted:#5B6478; --line:#E4E7EF; --bg:#F6F7FB; --blue:#3157F6; --gold:#F4A62A; --green:#12805C; --call:#0B1020;}
 html, body, [class*="css"], .stMarkdown, button, input, textarea {font-family: Inter, system-ui, sans-serif;}
 .stApp {background: var(--bg);}
-.block-container {max-width: 1180px; padding-top: 1rem; padding-bottom: 4rem;}
+.block-container {max-width: 1180px; padding-top: 3.6rem; padding-bottom: 4rem;}
 h1, h2, h3, h4 {font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.02em; color: var(--ink);}
 .st-key-tts {margin-top:-4px;} .st-key-tts audio {height:34px;}
 [data-testid="stHeaderActionElements"] {display:none;}
@@ -138,8 +138,10 @@ div.stButton > button[kind="primary"] {background: var(--blue); border-color: va
 @keyframes tick {from {--t:0;} to {--t:86400;}}
 .t-clock {animation: tick 86400s linear infinite; counter-reset: m round(down, calc(var(--t) / 60), 1) s mod(var(--t), 60);}
 .t-clock::after {content: counter(m, decimal-leading-zero) ":" counter(s, decimal-leading-zero);}
-.t-say {animation: hide 0.1s forwards;} .t-wait {display:none; animation: show 0.1s forwards;}
-@keyframes hide {to {display:none;}} @keyframes show {to {display:inline;}}
+.t-say, .t-wait {display:inline-block; white-space:nowrap; overflow:hidden; vertical-align:bottom;}
+.t-say {max-width:200px; animation: shut 0.01s forwards;}
+.t-wait {max-width:0; animation: open 0.01s forwards;}
+@keyframes shut {to {max-width:0;}} @keyframes open {to {max-width:200px;}}
 .t-rec {display:none;}
 html.tesfa-rec .t-me-ring {animation: ring 1.6s ease-in-out infinite;}
 html.tesfa-rec .t-me-wave span {animation: wave 1s ease-in-out infinite; opacity:1; background:#6EE7B7;}
