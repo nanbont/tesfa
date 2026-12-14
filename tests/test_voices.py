@@ -36,7 +36,7 @@ def test_voice_service_failure_falls_back(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "fake")
     monkeypatch.setattr(voice, "speak_gemini", lambda text, v: (_ for _ in ()).throw(TimeoutError()))
     monkeypatch.setattr(voice, "speak_gtts", lambda text: (b"mp3", "audio/mp3"))
-    assert voice.speak("Hello", {"gender": "male"}) == (b"mp3", "audio/mp3")
+    assert voice.speak("Hello", {"gender": "female"}) == (b"mp3", "audio/mp3")
 
 
 def test_transcript_keeps_only_the_words():
@@ -55,3 +55,17 @@ def test_recording_length_in_seconds():
     with wave.open(buf, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b"\x00\x00" * 16000 * 3)
     assert round(wav_seconds(buf.getvalue())) == 3
+
+
+def test_male_partner_never_gets_the_female_backup_voice(monkeypatch):
+    import pytest
+    from tesfa import voice
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setenv("TTS", "gemini")
+    def fail(*a, **k):
+        raise RuntimeError("quota")
+    monkeypatch.setattr(voice, "speak_gemini", fail)
+    monkeypatch.setattr(voice, "speak_gtts", lambda text, lang="en": (b"mp3", "audio/mp3"))
+    with pytest.raises(voice.NoMatchingVoice):
+        voice.speak("Hello", {"name": "Marco", "gender": "male"})
+    assert voice.speak("Hello", {"name": "Ana", "gender": "female"}) == (b"mp3", "audio/mp3")

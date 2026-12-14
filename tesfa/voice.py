@@ -140,11 +140,22 @@ def speak_gtts(text: str, lang: str = "en") -> tuple[bytes, str]:
     return buffer.getvalue(), "audio/mp3"
 
 
+class NoMatchingVoice(Exception):
+    """The partner's own voice failed and the backup voice would not match them (for example a male partner)."""
+
+
 def speak(text: str, partner: dict | None = None) -> tuple[bytes, str]:
-    """The partner's reply as speech, in their own voice when possible."""
+    """The partner's reply as speech, in their own voice when possible.
+
+    The backup voice (gTTS) sounds female. It is used only when it matches the partner;
+    for a male partner Tesfa stays silent rather than use the wrong voice (the caption is still shown).
+    """
+    partner = partner or {}
     if os.getenv("GEMINI_API_KEY") and os.getenv("TTS", "gemini") == "gemini":
         try:
-            return speak_gemini(text, voice_for(partner or {}))
-        except Exception as error:  # noqa: BLE001 - fall back to the standard voice
-            log.warning("Gemini voice failed (%s: %s); using the standard voice", type(error).__name__, error)
+            return speak_gemini(text, voice_for(partner))
+        except Exception as error:  # noqa: BLE001 - fall back to the standard voice if it fits
+            log.warning("Gemini voice failed (%s: %s)", type(error).__name__, str(error)[:200])
+            if str(partner.get("gender", "")).lower() == "male":
+                raise NoMatchingVoice("no male backup voice") from error
     return speak_gtts(text)
