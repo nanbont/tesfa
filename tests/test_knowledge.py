@@ -118,3 +118,8 @@ def test_a_five_with_a_request_to_change_is_capped_at_four():
 ])
 def test_score_and_tip_must_agree(score, tip, expected):
     assert tip_disagrees(score, tip) is expected
+
+
+def test_off_topic_answer_is_labelled_outside_tesfa_topics():
+    m = ChatModel(MOCK, mock_replies=["Tesfa only helps with job interviews, CVs, LinkedIn, application letters and other workplace conversations."])
+    assert coach.answer("What is the capital of France?", KB, m)["mode"] == "out_of_scope"

@@ -40,12 +40,12 @@ def general_prompt(question: str) -> list[dict]:
     return [{"role": "system", "content": f"""You are Tesfa's coach for students preparing for {SCOPE}.
 The course sources do not cover this question. If it is about {SCOPE}, give short, practical, general advice
 (at most 5 sentences) and do not state facts about specific companies, laws, prices or dates.
-If it is about something else, say in one sentence that Tesfa only helps with {SCOPE}."""},
+If it is about something else, say in one sentence: "Tesfa only helps with {SCOPE}." """},
             {"role": "user", "content": question}]
 
 
 def answer(question: str, kb: KnowledgeBase, model: ChatModel | None) -> dict:
-    """Returns {"mode": "sources" | "general" | "none", "text": str, "passages": [passage, ...]}."""
+    """Returns {"mode": "sources" | "general" | "out_of_scope" | "none", "text": str, "passages": [passage, ...]}."""
     hits = find(kb, question)
     passages = [h.passage for h in hits]
     if passages:
@@ -54,4 +54,6 @@ def answer(question: str, kb: KnowledgeBase, model: ChatModel | None) -> dict:
         return {"mode": "sources", "text": model.chat(grounded_prompt(question, kb, passages)), "passages": passages}
     if model is None:
         return {"mode": "none", "text": "My guide has nothing on that yet.", "passages": []}
-    return {"mode": "general", "text": model.chat(general_prompt(question)), "passages": []}
+    text = model.chat(general_prompt(question))
+    mode = "out_of_scope" if "only helps with" in text.lower() else "general"
+    return {"mode": mode, "text": text, "passages": []}
