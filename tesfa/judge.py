@@ -21,7 +21,8 @@ RULES = """Scoring rules:
 - An empty, "I don't know" or off-topic answer scores 1 on every criterion.
 - Order does not matter. Score whether something is present and clear.
 - Do NOT score grammar, spelling, accent or fluency, unless it stops the meaning from being understood. Many users speak a second language.
-- Score each criterion on its own.
+- Score each criterion on its own, over ALL the user's answers. A weak or vague answer pulls the score down:
+  a 5 means every relevant answer meets the criterion, not only the best one. Quote the answer that decided the score.
 - The score and the tip must agree. If your tip names something missing or weak for this criterion, the score is at most 4.
   Give 5 only when nothing important is missing; then the tip says what to keep doing.
 - Base each tip on one of the COACHING SOURCES when one fits, and give its id in "source". Use "" when none fits.

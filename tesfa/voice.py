@@ -19,12 +19,13 @@ import os
 import struct
 import urllib.request
 
-from .llm import ChatModel, ModelConfig, parse_fallbacks
+from .llm import ChatModel, ModelConfig, extract_json, parse_fallbacks
 
 log = logging.getLogger("tesfa.voice")
 
-PROMPT = ("Transcribe this spoken answer word for word, including filler words such as 'um' and 'uh'. "
-          "Return only the transcript, with no comments.")
+PROMPT = ("Transcribe this spoken answer word for word, in the language it is spoken, including filler words "
+          "such as 'um' and 'uh'. Do not add notes, checks, timestamps or the name of the language. "
+          'Return ONLY JSON: {"transcript": "<the words>"}. If there is no speech, return {"transcript": ""}.')
 
 # Gemini prebuilt voices used by Tesfa, grouped by how they sound.
 VOICES = {"male": "Puck", "female": "Kore", "neutral": "Charon"}
@@ -48,10 +49,31 @@ def transcribe(wav_bytes: bytes, model: ChatModel | None = None) -> str:
     """Turn a recorded answer into text. Raises ModelUnavailable if every model fails."""
     model = model or ChatModel(voice_config())
     audio_b64 = base64.b64encode(wav_bytes).decode("ascii")
-    return model.chat([{"role": "user", "content": [
+    raw = model.chat([{"role": "user", "content": [
         {"type": "text", "text": PROMPT},
         {"type": "input_audio", "input_audio": {"data": audio_b64, "format": "wav"}},
     ]}])
+    return clean_transcript(raw)
+
+
+def clean_transcript(raw: str) -> str:
+    """Keep only the transcript. Any notes the model wrote around it (its own checks) are thrown away."""
+    try:
+        return str(extract_json(raw).get("transcript", "")).strip()
+    except ValueError:
+        # no JSON: keep the last paragraph, which is where a plain transcript ends up
+        parts = [x.strip() for x in raw.strip().split("\n\n") if x.strip()]
+        return parts[-1] if parts else ""
+
+
+def wav_seconds(wav_bytes: bytes) -> float:
+    """Length of a recording in seconds (for the answer timer)."""
+    import wave
+    try:
+        with wave.open(io.BytesIO(wav_bytes)) as w:
+            return w.getnframes() / float(w.getframerate())
+    except (wave.Error, EOFError):
+        return 0.0
 
 
 def voice_for(partner: dict) -> str:
