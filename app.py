@@ -27,6 +27,7 @@ from tesfa.knowledge import KnowledgeBase
 from tesfa.llm import ChatModel, config_from_env
 from tesfa.partner import Partner
 from tesfa.prep import make_prep_sheet
+from tesfa.recorder import record
 from tesfa.scenarios import build_custom, load_interviews, with_context
 from tesfa.session_log import save_session
 
@@ -140,10 +141,10 @@ div.stButton > button[kind="primary"] {background: var(--blue); border-color: va
 .t-say {animation: hide 0.1s forwards;} .t-wait {display:none; animation: show 0.1s forwards;}
 @keyframes hide {to {display:none;}} @keyframes show {to {display:inline;}}
 .t-rec {display:none;}
-.stApp:has(button[aria-label="Stop recording"]) .t-me-ring {animation: ring 1.6s ease-in-out infinite;}
-.stApp:has(button[aria-label="Stop recording"]) .t-me-wave span {animation: wave 1s ease-in-out infinite; opacity:1; background:#6EE7B7;}
-.stApp:has(button[aria-label="Stop recording"]) .t-rec {display:inline;}
-.stApp:has(button[aria-label="Stop recording"]) .t-idle {display:none;}
+html.tesfa-rec .t-me-ring {animation: ring 1.6s ease-in-out infinite;}
+html.tesfa-rec .t-me-wave span {animation: wave 1s ease-in-out infinite; opacity:1; background:#6EE7B7;}
+html.tesfa-rec .t-rec {display:inline;}
+html.tesfa-rec .t-idle {display:none;}
 .t-heard {background:#fff; border:1px solid var(--line); border-left:4px solid var(--green); border-radius:16px; padding:14px 16px; margin:6px 0 10px;}
 .t-heard small {color:var(--green); font-weight:700; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;}
 details.t-more summary {cursor:pointer; color:var(--blue); font-size:13px; font-weight:600; margin-top:8px;}
@@ -461,28 +462,27 @@ def page_practice():
 
 
 def answer_box():
-    """Record (or type) an answer. After recording, the user presses Send; the answer is written down and sent."""
+    """Answer by voice (mic, then ✓ to send or ✕ to cancel) or by typing."""
     s, partner = st.session_state.scenario, st.session_state.partner
     p = s["partner"]
     turns = partner.transcript()
     answer, secs = None, 0.0
-    # a fresh recorder for every turn, so an old recording is never sent twice
-    audio = st.audio_input("Press the mic and speak. Press it again to stop, then press Send.",
-                           key=f"mic_{len(turns)}_{st.session_state.mic_round}")
-    if audio is not None:
-        if st.button(f"Send my answer to {p['name']}  →", type="primary", use_container_width=True, key=f"send_{len(turns)}"):
-            if VOICE_IN:
-                with st.spinner("Sending..."):
-                    ok, text = safely(voice.transcribe, audio.getvalue(),
-                                      message="I could not hear that recording. Please record again, or type your answer.")
-                if ok and text:
-                    answer, secs = text, voice.wav_seconds(audio.getvalue())
-                elif ok:
-                    st.session_state.notice = "I could not hear any words. Please record again, a bit closer to the mic."
-                    st.session_state.mic_round += 1
-                    st.rerun()
+    if VOICE_IN:
+        rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}")
+        if rec:
+            wav, secs = rec
+            with st.spinner("Sending..."):
+                ok, text = safely(voice.transcribe, wav,
+                                  message="I could not hear that recording. Please record again, or type your answer.")
+            if ok and text:
+                answer = text
             else:
-                st.info("Voice answers need a model key. In demo mode, type your answer below.")
+                if ok:
+                    st.session_state.notice = "I could not hear any words. Please record again, a bit closer to the mic."
+                st.session_state.mic_round += 1
+                st.rerun()
+    else:
+        st.caption("Voice answers need a model key. In demo mode, type your answer below.")
     pending = st.session_state.get("pending")
     if pending and not answer:
         st.info(f"Your last answer was not sent yet: “{pending}”")
