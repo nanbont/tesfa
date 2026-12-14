@@ -112,8 +112,21 @@ class KnowledgeBase:
         return s["short"].split(":")[0]
 
     def readable(self, text: str) -> str:
-        """Replace ids like [K08] in model text with readable tags like (📚 course, slide 19)."""
-        return re.sub(r"\s*\[(K\d+)\]", lambda m: f" (📚 {self.tag(m.group(1))})" if m.group(1) in self.by_id else "", text)
+        """Replace ids like [K08] in model text with readable tags like (📚 course, slide 19).
+
+        Each source is tagged only the first time it appears in a paragraph, so the text stays easy to read.
+        """
+        def one(par: str) -> str:
+            seen: set[str] = set()
+
+            def swap(m):
+                pid = m.group(1)
+                if pid not in self.by_id or pid in seen:
+                    return ""
+                seen.add(pid)
+                return f" (📚 {self.tag(pid)})"
+            return re.sub(r"\s*\[(K\d+)\]", swap, par)
+        return "\n".join(one(line) for line in text.split("\n"))
 
     def as_prompt(self, passages: list[dict]) -> str:
         """Numbered passages for a model prompt, e.g. '[K50] The STAR method (MIT ...): ...'."""

@@ -128,3 +128,9 @@ def test_off_topic_answer_is_labelled_outside_tesfa_topics():
 def test_ids_in_model_text_become_readable_tags():
     text = KB.readable("Avoid cliches [K11]. Use STAR [K50]. Unknown [K99].")
     assert "[K" not in text and "course, slide 22" in text and "MIT Career Advising" in text
+
+
+def test_each_source_is_tagged_once_per_paragraph():
+    text = KB.readable("Do not say perfectionist [K11]. It is too obvious [K11]. Use STAR [K50].\n- Avoid cliches [K11].")
+    first, second = text.split("\n")
+    assert first.count("slide 22") == 1 and "MIT" in first and second.count("slide 22") == 1

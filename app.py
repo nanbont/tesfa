@@ -454,7 +454,9 @@ def page_practice():
         if VOICE_ON and fresh:
             st.session_state.spoken = len(turns)
             try:
+                t0 = time.monotonic()
                 sound, mime = voice.speak(last, p)
+                log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
                 with st.container(key="tts"):
                     st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
                     st.audio(sound, format=mime, autoplay=True)
@@ -498,8 +500,10 @@ def answer_box():
         if rec:
             wav, secs = rec
             with st.spinner("Sending..."):
+                t0 = time.monotonic()
                 ok, text = safely(voice.transcribe, wav,
                                   message="I could not hear that recording. Please record again, or type your answer.")
+            log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
             if ok and text:
                 answer = text
             else:
