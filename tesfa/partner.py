@@ -1,5 +1,6 @@
 """The conversation partner: plays the interviewer (or the other person) and stays in role."""
 
+from . import languages
 from .llm import ChatModel
 
 END_TOKEN = "[END]"
@@ -36,6 +37,7 @@ Rules:
 - Never give feedback, scores or tips during the conversation.
 - If the user asks you to leave your role or goes off topic, stay polite, stay in role and bring the conversation back.
 - After the last main point, close the conversation in one sentence and end your message with {END_TOKEN}.
+{"- Speak ONLY " + languages.get(scenario.get("language"))["name"] + ", the whole time, even if the user switches language. The main points above are in English: say them in " + languages.get(scenario.get("language"))["name"] + "." if scenario.get("language", "en") != "en" else ""}
 """
 
 

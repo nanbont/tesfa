@@ -11,6 +11,7 @@ guides): the judge sees the relevant passages and names the one each tip uses.
 
 import re
 
+from . import languages
 from .knowledge import KnowledgeBase, select_for_conversation
 from .llm import ChatModel, chat_json
 
@@ -57,6 +58,7 @@ Return ONLY JSON:
   "phrases": ["<up to 3 short phrases the user could say next time>"]}}
 
 - One entry per rubric id. "quote" must be copied word for word from the user.
+- {languages.rule(scenario.get("language"), "the tips and the phrases") or "Write the tips and phrases in English."} Quotes stay exactly as the user said them.
 - label "general_rule" when the tip holds almost everywhere; "depends_on_context" when it depends on the person, culture, company or situation."""
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Transcript:\n{convo}"}]
 

@@ -144,7 +144,7 @@ class NoMatchingVoice(Exception):
     """The partner's own voice failed and the backup voice would not match them (for example a male partner)."""
 
 
-def speak(text: str, partner: dict | None = None) -> tuple[bytes, str]:
+def speak(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str]:
     """The partner's reply as speech, in their own voice when possible.
 
     The backup voice (gTTS) sounds female. It is used only when it matches the partner;
@@ -160,4 +160,4 @@ def speak(text: str, partner: dict | None = None) -> tuple[bytes, str]:
             log.warning("Gemini voice failed (%s: %s)", type(error).__name__, str(error)[:200])
             if str(partner.get("gender", "")).lower() == "male":
                 raise NoMatchingVoice("no male backup voice") from error
-    return speak_gtts(text)
+    return speak_gtts(text, lang)
