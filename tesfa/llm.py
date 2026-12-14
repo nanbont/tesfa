@@ -39,6 +39,13 @@ class ModelUnavailable(RuntimeError):
     """Every model in the chain failed. The app shows a friendly message."""
 
 
+def _reason(error: Exception) -> str:
+    """The provider's short reason for an error (e.g. "API key not valid"), without any key."""
+    text = str(error)
+    text = re.sub(r"(AIza|sk-|key=)[A-Za-z0-9_\-]+", "[hidden]", text)  # never print a key
+    return f"({text[:200]})" if text else ""
+
+
 def extract_json(text: str) -> dict:
     """Models sometimes wrap JSON in ```json fences or add a sentence; take the object."""
     match = re.search(r"\{.*\}", text, re.DOTALL)
@@ -155,8 +162,8 @@ class ChatModel:
                     return text
                 except Exception as error:  # noqa: BLE001 - every failure is handled below
                     problems.append(f"{provider}:{model} attempt {attempt}: {type(error).__name__}")
-                    log.warning("%s:%s attempt %d failed after %.2f s: %s", provider, model, attempt,
-                                time.monotonic() - started, type(error).__name__)
+                    log.warning("%s:%s attempt %d failed after %.2f s: %s %s", provider, model, attempt,
+                                time.monotonic() - started, type(error).__name__, _reason(error))
                     if not (_is_temporary(error) or isinstance(error, ValueError)):
                         break  # wrong key or model name: retrying will not help, go to the backup
                     if getattr(error, "status_code", None) == 429 and (provider, model) != self._chain[-1][:2]:

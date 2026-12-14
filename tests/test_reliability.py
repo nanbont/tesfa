@@ -144,3 +144,9 @@ def test_last_model_still_retries_on_quota():
     only = FakeClient([QuotaUsed(), "ok"])
     m = make({"gemini": only})
     assert m.chat([]) == "ok" and only.calls == 2
+
+
+def test_error_reason_never_shows_a_key():
+    from tesfa.llm import _reason
+    msg = _reason(ValueError("API key not valid. key=AIzaSyFAKEFAKE123 please check"))
+    assert "API key not valid" in msg and "AIza" not in msg
