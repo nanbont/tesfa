@@ -10,6 +10,7 @@ import dataclasses
 import html
 import logging
 import os
+import time
 
 import streamlit as st
 
@@ -41,47 +42,114 @@ DEMO = PARTNER_CFG.provider == "mock"
 VOICE_ON = os.getenv("VOICE", "on") == "on"
 VOICE_IN = VOICE_ON and not DEMO and bool(os.getenv("GEMINI_API_KEY"))
 
-WAVE = "".join(f"<span style='height:{h}px'></span>" for h in [10, 18, 28, 16, 34, 24, 12, 30, 38, 22, 14, 26, 36, 20, 30, 16, 24, 32, 18, 12])
+WAVE = "".join(f"<span style='animation-delay:{i * 0.07:.2f}s'></span>" for i in range(24))
 
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Noto+Sans+Ethiopic:wght@600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Ethiopic:wght@600;700&display=swap');
+:root {--ink:#0E1526; --muted:#5B6478; --line:#E4E7EF; --bg:#F6F7FB; --blue:#3157F6; --gold:#F4A62A; --green:#12805C; --call:#0B1020;}
 html, body, [class*="css"], .stMarkdown, button, input, textarea {font-family: Inter, system-ui, sans-serif;}
-.block-container {max-width: 1140px; padding-top: 1.2rem;}
-.st-key-tts {margin-top:-6px;} .st-key-tts audio {height:34px;}
-h1, h2, h3, h4 {font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.01em;}
-.t-head {display:flex; align-items:center; justify-content:space-between; padding:6px 0 18px; border-bottom:1px solid #E3E6EE; margin-bottom:24px;}
+.stApp {background: var(--bg);}
+.block-container {max-width: 1180px; padding-top: 1rem; padding-bottom: 4rem;}
+h1, h2, h3, h4 {font-family: 'Space Grotesk', sans-serif !important; letter-spacing: -0.02em; color: var(--ink);}
+.st-key-tts {margin-top:-4px;} .st-key-tts audio {height:34px;}
+[data-testid="stHeaderActionElements"] {display:none;}
+div.stButton > button {border-radius:12px; min-height:46px; font-weight:600; border:1px solid var(--line);}
+div.stButton > button[kind="primary"] {background: var(--blue); border-color: var(--blue);}
+
+/* header */
+.t-head {display:flex; align-items:center; justify-content:space-between; padding:4px 0 16px; margin-bottom:22px; border-bottom:1px solid var(--line);}
 .t-logo {display:flex; align-items:center; gap:12px;}
-.t-mark {width:42px; height:42px; border-radius:12px; background:#141B2D; color:#fff; display:flex; align-items:center; justify-content:center;
-         font-family:'Noto Sans Ethiopic', sans-serif; font-size:17px;}
-.t-name {font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:21px; line-height:1;}
-.t-sub {font-size:12.5px; color:#5A6275;}
-.t-pill {font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:#FFF1D6; color:#8A5A00;}
-.t-hero {font-family:'Space Grotesk', sans-serif; font-size:46px; line-height:1.05; font-weight:700; margin:8px 0 12px;}
-.t-lead {font-size:18px; color:#4A5265; line-height:1.55; max-width:720px;}
-.t-eyebrow {font-size:12.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#1F4FD1;}
-.t-card {background:#fff; border:1px solid #E3E6EE; border-radius:18px; padding:22px 24px; height:100%;}
-.t-card h4 {margin:.3rem 0 .4rem;}
-.t-card p {color:#4A5265; margin:0;}
-.t-tag {display:inline-block; font-size:12px; font-weight:600; color:#1F4FD1; background:#E6ECFB; padding:3px 10px; border-radius:999px;}
-.t-tag.green {color:#0F7A55; background:#E0F4EC;} .t-tag.amber {color:#8A5A00; background:#FFF1D6;}
-.t-stage {background:#141B2D; color:#fff; border-radius:24px; padding:30px 26px 26px; text-align:center;}
-.t-stage .who {font-family:'Space Grotesk', sans-serif; font-size:21px; font-weight:700; margin-top:8px;}
-.t-stage .role {font-size:13.5px; color:#B8C0D3;}
-.t-stage .say {font-size:19px; line-height:1.5; margin:14px auto 0; max-width:560px;}
-.t-wave {display:flex; gap:5px; align-items:center; justify-content:center; height:40px; margin-top:12px;}
-.t-wave span {width:5px; border-radius:3px; background:#7FA2FF; display:inline-block;}
-.t-cap {font-size:12px; font-weight:600;} .t-cap.p {color:#1F4FD1;} .t-cap.u {color:#0F7A55;}
+.t-mark {width:44px; height:44px; border-radius:13px; color:#fff; display:flex; align-items:center; justify-content:center;
+         background: radial-gradient(circle at 50% 120%, var(--gold) 0 34%, #1B2440 35%); font-family:'Noto Sans Ethiopic', sans-serif; font-size:15px; font-weight:700;}
+.t-name {font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:21px; line-height:1; color:var(--ink);}
+.t-sub {font-size:12.5px; color:var(--muted); margin-top:3px;}
+.t-pill {font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; background:#FFF1D6; color:#8A5A00;}
+.t-pill.live {background:#E1F5EC; color:var(--green);}
+
+/* home */
+.t-eyebrow {font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--blue);}
+.t-hero {font-family:'Space Grotesk', sans-serif; font-size:52px; line-height:1.02; font-weight:700; margin:10px 0 14px; color:var(--ink); letter-spacing:-0.03em;}
+.t-hero em {font-style:normal; background: linear-gradient(90deg, var(--blue), #7A5CFA); -webkit-background-clip:text; color:transparent;}
+.t-hero2 {font-family:'Space Grotesk', Inter, sans-serif; font-size:24px; font-weight:600; color:#2B3550; margin:-4px 0 14px; letter-spacing:-0.01em;}
+.t-lead {font-size:18px; color:#47506A; line-height:1.6; max-width:560px;}
+.t-trust {display:flex; gap:18px; flex-wrap:wrap; margin-top:18px; font-size:13px; color:var(--muted);}
+.t-trust b {color:var(--ink);}
+.t-preview {background:var(--call); border-radius:26px; padding:18px; box-shadow:0 30px 60px -25px rgba(14,21,38,.55);}
+.t-preview .bar {display:flex; justify-content:space-between; color:#9AA4BF; font-size:12px; margin-bottom:12px;}
+.t-preview .bar .rec {color:#FF6B6B; font-weight:700;}
+.t-preview .tiles {display:grid; grid-template-columns:1.4fr 1fr; gap:10px;}
+.t-preview .tile {background:#161D33; border-radius:18px; padding:16px; text-align:center; color:#fff;}
+.t-preview .tile.speaking {box-shadow: inset 0 0 0 2px var(--gold);}
+.t-preview .nm {font-weight:600; font-size:14px; margin-top:6px;} .t-preview .rl {font-size:11.5px; color:#9AA4BF;}
+.t-preview .cap {margin-top:12px; background:rgba(255,255,255,.06); border-radius:14px; padding:12px 14px; color:#E8ECF6; font-size:14px; line-height:1.5;}
+.t-preview .chips {display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+.t-chip {display:inline-flex; gap:6px; align-items:center; font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; background:#EEF1FB; color:#2B3A67;}
+.t-chip.dark {background:rgba(255,255,255,.08); color:#D9DEEC;}
+.t-chip.gold {background:#FFF1D6; color:#8A5A00;} .t-chip.green {background:#E1F5EC; color:var(--green);} .t-chip.blue {background:#E7ECFF; color:var(--blue);}
+.t-door {background:#fff; border:1px solid var(--line); border-radius:22px; padding:24px; min-height:290px; transition:.2s; margin-bottom:10px;}
+.t-door:hover {box-shadow:0 14px 30px -18px rgba(14,21,38,.35); transform: translateY(-2px);}
+.t-door .ic {width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:14px;}
+.t-door h4 {margin:0 0 6px; font-size:20px;} .t-door p {color:#4F586E; margin:0; font-size:14.5px; line-height:1.55;}
+.t-steps {display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+.t-step {background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px;}
+.t-step .n {font-family:'Space Grotesk', Inter, system-ui, sans-serif; font-weight:700; color:var(--blue); font-size:13px;}
+.t-step b {display:block; margin:4px 0 2px; color:var(--ink);} .t-step span {font-size:13.5px; color:var(--muted);}
+.t-foot {margin-top:28px; font-size:12.5px; color:var(--muted); text-align:center;}
+
+/* shared cards */
+.t-card {background:#fff; border:1px solid var(--line); border-radius:20px; padding:20px 22px; height:100%;}
+.t-card h4 {margin:.3rem 0 .4rem;} .t-card p {color:#4F586E; margin:0;}
+.t-tag {display:inline-block; font-size:12px; font-weight:600; color:var(--blue); background:#E7ECFF; padding:3px 10px; border-radius:999px;}
+.t-tag.green {color:var(--green); background:#E1F5EC;} .t-tag.amber {color:#8A5A00; background:#FFF1D6;} .t-tag.grey {color:#4F586E; background:#EEF0F5;}
+.t-rule {color:var(--blue); font-weight:700; font-size:12px;} .t-ctx {color:#A2620A; font-weight:700; font-size:12px;}
+.t-src {display:inline-flex; gap:6px; font-size:12.5px; color:#3A4560; background:#F3F5FA; border-radius:10px; padding:6px 10px; margin-top:12px;}
+.t-pagehead {margin:2px 0 18px;} .t-pagehead h2 {margin:.15rem 0 .2rem;} .t-pagehead p {color:var(--muted); margin:0;}
+.t-list {margin:0; padding-left:18px; color:#333B52; line-height:1.7; font-size:14.5px;}
+
+/* the interview room */
+.t-room {background:var(--call); border-radius:28px; padding:16px; box-shadow:0 30px 60px -30px rgba(14,21,38,.6);}
+.t-roombar {display:flex; align-items:center; justify-content:space-between; color:#AEB6CC; font-size:13px; padding:2px 6px 14px;}
+.t-roombar b {color:#fff; font-family:'Space Grotesk', Inter, system-ui, sans-serif; font-size:15px;}
+.t-roombar .live {color:#FF6B6B; font-weight:700;}
+.t-tiles {display:grid; grid-template-columns:1.6fr 1fr; gap:12px;}
+.t-tile {background:#151C31; border-radius:22px; min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; color:#fff;}
+.t-tile .who {font-family:'Space Grotesk', Inter, system-ui, sans-serif; font-weight:700; font-size:20px; margin-top:10px;}
+.t-tile .role {font-size:13px; color:#9AA4BF; max-width:80%; text-align:center;}
+.t-tile .tag {position:absolute; left:14px; bottom:12px; font-size:12px; background:rgba(0,0,0,.35); padding:4px 10px; border-radius:8px; color:#E8ECF6;}
+.t-ring {border-radius:50%; padding:6px;}
+.t-ring.on {animation: ring 1.6s ease-in-out infinite;}
+@keyframes ring {0%,100% {box-shadow:0 0 0 3px rgba(244,166,42,.9), 0 0 0 10px rgba(244,166,42,.15);} 50% {box-shadow:0 0 0 3px rgba(244,166,42,.9), 0 0 0 22px rgba(244,166,42,0);}}
+.t-me {width:110px; height:110px; border-radius:50%; background:linear-gradient(135deg,#3157F6,#7A5CFA); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk', Inter, system-ui, sans-serif; font-size:34px; font-weight:700;}
+.t-wave {display:flex; gap:4px; align-items:center; height:28px; margin-top:12px;}
+.t-wave span {width:4px; height:8px; border-radius:2px; background:#7FA2FF; animation: wave 1s ease-in-out infinite;}
+.t-wave.off span {animation:none; opacity:.35;}
+@keyframes wave {0%,100% {height:6px;} 50% {height:24px;}}
+.t-caption {margin-top:12px; background:rgba(255,255,255,.06); border-radius:18px; padding:16px 18px; color:#F1F4FB; font-size:18px; line-height:1.55;}
+.t-caption small {display:block; color:var(--gold); font-weight:700; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px;}
+.t-cap {font-size:12px; font-weight:700;} .t-cap.p {color:var(--blue);} .t-cap.u {color:var(--green);}
 .t-line {font-size:14px; line-height:1.5; color:#333A4D; margin:0 0 12px;}
-.t-dark {background:#141B2D; color:#D5DAE6; border-radius:18px; padding:20px 22px;}
+.t-dark {background:var(--call); color:#D5DAE6; border-radius:20px; padding:18px 20px;}
 .t-dark b {color:#fff;}
-.t-quote {font-style:italic; color:#4A5265; border-left:3px solid #E3E6EE; padding-left:12px; margin:8px 0;}
-.t-rule {color:#1F4FD1; font-weight:600; font-size:12px;} .t-ctx {color:#8A5A00; font-weight:600; font-size:12px;}
-.t-score {display:grid; grid-template-columns: minmax(0,1fr) 72px; gap:4px 16px; align-items:center; margin-bottom:10px;}
-.t-bar {height:10px; border-radius:5px; background:#EEF0F5; grid-column: 1 / span 2;}
-.t-bar div {height:10px; border-radius:5px; background:#1F4FD1;}
-.t-bar.prev div {background:#B9C2D6;}
-div.stButton > button {border-radius:12px; min-height:46px; font-weight:600;}
-.t-src {font-size:12.5px; color:#5A6275; margin-top:10px; border-top:1px solid #EEF0F5; padding-top:8px;}
+.t-progressbar {height:6px; background:rgba(255,255,255,.1); border-radius:3px; margin:0 6px 14px; overflow:hidden;}
+.t-progressbar div {height:6px; background:linear-gradient(90deg,var(--gold),#FFD27A); border-radius:3px;}
+
+/* report card */
+.t-report {background:#fff; border:1px solid var(--line); border-radius:26px; padding:26px; display:grid; grid-template-columns:200px 1fr; gap:28px; align-items:center;}
+.t-dial {width:170px; height:170px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:auto;}
+.t-dial div {width:132px; height:132px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.t-dial b {font-family:'Space Grotesk', Inter, system-ui, sans-serif; font-size:40px; color:var(--ink); line-height:1;} .t-dial span {font-size:12.5px; color:var(--muted);}
+.t-row {display:grid; grid-template-columns:1fr auto; gap:6px 14px; align-items:center; margin-bottom:12px;}
+.t-row .nm {font-weight:600; color:var(--ink); font-size:15px;}
+.t-dots {display:flex; gap:5px;} .t-dots i {width:22px; height:9px; border-radius:5px; background:#E6E9F2; display:block;}
+.t-dots i.on {background:var(--blue);} .t-dots i.prev {background:#B9C2D6;}
+.t-delta {font-size:12.5px; font-weight:700; padding:2px 8px; border-radius:8px;}
+.t-delta.up {color:var(--green); background:#E1F5EC;} .t-delta.down {color:#B42318; background:#FDECEA;} .t-delta.same {color:var(--muted); background:#EEF0F5;}
+.t-quote {font-style:italic; color:#47506A; border-left:3px solid var(--gold); padding:2px 0 2px 12px; margin:10px 0;}
+.t-tip {color:#1F2840; font-size:15px; line-height:1.55;}
+.t-mini {display:flex; gap:10px; align-items:flex-end; height:70px; margin-top:8px;}
+.t-mini div {flex:1; border-radius:8px 8px 3px 3px; background:#C9D3F5; position:relative;}
+.t-mini div.last {background:var(--blue);}
+.t-mini span {position:absolute; top:-18px; left:0; right:0; text-align:center; font-size:11.5px; font-weight:700; color:var(--ink);}
 </style>""", unsafe_allow_html=True)
 
 
@@ -117,7 +185,8 @@ def safely(action, *args, message: str = BUSY):
 
 
 def header():
-    pill = "<span class='t-pill'>Demo mode · no AI model connected</span>" if DEMO else ""
+    pill = ("<span class='t-pill'>Demo mode · no AI model connected</span>" if DEMO
+            else "<span class='t-pill live'>● Live AI model</span>")
     st.markdown(f"""<div class='t-head'><div class='t-logo'><div class='t-mark'>ተስፋ</div>
       <div><div class='t-name'>Tesfa</div><div class='t-sub'>ተስፋ means hope · practise the conversation before it happens</div></div>
       </div>{pill}</div>""", unsafe_allow_html=True)
@@ -125,43 +194,83 @@ def header():
         st.warning(st.session_state.pop("notice"), icon="⏳")
 
 
+def page_head(eyebrow: str, title: str, sub: str = ""):
+    st.markdown(f"<div class='t-pagehead'><div class='t-eyebrow'>{esc(eyebrow)}</div><h2>{esc(title)}</h2>"
+                f"{f'<p>{esc(sub)}</p>' if sub else ''}</div>", unsafe_allow_html=True)
+
+
 # ---------- pages ----------
 
 def page_home():
-    st.markdown("<div class='t-eyebrow'>For students and junior candidates</div>"
-                "<div class='t-hero'>Practise the conversation<br>before it happens.</div>"
-                "<div class='t-lead'>Paste your CV and the job ad, or describe any conversation you are nervous about. "
-                "Tesfa prepares you, plays the other person by voice, and gives you honest written feedback that quotes your own words.</div>",
+    left, right = st.columns([1.15, 1], gap="large")
+    with left:
+        st.markdown("<div class='t-eyebrow'>Interview and conversation practice</div>"
+                    "<div class='t-hero'>Walk in <em>ready</em>.</div>"
+                    "<div class='t-hero2'>Practise the conversation before it happens.</div>"
+                    "<div class='t-lead'>Paste your CV and the job ad, or describe any conversation you are nervous about. "
+                    "Tesfa prepares you, plays the other person out loud, and gives honest feedback that quotes your own words "
+                    "and shows which course slide or career guide each tip comes from.</div>"
+                    f"<div class='t-trust'><span>🎙️ <b>Voice</b> both ways</span><span>📚 <b>{len(KB.passages)}</b> sourced tips</span>"
+                    "<span>🔒 CV and audio <b>never saved</b></span></div>", unsafe_allow_html=True)
+        st.write("")
+        st.button("Start an interview practice  →", type="primary", on_click=go, args=("setup_interview",))
+    with right:
+        demo_partner = {"name": "Petra", "avatar": "female", "gender": "female"}
+        st.markdown(f"""<div class='t-preview'>
+          <div class='bar'><span><span class='rec'>●</span> Interview · question 2 of 5</span><span>04:12</span></div>
+          <div class='tiles'>
+            <div class='tile speaking'>{avatar_svg(demo_partner, 92)}<div class='nm'>Petra</div><div class='rl'>HR manager</div></div>
+            <div class='tile'><div class='t-me' style='width:72px;height:72px;font-size:24px;margin:10px auto 0'>You</div>
+              <div class='nm'>You</div><div class='rl'>your turn next</div></div></div>
+          <div class='cap'>“Tell me about an achievement you are proud of.”</div>
+          <div class='chips'><span class='t-chip dark'>Structure 4/5</span><span class='t-chip dark'>Specific details 3 → 5</span>
+            <span class='t-chip dark'>📚 slide 20</span></div></div>""", unsafe_allow_html=True)
+    st.write("")
+    st.write("")
+    doors = [
+        ("🎯", "#E7ECFF", "Practise a job interview",
+         "Your CV + the job ad → likely questions, a prep sheet, and a spoken interview: HR screening, behavioural, "
+         "the five classic questions from our course, or a one-way AI interview.", "Prepare for an interview", "setup_interview", "primary"),
+        ("🗣️", "#E1F5EC", "Practise any conversation",
+         "Asking a professor for more time, a first day at work, a difficult talk: describe it, and Tesfa plays the other person.",
+         "Create a scenario", "setup_custom", "secondary"),
+        ("📚", "#FFF1D6", "Ask the coach",
+         "“Can I say I am a perfectionist?” Answers come only from our course slides and official career guides, with the source shown.",
+         "Ask a question", "coach", "secondary"),
+    ]
+    for col, (ic, bg, title, text, label, page, kind) in zip(st.columns(3, gap="medium"), doors):
+        col.markdown(f"<div class='t-door'><div class='ic' style='background:{bg}'>{ic}</div><h4>{title}</h4><p>{text}</p></div>",
+                     unsafe_allow_html=True)
+        col.button(label, type=kind, use_container_width=True, on_click=go, args=(page,), key=f"door_{page}")
+    st.write("")
+    st.markdown("""<div class='t-steps'>
+      <div class='t-step'><span class='n'>01</span><b>Read the context</b><span>Who is this person, where are you, what else is happening?</span></div>
+      <div class='t-step'><span class='n'>02</span><b>Prepare</b><span>Likely questions and what to say, from your CV and the job ad.</span></div>
+      <div class='t-step'><span class='n'>03</span><b>Practise out loud</b><span>The other person speaks, follows up and stays in role.</span></div>
+      <div class='t-step'><span class='n'>04</span><b>Improve</b><span>A report card with your own words quoted. Try again and compare.</span></div>
+    </div>""", unsafe_allow_html=True)
+    progress_strip()
+    st.markdown("<div class='t-foot'>Tesfa · a seminar project for Business Communication and Communication Technologies, "
+                "FIDIT, University of Rijeka · advice sourced from the course slides, Europass, EURES and MIT Career Advising</div>",
                 unsafe_allow_html=True)
+
+
+def progress_strip():
+    """Attempts in this browser session: a small bar chart of average scores."""
+    hist = st.session_state.get("history", [])
+    if not hist:
+        return
     st.write("")
-    c1, c2, c3 = st.columns(3, gap="large")
-    with c1:
-        st.markdown("<div class='t-card'><span class='t-tag'>Job interview</span><h4>Prepare for a real interview</h4>"
-                    "<p>Your CV + the job ad → likely questions, what to say, and a practice interview: "
-                    "HR screening, behavioural, or a one-way AI interview.</p></div>", unsafe_allow_html=True)
-        st.button("Prepare for an interview", type="primary", use_container_width=True, on_click=go, args=("setup_interview",))
-    with c2:
-        st.markdown("<div class='t-card'><span class='t-tag green'>Any conversation</span><h4>Create your own scenario</h4>"
-                    "<p>A meeting with your professor, asking for a deadline extension, speaking at a community meeting: "
-                    "describe it, and practise it.</p></div>", unsafe_allow_html=True)
-        st.button("Create a scenario", use_container_width=True, on_click=go, args=("setup_custom",))
-    with c3:
-        st.markdown(f"<div class='t-card'><span class='t-tag amber'>Ask the coach</span><h4>Ask about interviews and CVs</h4>"
-                    f"<p>“How do I answer the weakness question?” Answers come from our course slides and official career guides, "
-                    f"with the source shown ({len(KB.passages)} passages).</p></div>", unsafe_allow_html=True)
-        st.button("Ask a question", use_container_width=True, on_click=go, args=("coach",))
-    st.write("")
-    a, b, c = st.columns(3)
-    for col, (n, t, d) in zip((a, b, c), [
-        ("1", "Read the context", "Who is this person? Where are you? What else is happening? Tesfa answers these first."),
-        ("2", "Practise out loud", "The other person speaks, follows up and stays in role, like the real thing."),
-        ("3", "Improve", "Feedback on a fixed rubric, with your own words quoted. Try again and compare.")]):
-        col.markdown(f"<div class='t-card'><span class='t-tag'>{n}</span><h4>{t}</h4><p>{d}</p></div>", unsafe_allow_html=True)
+    bars = "".join(f"<div class='{'last' if i == len(hist) - 1 else ''}' style='height:{h['avg'] / 5 * 100:.0f}%'>"
+                   f"<span>{h['avg']:.1f}</span></div>" for i, h in enumerate(hist[-8:]))
+    st.markdown(f"<div class='t-card'><div class='t-eyebrow'>My progress · this session</div>"
+                f"<p style='margin-top:4px'>{len(hist)} practice round{'s' if len(hist) > 1 else ''}, average score per round (out of 5)</p>"
+                f"<div class='t-mini' style='margin-top:26px'>{bars}</div></div>", unsafe_allow_html=True)
 
 
 def page_setup_interview():
-    st.markdown("### Prepare for a job interview")
-    st.caption("Your CV and the job ad are used only in this session. They are never saved.")
+    page_head("Step 1 of 4 · your details", "Prepare for a job interview",
+              "Your CV and the job ad are used only in this session. They are never saved.")
     if st.button("Fill in an example (Lena, junior web developer)"):
         st.session_state.cv_text = examples.EXAMPLE_CV
         st.session_state.ad_text = examples.EXAMPLE_JOB_AD
@@ -180,8 +289,7 @@ def page_setup_interview():
 
 
 def page_setup_custom():
-    st.markdown("### Create your own scenario")
-    st.caption("Describe a real conversation you want to practise.")
+    page_head("Step 1 of 4 · your situation", "Create your own scenario", "Describe a real conversation you want to practise.")
     if st.button("Fill in an example (asking a professor for more time)"):
         for k, v in examples.EXAMPLE_SITUATION.items():
             st.session_state[f"c_{k}"] = v
@@ -210,39 +318,34 @@ def start_prep(scenario: dict):
 def page_prep():
     s, sheet = st.session_state.scenario, st.session_state.sheet
     p = s["partner"]
-    st.markdown(f"<div class='t-eyebrow'>Prep sheet</div><h2 style='margin:.2rem 0 1rem'>{esc(s['title'])}</h2>", unsafe_allow_html=True)
+    page_head("Step 2 of 4 · prep sheet", s["title"], f"Before you talk to {p['name']}: read the context, then the plan.")
     ctx = sheet["context"]
-    a, b, c = st.columns(3)
-    for col, (q, ans) in zip((a, b, c), [("Who is this person?", ctx["who"]), ("Where are you?", ctx["where"]),
-                                         ("What else is happening?", ctx["what_else"])]):
+    for col, (q, ans) in zip(st.columns(3), [("👤 Who is this person?", ctx["who"]), ("📍 Where are you?", ctx["where"]),
+                                             ("⚡ What else is happening?", ctx["what_else"])]):
         col.markdown(f"<div class='t-card'><span class='t-tag amber'>{q}</span><p style='margin-top:10px'>{esc(ans)}</p></div>",
                      unsafe_allow_html=True)
     st.write("")
-    l, r = st.columns(2, gap="large")
-    with l:
-        st.markdown("#### What they will probably ask")
-        for q in sheet["likely_questions"]:
-            st.markdown(f"- {q}")
-        st.markdown("#### Watch out for")
-        for w in sheet["watch_out"]:
-            st.markdown(f"- {w}")
-    with r:
-        st.markdown("#### What to say")
-        for t in sheet["talking_points"]:
-            st.markdown(f"- {t}")
-        st.markdown("#### How to prepare")
-        for t in sheet["prepare_with"]:
-            st.markdown(f"- {t}")
+
+    def block(title, items):
+        li = "".join(f"<li>{esc(x)}</li>" for x in items)
+        return f"<div class='t-card'><h4>{title}</h4><ul class='t-list'>{li}</ul></div>"
+
+    a, b = st.columns(2, gap="medium")
+    a.markdown(block("❓ What they will probably ask", sheet["likely_questions"]), unsafe_allow_html=True)
+    b.markdown(block("✅ What to say", sheet["talking_points"]), unsafe_allow_html=True)
+    st.write("")
+    a, b = st.columns(2, gap="medium")
+    a.markdown(block("⚠️ Watch out for", sheet["watch_out"]), unsafe_allow_html=True)
+    b.markdown(block("🛠️ How to prepare", sheet["prepare_with"]), unsafe_allow_html=True)
     if sheet.get("guides"):
         st.write("")
-        st.markdown("#### From the course and official guides")
-        cols = st.columns(len(sheet["guides"]))
-        for col, g in zip(cols, sheet["guides"]):
+        st.markdown("#### 📚 From the course and official guides")
+        for col, g in zip(st.columns(len(sheet["guides"])), sheet["guides"]):
             col.markdown(guide_card(g), unsafe_allow_html=True)
     st.write("")
     c1, c2 = st.columns([1, 3])
     c1.button("← Change", on_click=go, args=("home",), use_container_width=True)
-    c2.button(f"Start practice with {p['name']}", type="primary", use_container_width=True, on_click=start_practice)
+    c2.button(f"Enter the interview room with {p['name']}  →", type="primary", use_container_width=True, on_click=start_practice)
 
 
 def guide_card(g: dict) -> str:
@@ -256,7 +359,7 @@ def start_practice():
         s = st.session_state.scenario
         partner = Partner(s, model(PARTNER_CFG, demo.partner_replies(s)))
         partner.start()
-        go("practice", partner=partner, spoken=0, last_audio=None, pending=None)
+        go("practice", partner=partner, spoken=0, last_audio=None, pending=None, started=time.time())
     safely(begin)
 
 
@@ -265,18 +368,29 @@ def page_practice():
     p = s["partner"]
     turns = partner.transcript()
     attempt = len(st.session_state.attempts) + 1
-    top_l, top_r = st.columns([3, 1])
-    top_l.markdown(f"<div class='t-eyebrow'>Attempt {attempt}</div><h3 style='margin:.2rem 0 1rem'>{esc(s['title'])}</h3>",
-                   unsafe_allow_html=True)
-    top_r.button("End and get feedback", use_container_width=True, on_click=finish)
+    total = len(s["questions"])
+    asked = min(sum(1 for t in turns if t["speaker"] == "partner"), total)
+    mins, secs = divmod(int(time.time() - st.session_state.get("started", time.time())), 60)
+    last = turns[-1]["text"] if turns and turns[-1]["speaker"] == "partner" else ""
+    their_turn = bool(last) and not partner.finished
 
-    main, side = st.columns([3, 2], gap="large")
-    with main:
-        last = turns[-1]["text"] if turns and turns[-1]["speaker"] == "partner" else ""
-        st.markdown(f"<div class='t-stage'>{avatar_svg(p, 150)}"
-                    f"<div class='who'>{esc(p['name'])}</div><div class='role'>{esc(p['role'])}</div>"
-                    f"<div class='t-wave' aria-hidden='true'>{WAVE}</div>"
-                    f"<div class='say'>“{esc(last)}”</div></div>", unsafe_allow_html=True)
+    room, side = st.columns([2.3, 1], gap="large")
+    with room:
+        st.markdown(f"""<div class='t-room'>
+          <div class='t-roombar'><span><span class='live'>●</span> <b>{esc(s['title'])}</b> · attempt {attempt}</span>
+            <span>Question {asked} of {total} · {mins:02d}:{secs:02d}</span></div>
+          <div class='t-progressbar'><div style='width:{asked / total * 100:.0f}%'></div></div>
+          <div class='t-tiles'>
+            <div class='t-tile'><div class='t-ring {'on' if their_turn else ''}'>{avatar_svg(p, 150)}</div>
+              <div class='who'>{esc(p['name'])}</div><div class='role'>{esc(p['role'])}</div>
+              <div class='t-wave {'' if their_turn else 'off'}'>{WAVE}</div>
+              <div class='tag'>{'🔊 speaking' if their_turn else '…'}</div></div>
+            <div class='t-tile'><div class='t-me'>You</div><div class='who'>You</div>
+              <div class='role'>{'Your turn: press the mic, or type below' if their_turn else 'Listening'}</div>
+              <div class='tag'>🎙️ {'mic ready' if VOICE_IN else 'type your answers'}</div></div>
+          </div>
+          <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{esc(last) if last else '…'}”</div>
+        </div>""", unsafe_allow_html=True)
         if VOICE_ON and last and st.session_state.spoken != len(turns):
             st.session_state.spoken = len(turns)
             try:
@@ -288,8 +402,8 @@ def page_practice():
                 log.exception("Text to speech failed")  # the caption is still shown
         st.write("")
         if partner.finished:
-            st.success("The conversation is over.")
-            st.button("Get my feedback", type="primary", on_click=finish, use_container_width=True)
+            st.success(f"{p['name']} has finished the interview. Your report card is ready.")
+            st.button("See my report card  →", type="primary", on_click=finish, use_container_width=True)
         else:
             answer = None
             # a fresh recorder for every turn, so an old recording is never sent twice
@@ -317,14 +431,16 @@ def page_practice():
                 st.session_state.pending = None if ok else answer
                 st.rerun()
     with side:
+        st.button("End and get my report card", use_container_width=True, on_click=finish)
+        st.write("")
+        crit = "".join(f"<div>✓ {esc(c['name'])}</div>" for c in s["rubric"])
+        st.markdown(f"<div class='t-dark'><b>You are scored on</b><div style='margin-top:8px;line-height:1.9;font-size:14px'>{crit}</div></div>",
+                    unsafe_allow_html=True)
+        st.write("")
         lines = "".join(
             f"<div class='t-cap {'p' if t['speaker'] == 'partner' else 'u'}'>{esc(p['name'] if t['speaker'] == 'partner' else 'You')}</div>"
             f"<p class='t-line'>{esc(t['text'])}</p>" for t in turns)
-        st.markdown(f"<div class='t-card'><div class='t-eyebrow' style='margin-bottom:10px'>Live captions</div>{lines}</div>",
-                    unsafe_allow_html=True)
-        st.write("")
-        crit = "".join(f"<div>✓ {esc(c['name'])}</div>" for c in s["rubric"])
-        st.markdown(f"<div class='t-dark'><b>You are scored on</b><div style='margin-top:8px;line-height:1.9'>{crit}</div></div>",
+        st.markdown(f"<div class='t-card'><div class='t-eyebrow' style='margin-bottom:10px'>Transcript</div>{lines}</div>",
                     unsafe_allow_html=True)
 
 
@@ -337,6 +453,8 @@ def finish():
     if not ok:
         return  # stay on the practice page with the conversation intact
     st.session_state.attempts.append(fb)
+    avg = sum(x["score"] for x in fb["scores"]) / max(len(fb["scores"]), 1)
+    st.session_state.setdefault("history", []).append({"title": s["title"], "avg": avg})
     try:
         save_session(s["id"], len(st.session_state.attempts), transcript, fb,
                      {"partner": vars(PARTNER_CFG), "judge": vars(JUDGE_CFG)})
@@ -345,42 +463,65 @@ def finish():
     go("feedback")
 
 
+def dots(score: int, before: int | None = None) -> str:
+    cells = "".join(f"<i class='{'on' if i < score else ('prev' if before and i < before else '')}'></i>" for i in range(5))
+    return f"<div class='t-dots'>{cells}</div>"
+
+
 def page_feedback():
     s, attempts = st.session_state.scenario, st.session_state.attempts
     fb = attempts[-1]
     prev = {x["criterion"]: x["score"] for x in attempts[-2]["scores"]} if len(attempts) > 1 else {}
-    st.markdown(f"<div class='t-eyebrow'>Feedback · attempt {len(attempts)}</div><h2 style='margin:.2rem 0 1rem'>{esc(s['title'])}</h2>",
-                unsafe_allow_html=True)
+    avg = sum(x["score"] for x in fb["scores"]) / max(len(fb["scores"]), 1)
+    prev_avg = sum(prev.values()) / len(prev) if prev else None
+    page_head(f"Step 4 of 4 · report card · attempt {len(attempts)}", s["title"])
+
     rows = ""
     for x in fb["scores"]:
         before = prev.get(x["criterion"])
-        label = f"{before} → {x['score']}" if before else f"{x['score']} / 5"
-        prev_bar = f"<div class='t-bar prev'><div style='width:{before * 20}%'></div></div>" if before else ""
-        rows += (f"<div class='t-score'><b>{esc(x['name'])}</b><span style='text-align:right;font-weight:600'>{label}</span>"
-                 f"{prev_bar}<div class='t-bar'><div style='width:{x['score'] * 20}%'></div></div></div>")
-    note = "Attempt before in grey, this attempt in blue. " if prev else ""
-    st.markdown(f"<div class='t-card'>{rows}<div style='font-size:13px;color:#5A6275'>{note}Scores from 1 to 5 on a fixed rubric.</div></div>",
-                unsafe_allow_html=True)
+        if before is None:
+            delta = ""
+        else:
+            d = x["score"] - before
+            delta = (f"<span class='t-delta up'>▲ {before} → {x['score']}</span>" if d > 0 else
+                     f"<span class='t-delta down'>▼ {before} → {x['score']}</span>" if d < 0 else
+                     "<span class='t-delta same'>= same</span>")
+        rows += (f"<div class='t-row'><span class='nm'>{esc(x['name'])}</span><span>{delta} <b>{x['score']}</b>/5</span>"
+                 f"<div style='grid-column:1 / span 2'>{dots(x['score'], before)}</div></div>")
+    change = ""
+    if prev_avg is not None:
+        d = avg - prev_avg
+        change = ("<span>= same as last time</span>" if abs(d) < 0.05 else
+                  f"<span style='color:{'#12805C' if d > 0 else '#B42318'};font-weight:700'>{'▲' if d > 0 else '▼'} {abs(d):.1f} vs last time</span>")
+    angle = avg / 5 * 360
+    st.markdown(f"""<div class='t-report'>
+      <div><div class='t-dial' style='background:conic-gradient(var(--blue) {angle:.0f}deg, #E6E9F2 0)'>
+        <div><b>{avg:.1f}</b><span>out of 5</span>{change}</div></div></div>
+      <div>{rows}<div style='font-size:12.5px;color:var(--muted)'>Fixed rubric, 1 to 5. {'Grey shows your last attempt. ' if prev else ''}
+        Grammar, accent and fluency are not scored.</div></div></div>""", unsafe_allow_html=True)
     st.write("")
     st.markdown("#### What to change, in your own words")
-    for x in fb["scores"]:
-        lab = ("<span class='t-rule'>General rule</span>" if x["label"] == "general_rule"
-               else "<span class='t-ctx'>Depends on context</span>")
-        miss = "" if x["quote_found"] else " <small>(not found in your answers)</small>"
-        src = fb.get("sources", {}).get(x.get("source", ""))
-        src_html = f"<div class='t-src'>📚 Based on: {esc(src)}</div>" if src else ""
-        st.markdown(f"<div class='t-card'>{lab} · {esc(x['name'])}<div class='t-quote'>“{esc(x['quote'])}”{miss}</div>{esc(x['tip'])}{src_html}</div>",
-                    unsafe_allow_html=True)
+    for pair in [fb["scores"][i:i + 2] for i in range(0, len(fb["scores"]), 2)]:
+        for col, x in zip(st.columns(2, gap="medium"), pair):
+            lab = ("<span class='t-rule'>General rule</span>" if x["label"] == "general_rule"
+                   else "<span class='t-ctx'>Depends on context</span>")
+            miss = "" if x["quote_found"] else " <small>(not found in your answers)</small>"
+            src = fb.get("sources", {}).get(x.get("source", ""))
+            src_html = f"<div class='t-src'>📚 Based on: {esc(src)}</div>" if src else ""
+            col.markdown(f"<div class='t-card'><span class='t-tag grey'>{esc(x['name'])} · {x['score']}/5</span> {lab}"
+                         f"<div class='t-quote'>You said: “{esc(x['quote'])}”{miss}</div><div class='t-tip'>{esc(x['tip'])}</div>{src_html}</div>",
+                         unsafe_allow_html=True)
         st.write("")
     if fb["phrases"]:
         items = "".join(f"<div>“{esc(ph)}”</div>" for ph in fb["phrases"])
-        st.markdown(f"<div class='t-dark'><b>Phrases you can use next time</b><div style='margin-top:8px;line-height:1.9'>{items}</div></div>",
+        st.markdown(f"<div class='t-dark'><b>💬 Phrases you can use next time</b><div style='margin-top:8px;line-height:1.9'>{items}</div></div>",
                     unsafe_allow_html=True)
     st.write("")
     c1, c2, c3 = st.columns(3)
-    c1.button("Try again", type="primary", use_container_width=True, on_click=start_practice)
+    c1.button("Try again and compare", type="primary", use_container_width=True, on_click=start_practice)
     c2.button("Back to the prep sheet", use_container_width=True, on_click=go, args=("prep",))
     c3.button("New practice", use_container_width=True, on_click=go, args=("home",))
+    progress_strip()
 
 
 COACH_EXAMPLES = ["How do I answer “Where do you see yourself in five years?”", "Can I say I am a perfectionist?",
@@ -388,10 +529,9 @@ COACH_EXAMPLES = ["How do I answer “Where do you see yourself in five years?�
 
 
 def page_coach():
-    st.markdown("<div class='t-eyebrow'>Ask the coach</div><h2 style='margin:.2rem 0 .3rem'>Questions about interviews and CVs</h2>",
-                unsafe_allow_html=True)
-    st.caption(f"Answers come from {len(KB.passages)} passages written from our course slides and official career guides "
-               f"(Europass, EURES, MIT Career Advising). The source is always shown.")
+    page_head("Ask the coach", "Questions about interviews and CVs",
+              f"Answers come from {len(KB.passages)} passages written from our course slides and official career guides "
+              f"(Europass, EURES, MIT Career Advising). The source is always shown.")
     cols = st.columns(len(COACH_EXAMPLES))
     for col, q in zip(cols, COACH_EXAMPLES):
         if col.button(q, use_container_width=True):
@@ -414,6 +554,9 @@ def page_coach():
                     url = KB.sources[p["source"]]["url"]
                     if url:
                         st.markdown(f"[Open the source]({url})")
+        elif a["mode"] == "out_of_scope":
+            st.markdown("<span class='t-tag grey'>Outside Tesfa's topics</span>", unsafe_allow_html=True)
+            st.markdown(a["text"])
         elif a["mode"] == "general":
             st.markdown("<span class='t-tag amber'>General advice from the AI · not from the course sources</span>", unsafe_allow_html=True)
             st.markdown(a["text"])

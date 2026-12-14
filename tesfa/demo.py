@@ -22,7 +22,7 @@ def prep_reply(scenario: dict) -> str:
     interview = scenario.get("kind") == "interview"
     return json.dumps({
         "context": {
-            "who": f"{p['name']}, {p['role'].lower()}. {p['mood']}",
+            "who": f"{p['name']}: {p['role']}. {p['mood']}",
             "where": "A job interview: they want evidence that you can do the role." if interview
                      else "A short, formal conversation where time is limited.",
             "what_else": "Demo mode: with a model connected, this reads your CV and the job ad." if interview
