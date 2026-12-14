@@ -112,7 +112,7 @@ div.stButton > button[kind="primary"] {background: var(--blue); border-color: va
 .t-roombar b {color:#fff; font-family:'Space Grotesk', Inter, system-ui, sans-serif; font-size:15px;}
 .t-roombar .live {color:#FF6B6B; font-weight:700;}
 .t-tiles {display:grid; grid-template-columns:1.6fr 1fr; gap:12px;}
-.t-tile {background:#151C31; border-radius:22px; min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; color:#fff;}
+.t-tile {background:#151C31; border-radius:22px; min-height:300px; padding-bottom:40px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; color:#fff;}
 .t-tile .who {font-family:'Space Grotesk', Inter, system-ui, sans-serif; font-weight:700; font-size:20px; margin-top:10px;}
 .t-tile .role {font-size:13px; color:#9AA4BF; max-width:80%; text-align:center;}
 .t-tile .tag {position:absolute; left:14px; bottom:12px; font-size:12px; background:rgba(0,0,0,.35); padding:4px 10px; border-radius:8px; color:#E8ECF6;}
@@ -139,6 +139,11 @@ div.stButton > button[kind="primary"] {background: var(--blue); border-color: va
 .t-clock::after {content: counter(m, decimal-leading-zero) ":" counter(s, decimal-leading-zero);}
 .t-say {animation: hide 0.1s forwards;} .t-wait {display:none; animation: show 0.1s forwards;}
 @keyframes hide {to {display:none;}} @keyframes show {to {display:inline;}}
+.t-rec {display:none;}
+.stApp:has(button[aria-label="Stop recording"]) .t-me-ring {animation: ring 1.6s ease-in-out infinite;}
+.stApp:has(button[aria-label="Stop recording"]) .t-me-wave span {animation: wave 1s ease-in-out infinite; opacity:1; background:#6EE7B7;}
+.stApp:has(button[aria-label="Stop recording"]) .t-rec {display:inline;}
+.stApp:has(button[aria-label="Stop recording"]) .t-idle {display:none;}
 .t-heard {background:#fff; border:1px solid var(--line); border-left:4px solid var(--green); border-radius:16px; padding:14px 16px; margin:6px 0 10px;}
 .t-heard small {color:var(--green); font-weight:700; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;}
 details.t-more summary {cursor:pointer; color:var(--blue); font-size:13px; font-weight:600; margin-top:8px;}
@@ -379,7 +384,7 @@ def start_practice():
         partner = Partner(s, model(PARTNER_CFG, demo.partner_replies(s)))
         partner.start()
         go("practice", partner=partner, spoken=0, last_audio=None, pending=None, started=time.time(),
-           heard=None, heard_secs=0.0, mic_round=0, answer_secs={})
+           mic_round=0, answer_secs={})
     safely(begin)
 
 
@@ -412,9 +417,10 @@ def page_practice():
               <div class='who'>{esc(p['name'])}</div><div class='role'>{esc(p['role'])}</div>
               <div class='t-wave {'on' if fresh else ''}'>{waves}</div>
               <div class='tag'>{f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>🔊 speaking</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>⏸ waiting for you</span>" if fresh else '⏸ waiting for you' if your_turn else '…'}</div></div>
-            <div class='t-tile'><div class='t-me'>You</div><div class='who'>You</div>
+            <div class='t-tile'><div class='t-ring t-me-ring'><div class='t-me'>You</div></div><div class='who'>You</div>
               <div class='role'>{'Your turn: press the mic, or type below' if your_turn else 'Listening'}</div>
-              <div class='tag'>🎙️ {'mic ready' if VOICE_IN else 'type your answers'}</div></div>
+              <div class='t-wave t-me-wave'>{WAVE}</div>
+              <div class='tag'><span class='t-idle'>🎙️ {'mic ready' if VOICE_IN else 'type your answers'}</span><span class='t-rec'>🔴 recording</span></div></div>
           </div>
           <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{esc(last) if last else '…'}”</div>
         </div>""", unsafe_allow_html=True)
@@ -455,38 +461,26 @@ def page_practice():
 
 
 def answer_box():
-    """Record (or type) an answer. A recording is written down first and shown, so the user can check it before sending."""
+    """Record (or type) an answer. After recording, the user presses Send; the answer is written down and sent."""
     s, partner = st.session_state.scenario, st.session_state.partner
     p = s["partner"]
     turns = partner.transcript()
-    heard = st.session_state.get("heard")
     answer, secs = None, 0.0
-    if heard is not None:
-        st.markdown(f"<div class='t-heard'><small>Tesfa heard · {int(st.session_state.heard_secs) // 60}:"
-                    f"{int(st.session_state.heard_secs) % 60:02d}</small></div>", unsafe_allow_html=True)
-        edited = st.text_area("Check your answer. You can fix a word before sending.", value=heard, height=110,
-                              key=f"heard_{len(turns)}_{st.session_state.mic_round}")
-        c1, c2 = st.columns([2, 1])
-        if c1.button("Send to " + p["name"] + "  →", type="primary", use_container_width=True):
-            answer, secs = edited.strip(), st.session_state.heard_secs
-        if c2.button("Record again", use_container_width=True):
-            st.session_state.update(heard=None, mic_round=st.session_state.mic_round + 1)
-            st.rerun()
-    else:
-        # a fresh recorder for every turn (and every retry), so an old recording is never sent twice
-        audio = st.audio_input("Press the mic to start. Press it again to stop. You will see what Tesfa heard before it is sent.",
-                               key=f"mic_{len(turns)}_{st.session_state.mic_round}")
-        if audio is not None and audio.file_id != st.session_state.last_audio:
-            st.session_state.last_audio = audio.file_id
+    # a fresh recorder for every turn, so an old recording is never sent twice
+    audio = st.audio_input("Press the mic and speak. Press it again to stop, then press Send.",
+                           key=f"mic_{len(turns)}_{st.session_state.mic_round}")
+    if audio is not None:
+        if st.button(f"Send my answer to {p['name']}  →", type="primary", use_container_width=True, key=f"send_{len(turns)}"):
             if VOICE_IN:
-                with st.spinner("Writing down what you said..."):
+                with st.spinner("Sending..."):
                     ok, text = safely(voice.transcribe, audio.getvalue(),
                                       message="I could not hear that recording. Please record again, or type your answer.")
                 if ok and text:
-                    st.session_state.update(heard=text, heard_secs=voice.wav_seconds(audio.getvalue()))
+                    answer, secs = text, voice.wav_seconds(audio.getvalue())
                 elif ok:
                     st.session_state.notice = "I could not hear any words. Please record again, a bit closer to the mic."
-                st.rerun()
+                    st.session_state.mic_round += 1
+                    st.rerun()
             else:
                 st.info("Voice answers need a model key. In demo mode, type your answer below.")
     pending = st.session_state.get("pending")
@@ -503,7 +497,7 @@ def answer_box():
         if ok:
             if secs:
                 st.session_state.answer_secs[len(turns)] = secs  # index of this answer in the transcript
-            st.session_state.update(pending=None, heard=None, mic_round=st.session_state.mic_round + 1)
+            st.session_state.update(pending=None, mic_round=st.session_state.mic_round + 1)
         else:
             st.session_state.pending = answer
         st.rerun()
