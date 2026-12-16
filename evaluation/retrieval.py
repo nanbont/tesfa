@@ -1,4 +1,5 @@
-"""Compare the three ways of searching the knowledge base: keyword (BM25), meaning (ChromaDB) and hybrid.
+"""Compare the ways of searching the knowledge base: keyword (BM25), meaning (ChromaDB), an equal merge of both
+(reciprocal rank fusion), and what Tesfa uses: meaning first, keyword matches after.
 
 30 test questions in English, Croatian and Italian, each with the passages a
 good answer should come from (evaluation/retrieval_questions.json). Most
@@ -67,14 +68,15 @@ def main():
     else:
         kb.use_vectors(index)
         results.append(evaluate("meaning (ChromaDB)", lambda q: kb.meaning_search(q, k=10)))
-        results.append(evaluate("hybrid (both)", lambda q: kb.search(q, k=10)))
+        results.append(evaluate("fusion (RRF)", lambda q: kb.fusion_search(q, k=10)))
+        results.append(evaluate("Tesfa (meaning first)", lambda q: kb.search(q, k=10)))
 
     langs = ["en", "hr", "it"]
     print(f"{len(QUESTIONS)} questions · hit@3 / MRR\n")
-    print(f"{'method':<20}{'all':>14}" + "".join(f"{lang:>14}" for lang in langs))
+    print(f"{'method':<24}{'all':>14}" + "".join(f"{lang:>14}" for lang in langs))
     for name, rows in results:
         cells = [summary(rows)] + [summary(rows, lang) for lang in langs]
-        print(f"{name:<20}" + "".join(f"{h * 100:>8.0f}% {m:.2f}" for h, m in cells))
+        print(f"{name:<24}" + "".join(f"{h * 100:>8.0f}% {m:.2f}" for h, m in cells))
 
     if index is not None:
         sims = [s for _, rank, s in results[1][1] if s is not None]
