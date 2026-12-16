@@ -1,9 +1,14 @@
 """The knowledge base: short passages from the course slides and official career guides.
 
-Search is BM25, written in plain Python, so it needs no extra library and no
-API key. BM25 gives a rare word (like "STAR" or "perfectionist") much more
-weight than a common one (like "job"), and stops long passages from winning
-just because they are long.
+Search is hybrid, with two parts:
+  - Keyword search (BM25), written in plain Python. BM25 gives a rare word
+    (like "STAR" or "perfectionist") much more weight than a common one (like
+    "job"), and stops long passages from winning just because they are long.
+  - Meaning-based search with ChromaDB (vectors.py), which also finds passages
+    that use other words, or another language, for the same idea.
+The two rankings are merged with reciprocal rank fusion: a passage ranked high
+by either search comes near the top. Without an embedding model (no key, demo
+mode, tests), keyword search works alone, exactly as before.
 
 The knowledge base is used in three places:
   1. the prep sheet ("From the course and official guides"),
@@ -12,12 +17,16 @@ The knowledge base is used in three places:
 """
 
 import json
+import logging
 import math
+import os
 import re
 import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+
+log = logging.getLogger("tesfa.knowledge")
 
 KB_PATH = Path(__file__).resolve().parent.parent / "knowledge" / "kb.json"
 
@@ -45,13 +54,22 @@ def tokenize(text: str) -> list[str]:
     return [_stem(w) for w in words if w not in STOPWORDS and len(w) > 1]
 
 
-MIN_SCORE = 4.0  # below this, a passage is only loosely related to the question
+MIN_SCORE = 4.0  # BM25: below this, a passage is only loosely related to the question
+# Meaning search: cosine similarity at which a passage counts as related. Check it with evaluation/retrieval.py.
+MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.65"))
+RRF_K = 60  # standard constant for reciprocal rank fusion
 
 
 @dataclass
 class Hit:
     passage: dict
-    score: float
+    score: float  # BM25 score (0 if only the meaning search found it)
+    similarity: float | None = None  # cosine similarity from the meaning search, if it ran
+
+
+def is_relevant(hit: Hit) -> bool:
+    """Related enough to answer from: a strong keyword match or a close match in meaning."""
+    return hit.score >= MIN_SCORE or (hit.similarity or 0.0) >= MIN_SIMILARITY
 
 
 class KnowledgeBase:
@@ -69,6 +87,12 @@ class KnowledgeBase:
         df = Counter(w for d in self.docs for w in set(d))
         n = len(self.docs)
         self.idf = {w: math.log(1 + (n - f + 0.5) / (f + 0.5)) for w, f in df.items()}
+        self.vectors = None  # set by use_vectors(); None = keyword search only
+
+    def use_vectors(self, index) -> "KnowledgeBase":
+        """Turn on meaning-based search with a vectors.VectorIndex (or None to keep keyword search only)."""
+        self.vectors = index
+        return self
 
     @classmethod
     def load(cls, path: Path = KB_PATH) -> "KnowledgeBase":
@@ -82,13 +106,43 @@ class KnowledgeBase:
                 total += self.idf[w] * f * (self.k1 + 1) / (f + self.k1 * (1 - self.b + self.b * length / self.avg_len))
         return total
 
-    def search(self, query: str, k: int = 3, topics: set[str] | None = None) -> list[Hit]:
+    def keyword_search(self, query: str, k: int = 3, topics: set[str] | None = None) -> list[Hit]:
         q = tokenize(query)
         hits = [Hit(p, self._score(q, i)) for i, p in enumerate(self.passages)
                 if topics is None or p["topic"] in topics]
         hits = [h for h in hits if h.score > 0]
         hits.sort(key=lambda h: h.score, reverse=True)
         return hits[:k]
+
+    def meaning_search(self, query: str, k: int = 3, topics: set[str] | None = None) -> list[Hit]:
+        """Passages close in meaning, above MIN_SIMILARITY. Empty if the vector index is off or fails."""
+        if self.vectors is None:
+            return []
+        try:
+            found = self.vectors.query(query, k=max(k, 10), topics=topics)
+        except Exception as error:  # quota, network: keyword search still works
+            log.warning("meaning search failed (%s); keyword search only for this question", type(error).__name__)
+            return []
+        return [Hit(self.by_id[pid], 0.0, sim) for pid, sim in found if pid in self.by_id and sim >= MIN_SIMILARITY][:k]
+
+    def search(self, query: str, k: int = 3, topics: set[str] | None = None) -> list[Hit]:
+        """Hybrid search: keyword and meaning rankings merged with reciprocal rank fusion."""
+        lexical = self.keyword_search(query, k=max(k, 10), topics=topics)
+        if self.vectors is None:
+            return lexical[:k]
+        semantic = self.meaning_search(query, k=max(k, 10), topics=topics)
+        fused: dict[str, float] = {}
+        merged: dict[str, Hit] = {}
+        for rank, h in enumerate(lexical):
+            pid = h.passage["id"]
+            fused[pid] = fused.get(pid, 0.0) + 1 / (RRF_K + rank + 1)
+            merged[pid] = Hit(h.passage, h.score)
+        for rank, h in enumerate(semantic):
+            pid = h.passage["id"]
+            fused[pid] = fused.get(pid, 0.0) + 1 / (RRF_K + rank + 1)
+            merged.setdefault(pid, Hit(h.passage, 0.0)).similarity = h.similarity
+        order = sorted(fused, key=lambda pid: fused[pid], reverse=True)
+        return [merged[pid] for pid in order[:k]]
 
     def for_criteria(self, criteria: list[str]) -> list[dict]:
         """Passages linked to rubric criteria (the 'criteria' field in kb.json)."""
@@ -140,7 +194,7 @@ def select_for_conversation(kb: KnowledgeBase, scenario: dict, transcript: list[
     chosen: list[dict] = []
     for q in scenario.get("questions", []):  # the best passage for each question first, so the mix stays broad
         hits = kb.search(q, k=1)
-        if hits and hits[0].score >= MIN_SCORE and hits[0].passage not in chosen:
+        if hits and is_relevant(hits[0]) and hits[0].passage not in chosen:
             chosen.append(hits[0].passage)
     text = " ".join(scenario.get("questions", []))
     if transcript:

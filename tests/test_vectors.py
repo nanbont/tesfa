@@ -1,0 +1,114 @@
+"""Tests for the ChromaDB meaning search and the hybrid search (no API key: a small fake embedding model)."""
+
+import pytest
+
+from tesfa import coach, vectors
+from tesfa.knowledge import KnowledgeBase, is_relevant
+
+pytest.importorskip("chromadb")
+
+# The fake model knows a few "meanings". A text gets the meaning of every trigger word in it, in any language,
+# so "samopouzdano" (Croatian for "confidently") lands next to the passage about body language.
+MEANINGS = {
+    "confident": 0, "samopouzdan": 0, "body": 0, "posture": 0,
+    "weakness": 1, "slabost": 1, "debolezza": 1,
+    "star": 2, "situation": 2, "story": 2,
+    "cv": 3, "zivotopis": 3, "curriculum": 3,
+    "company": 4, "research": 4, "tvrtk": 4,
+}
+DIMS = 6
+
+
+class FakeEmbedder:
+    model_name = "fake-embedder"
+
+    def __init__(self):
+        self.calls = 0
+
+    def __call__(self, texts):
+        self.calls += 1
+        out = []
+        for text in texts:
+            v = [0.0] * DIMS
+            low = text.lower()
+            for word, dim in MEANINGS.items():
+                if word in low:
+                    v[dim] += 1.0
+            if not any(v):
+                v[DIMS - 1] = 1.0  # "no known meaning"
+            out.append(v)
+        return out
+
+
+def kb_with_vectors(tmp_path, embed=None):
+    kb = KnowledgeBase.load()
+    return kb.use_vectors(vectors.VectorIndex(kb.passages, embed or FakeEmbedder(), tmp_path / "db"))
+
+
+def test_index_is_built_once_and_loaded_from_disk(tmp_path):
+    kb = KnowledgeBase.load()
+    first = FakeEmbedder()
+    vectors.VectorIndex(kb.passages, first, tmp_path / "db")
+    assert first.calls >= 1
+    again = FakeEmbedder()
+    vectors.VectorIndex(kb.passages, again, tmp_path / "db")
+    assert again.calls == 0  # nothing changed: no embedding calls, no quota used
+
+
+def test_index_is_rebuilt_when_the_passages_change(tmp_path):
+    kb = KnowledgeBase.load()
+    vectors.VectorIndex(kb.passages, FakeEmbedder(), tmp_path / "db")
+    changed = [dict(p) for p in kb.passages]
+    changed[0]["text"] += " One more sentence."
+    again = FakeEmbedder()
+    index = vectors.VectorIndex(changed, again, tmp_path / "db")
+    assert again.calls >= 1 and index.collection.count() == len(changed)
+
+
+def test_meaning_search_finds_a_passage_without_shared_words(tmp_path):
+    kb = kb_with_vectors(tmp_path)
+    question = "Kako izgledati samopouzdano?"  # Croatian: "How do I look confident?"
+    assert kb.keyword_search(question) == []  # no shared words: keyword search alone finds nothing
+    hits = kb.search(question, k=3)
+    assert hits and hits[0].similarity and is_relevant(hits[0])
+    assert any("body" in (h.passage["title"] + h.passage["text"]).lower() for h in hits)
+
+
+def test_hybrid_keeps_strong_keyword_matches(tmp_path):
+    kb = kb_with_vectors(tmp_path)
+    top = [h.passage["id"] for h in kb.search("STAR method situation task action result", k=3)]
+    assert "K50" in top
+
+
+def test_a_failing_embedding_model_falls_back_to_keyword_search(tmp_path):
+    kb = kb_with_vectors(tmp_path)
+
+    def broken(_texts):
+        raise RuntimeError("quota")
+    kb.vectors.embed = broken
+    hits = kb.search("STAR method", k=1)
+    assert hits[0].passage["id"] == "K50" and hits[0].similarity is None
+
+
+def test_coach_answers_an_italian_question_from_the_sources(tmp_path):
+    kb = kb_with_vectors(tmp_path)
+    question = "Qual è la mia più grande debolezza?"  # Italian: "What is my biggest weakness?"
+    assert coach.find(KnowledgeBase.load(), question) == []  # keyword search alone: out of scope
+    found = coach.find(kb, question)
+    assert found and any("weakness" in h.passage["title"].lower() for h in found)
+
+
+def test_build_returns_none_without_a_key_or_when_switched_off(tmp_path, monkeypatch):
+    kb = KnowledgeBase.load()
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert vectors.build(kb.passages, path=tmp_path / "db") is None
+    monkeypatch.setenv("VECTOR_SEARCH", "off")
+    assert vectors.build(kb.passages, FakeEmbedder(), tmp_path / "db") is None
+
+
+def test_build_never_raises(tmp_path, monkeypatch):
+    monkeypatch.delenv("VECTOR_SEARCH", raising=False)
+
+    def broken(_texts):
+        raise RuntimeError("no network")
+    assert vectors.build(KnowledgeBase.load().passages, broken, tmp_path / "db") is None
