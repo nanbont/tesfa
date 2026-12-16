@@ -11,7 +11,7 @@ honestly that the guide has no answer.
 """
 
 from . import languages
-from .knowledge import MIN_SCORE, KnowledgeBase
+from .knowledge import KnowledgeBase, is_relevant
 from .llm import ChatModel
 
 SCOPE = "job interviews, CVs, LinkedIn, application letters and other workplace conversations"
@@ -19,10 +19,10 @@ SCOPE = "job interviews, CVs, LinkedIn, application letters and other workplace 
 
 def find(kb: KnowledgeBase, question: str, k: int = 3) -> list:
     hits = kb.search(question, k=k)
-    if not hits or hits[0].score < MIN_SCORE:
+    if not hits or not is_relevant(hits[0]):
         return []
-    # keep passages that are at least half as relevant as the best one
-    return [h for h in hits if h.score >= hits[0].score / 2]
+    # keep the passages that are related in their own right, or at least half as strong a keyword match as the best one
+    return [h for h in hits if is_relevant(h) or (hits[0].score and h.score >= hits[0].score / 2)]
 
 
 def grounded_prompt(question: str, kb: KnowledgeBase, passages: list[dict], language: str = "en") -> list[dict]:

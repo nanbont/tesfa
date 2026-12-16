@@ -20,7 +20,7 @@ try:  # read keys from a local .env file if python-dotenv is installed
 except ImportError:
     pass
 
-from tesfa import coach, demo, examples, languages, voice
+from tesfa import coach, demo, examples, languages, vectors, voice
 from tesfa.avatars import avatar_svg
 from tesfa.browser_voice import say as browser_say
 from tesfa.judge import judge
@@ -35,7 +35,6 @@ from tesfa.session_log import save_session
 st.set_page_config(page_title="Tesfa · interview and conversation practice", page_icon="🎙️", layout="wide")
 
 INTERVIEWS = load_interviews()
-KB = st.cache_resource(KnowledgeBase.load)()  # course slides + official career guides, loaded once
 PARTNER_CFG = config_from_env("PARTNER")
 JUDGE_CFG = config_from_env("JUDGE")
 # Long written replies (prep sheet, custom scenario) get more time than short spoken turns.
@@ -43,6 +42,16 @@ LONG_CFG = dataclasses.replace(PARTNER_CFG, timeout=max(PARTNER_CFG.timeout, flo
 DEMO = PARTNER_CFG.provider == "mock"
 VOICE_ON = os.getenv("VOICE", "on") == "on"
 VOICE_IN = VOICE_ON and not DEMO and bool(os.getenv("GEMINI_API_KEY"))
+
+
+@st.cache_resource
+def load_knowledge() -> KnowledgeBase:
+    """Course slides + official career guides, loaded once: keyword search, plus ChromaDB meaning search if it can start."""
+    kb = KnowledgeBase.load()
+    return kb.use_vectors(None if DEMO else vectors.build(kb.passages))
+
+
+KB = load_knowledge()
 
 WAVE = "".join(f"<span style='animation-delay:{i * 0.07:.2f}s'></span>" for i in range(24))
 
