@@ -6,9 +6,13 @@ Search is hybrid, with two parts:
     "job"), and stops long passages from winning just because they are long.
   - Meaning-based search with ChromaDB (vectors.py), which also finds passages
     that use other words, or another language, for the same idea.
-The two rankings are merged with reciprocal rank fusion: a passage ranked high
-by either search comes near the top. Without an embedding model (no key, demo
-mode, tests), keyword search works alone, exactly as before.
+Tesfa ranks by meaning first, and fills any free places with keyword matches.
+This order was chosen from the test in evaluation/retrieval.py: on 30
+questions in English, Croatian and Italian, meaning search found a correct
+passage in the top 3 for 93% of questions, keyword search for 43% (0% in
+Italian), and an equal merge of both (reciprocal rank fusion) for 90%.
+Without an embedding model (no key, demo mode, quota), keyword search works
+alone, exactly as before.
 
 The knowledge base is used in three places:
   1. the prep sheet ("From the course and official guides"),
@@ -56,7 +60,7 @@ def tokenize(text: str) -> list[str]:
 
 MIN_SCORE = 4.0  # BM25: below this, a passage is only loosely related to the question
 # Meaning search: cosine similarity at which a passage counts as related. Check it with evaluation/retrieval.py.
-MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.65"))
+MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.62"))  # test: related 0.65-0.82, off-topic 0.47-0.58
 RRF_K = 60  # standard constant for reciprocal rank fusion
 
 
@@ -126,7 +130,21 @@ class KnowledgeBase:
         return [Hit(self.by_id[pid], 0.0, sim) for pid, sim in found if pid in self.by_id and sim >= MIN_SIMILARITY][:k]
 
     def search(self, query: str, k: int = 3, topics: set[str] | None = None) -> list[Hit]:
-        """Hybrid search: keyword and meaning rankings merged with reciprocal rank fusion."""
+        """Meaning first, then keyword matches for any free places. Keyword only if meaning search is off or fails."""
+        lexical = self.keyword_search(query, k=max(k, 10), topics=topics)
+        semantic = self.meaning_search(query, k=k, topics=topics)
+        if not semantic:
+            return lexical[:k]
+        by_meaning = {h.passage["id"]: h for h in semantic}
+        for h in lexical:  # keep the keyword score on passages both searches found (used by is_relevant)
+            if h.passage["id"] in by_meaning:
+                by_meaning[h.passage["id"]].score = h.score
+        hits = list(semantic)
+        hits += [h for h in lexical if h.passage["id"] not in by_meaning]
+        return hits[:k]
+
+    def fusion_search(self, query: str, k: int = 3, topics: set[str] | None = None) -> list[Hit]:
+        """Both rankings merged equally with reciprocal rank fusion. Kept for the comparison in evaluation/retrieval.py."""
         lexical = self.keyword_search(query, k=max(k, 10), topics=topics)
         if self.vectors is None:
             return lexical[:k]

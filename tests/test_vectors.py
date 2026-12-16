@@ -74,9 +74,9 @@ def test_meaning_search_finds_a_passage_without_shared_words(tmp_path):
     assert any("body" in (h.passage["title"] + h.passage["text"]).lower() for h in hits)
 
 
-def test_hybrid_keeps_strong_keyword_matches(tmp_path):
+def test_fusion_keeps_strong_keyword_matches(tmp_path):
     kb = kb_with_vectors(tmp_path)
-    top = [h.passage["id"] for h in kb.search("STAR method situation task action result", k=3)]
+    top = [h.passage["id"] for h in kb.fusion_search("STAR method situation task action result", k=3)]
     assert "K50" in top
 
 
@@ -127,3 +127,11 @@ def test_gemini_embedder_keeps_input_order_even_without_index(monkeypatch):
     monkeypatch.setattr(openai, "OpenAI", FakeClient)
     monkeypatch.setenv("GEMINI_API_KEY", "test")
     assert vectors.gemini_embedder()(["a", "b", "c"]) == [[0.0], [1.0], [2.0]]
+
+
+def test_search_puts_meaning_first_and_fills_with_keywords(tmp_path):
+    kb = kb_with_vectors(tmp_path)
+    hits = kb.search("What do I say about my weakness? STAR", k=6)
+    assert hits[0].similarity is not None  # the best place goes to the meaning search
+    ids = [h.passage["id"] for h in hits]
+    assert len(ids) == len(set(ids))  # no passage twice
