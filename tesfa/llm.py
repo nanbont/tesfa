@@ -6,7 +6,8 @@ change. The "mock" provider returns scripted text, so the app and the tests
 run without any API key.
 
 Reliability, in three layers:
-1. Retry: a busy or slow server (429, 5xx, timeout) is retried with growing waits.
+1. Retry: a busy server (5xx) is retried with growing waits. A timeout or a used-up
+   quota (429) moves straight to the next model, because waiting again rarely helps.
 2. Backup models: if the main model keeps failing, the next model in
    <ROLE>_FALLBACKS is tried, for example another Gemini model, then Nebius.
 3. If every model fails, ModelUnavailable is raised, and the app shows a
@@ -95,7 +96,9 @@ def config_from_env(role: str) -> ModelConfig:
     if provider not in PROVIDERS:
         raise ValueError(f"Unknown provider '{provider}'. Use one of: {', '.join(PROVIDERS)}")
     # Spoken turns need speed, so the partner thinks little. The judge keeps the model's full thinking.
-    defaults = {"PARTNER": ("low", "20"), "JUDGE": ("", "60")}
+    # Measured (scripts/check_speed.py): with "low" thinking most replies take 1-2 s, but some take 18 s or more.
+    # So a spoken turn waits at most 10 s, then a backup model answers instead.
+    defaults = {"PARTNER": ("low", "10"), "JUDGE": ("", "60")}
     reasoning, timeout = defaults.get(role, ("", "60"))
     reasoning = os.getenv(f"{role}_REASONING", reasoning).strip().lower() or None
     timeout = float(os.getenv(f"{role}_TIMEOUT", timeout))
@@ -166,8 +169,11 @@ class ChatModel:
                                 time.monotonic() - started, type(error).__name__, _reason(error))
                     if not (_is_temporary(error) or isinstance(error, ValueError)):
                         break  # wrong key or model name: retrying will not help, go to the backup
-                    if getattr(error, "status_code", None) == 429 and (provider, model) != self._chain[-1][:2]:
+                    has_backup = (provider, model) != self._chain[-1][:2]
+                    if getattr(error, "status_code", None) == 429 and has_backup:
                         break  # this model's quota is used up for now: go straight to the next model
+                    if type(error).__name__ == "APITimeoutError" and has_backup:
+                        break  # a slow reply now is usually slow again: a backup model is faster than waiting twice
                     if attempt < ATTEMPTS_PER_MODEL:
                         self._sleep(wait)
                         wait *= 2

@@ -103,7 +103,7 @@ def test_partner_thinks_little_and_judge_keeps_default(monkeypatch):
     monkeypatch.setenv("PARTNER_PROVIDER", "gemini")
     monkeypatch.setenv("JUDGE_PROVIDER", "gemini")
     partner, judge_cfg = config_from_env("PARTNER"), config_from_env("JUDGE")
-    assert (partner.reasoning, partner.timeout) == ("low", 20.0)
+    assert (partner.reasoning, partner.timeout) == ("low", 10.0)
     assert (judge_cfg.reasoning, judge_cfg.timeout) == (None, 60.0)
 
 
@@ -150,3 +150,21 @@ def test_error_reason_never_shows_a_key():
     from tesfa.llm import _reason
     msg = _reason(ValueError("API key not valid. key=AIzaSyFAKEFAKE123 please check"))
     assert "API key not valid" in msg and "AIza" not in msg
+
+
+class APITimeoutError(Exception):
+    """Same name as the OpenAI SDK's timeout error."""
+
+
+def test_slow_reply_moves_to_backup_without_waiting_again():
+    main = FakeClient([APITimeoutError()])
+    backup = FakeClient(["from backup"])
+    cfg = ModelConfig("gemini", "main", 0.7, [("nebius", "backup")])
+    m = ChatModel(cfg, client_factory=lambda p, t=60: {"gemini": main, "nebius": backup}[p], sleep=lambda s: None)
+    assert m.chat([]) == "from backup" and main.calls == 1
+
+
+def test_slow_reply_on_the_last_model_is_retried():
+    only = FakeClient([APITimeoutError(), "ok"])
+    m = make({"gemini": only})
+    assert m.chat([]) == "ok" and only.calls == 2

@@ -60,8 +60,10 @@ def main():
         sys.exit("Demo mode: set PARTNER_PROVIDER, PARTNER_MODEL and the key in .env to measure real speed.")
     print(f"Interviewer model: {cfg.provider}:{cfg.model}\n")
     print(f"{'thinking':<10}{'median':>9}{'slowest':>9}   each reply (s)")
-    for reasoning in ["none", "low", None]:
+    for i, reasoning in enumerate(["none", "low", None]):
         label = reasoning or "default"
+        if i:
+            time.sleep(30)  # stay under the free per-minute limit, so 429 errors do not spoil the timing
         try:
             t = run(reasoning)
             print(f"{label:<10}{statistics.median(t):>8.1f}s{max(t):>8.1f}s   {', '.join(f'{x:.1f}' for x in t)}")
