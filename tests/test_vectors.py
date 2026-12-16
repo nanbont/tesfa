@@ -112,3 +112,18 @@ def test_build_never_raises(tmp_path, monkeypatch):
     def broken(_texts):
         raise RuntimeError("no network")
     assert vectors.build(KnowledgeBase.load().passages, broken, tmp_path / "db") is None
+
+
+def test_gemini_embedder_keeps_input_order_even_without_index(monkeypatch):
+    """Gemini's OpenAI-compatible API may leave "index" empty: the embedder must not sort by it."""
+    from types import SimpleNamespace
+
+    import openai
+
+    class FakeClient:
+        def __init__(self, **_kw):
+            self.embeddings = SimpleNamespace(create=lambda model, input: SimpleNamespace(
+                data=[SimpleNamespace(embedding=[float(i)], index=(0 if i == 0 else None)) for i, _ in enumerate(input)]))
+    monkeypatch.setattr(openai, "OpenAI", FakeClient)
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    assert vectors.gemini_embedder()(["a", "b", "c"]) == [[0.0], [1.0], [2.0]]

@@ -52,7 +52,8 @@ def gemini_embedder(model: str | None = None, timeout: float = 20.0) -> Embedder
         vectors = []
         for start in range(0, len(texts), 50):  # small batches keep each request well under the limits
             reply = client.embeddings.create(model=name, input=texts[start:start + 50])
-            vectors += [d.embedding for d in sorted(reply.data, key=lambda d: d.index)]
+            # Results come back in the order of the input. (Gemini does not always fill in "index", so do not sort by it.)
+            vectors += [d.embedding for d in reply.data]
         return vectors
 
     embed.model_name = name
