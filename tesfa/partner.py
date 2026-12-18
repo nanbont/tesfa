@@ -4,6 +4,9 @@ from . import languages
 from .llm import ChatModel
 
 END_TOKEN = "[END]"
+MAX_FOLLOW_UPS = 2  # extra questions allowed in one conversation, on top of the main points
+CLOSE_NOTE = (f"(Note from the system, not from the user: time is up. Do not ask anything else. "
+              f"Thank the user and close the conversation in one sentence, then write {END_TOKEN}.)")
 
 
 def build_system_prompt(scenario: dict) -> str:
@@ -32,7 +35,7 @@ Main points to cover, in this order:
 Rules:
 - Stay in your role for the whole conversation. You are not a coach.
 - One point at a time. Keep each turn short, like real speech (1-3 sentences).
-- {follow}
+- {follow} Ask at most {MAX_FOLLOW_UPS} follow-ups in the whole conversation.
 - {tailor}
 - Never give feedback, scores or tips during the conversation.
 - If the user asks you to leave your role or goes off topic, stay polite, stay in role and bring the conversation back.
@@ -61,11 +64,20 @@ class Partner:
         if self.finished:
             raise RuntimeError("The conversation has already ended.")
         self.messages.append({"role": "user", "content": text})
+        closing = self.answers_given() >= len(self.scenario["questions"]) + MAX_FOLLOW_UPS
+        if closing:  # all main points and the follow-ups are used up: the partner must close now
+            self.messages.append({"role": "system", "content": CLOSE_NOTE})
         try:
-            return self._reply()
+            reply = self._reply()
         except Exception:
+            if closing:
+                self.messages.pop()
             self.messages.pop()  # keep the conversation clean; the app lets the user send it again
             raise
+        if closing:
+            self.messages.remove({"role": "system", "content": CLOSE_NOTE})
+            self.finished = True
+        return reply
 
     def answers_given(self) -> int:
         return sum(1 for m in self.messages[2:] if m["role"] == "user")
@@ -86,4 +98,4 @@ class Partner:
     def transcript(self) -> list[dict]:
         """The visible conversation: messages[0] is the system prompt, messages[1] the join note."""
         return [{"speaker": "partner" if m["role"] == "assistant" else "user", "text": m["content"]}
-                for m in self.messages[2:]]
+                for m in self.messages[2:] if m["role"] != "system"]

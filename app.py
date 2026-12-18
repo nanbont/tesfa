@@ -496,7 +496,8 @@ def page_practice():
         if fresh and VOICE_ON and mime == "silent":
             # the AI voice failed: speak in the visitor's browser with a voice that fits the partner
             browser_say(last, str(p.get("gender", "")), f"{id(partner)}_{len(turns)}", languages.get(s.get("language"))["tts"])
-            st.caption(f"🔊 {p['name']} is speaking with your browser's voice (the AI voice is busy right now).")
+            why = "" if os.getenv("TTS", "gemini") == "browser" else " (the AI voice is busy right now)"
+            st.caption(f"🔊 {p['name']} is speaking with your browser's voice{why}.")
         if sound:
             with st.container(key="tts"):
                 st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
