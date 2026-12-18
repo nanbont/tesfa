@@ -6,13 +6,19 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Model](https://img.shields.io/badge/model-Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-37%20passages%20%C2%B7%207%20sources-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-60%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2037%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-81%20passing-brightgreen)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app)
 
 </div>
 
 Tesfa is a voice chatbot for practising job interviews and other difficult conversations. You paste your CV and the job ad, Tesfa prepares you, an AI interviewer asks you questions out loud, and at the end you get a report card that quotes your own words. Every tip shows which slide of our course, or which official career guide, it comes from. Then you try again and see what improved.
+
+| 🤝 0.85–0.89 | 🎯 97% | ⚖️ 0.02 | ⚡ ~1 s |
+|---|---|---|---|
+| agreement of the AI judge with two human raters (weighted kappa; the two humans agree at 0.92) | of questions in English, Croatian and Italian find the right course passage | average score difference when a second-language speaker says the same thing (out of 5) | for the interviewer's reply |
+
+*Measured on a fixed test set that was frozen before the judge was run. Details in [section 6](#6-testing), raw results in [`evaluation/results/`](evaluation/results).*
 
 > Seminar project for *Business Communication and Communication Technologies* (doc. dr. sc. Kristian Stančin), Faculty of Informatics and Digital Technologies (FIDIT), University of Rijeka, 2026/2027. Author: Nanbon Tadele Alemu, Erasmus student from the University of Messina.
 
@@ -135,6 +141,9 @@ flowchart LR
 
 ### How the sources are used
 
+The knowledge base is searched in two ways. **Meaning search** with ChromaDB finds passages that say the same thing in other words, or in another language. **Keyword search** (BM25) fills any free places and takes over if the embedding model is not available. Section 5, phase 8 shows why this order was chosen.
+
+
 1. **Prep sheet:** for each question the interviewer will ask, Tesfa finds the best passage and shows it under *From the course and official guides*. The model must base its advice on these passages.
 2. **Report card:** the judge receives the passages for this conversation and must name the one each tip is based on. An unknown id is removed and logged.
 3. **Ask the coach:** the question is searched in the knowledge base. If a passage is relevant enough, the model answers only from it and the source is shown. If nothing is relevant, the answer is labelled as general advice, or politely refused if it is off-topic.
@@ -171,16 +180,19 @@ flowchart TB
     subgraph DATA[Back-end data]
         SC[(scenarios/*.json<br/>questions + rubrics)]
         KB[(knowledge/kb.json<br/>37 passages)]
+        VDB[(ChromaDB<br/>meaning search)]
         LOG[(logs/sessions.jsonl<br/>text transcripts only)]
     end
 
     subgraph AI[AI models through one OpenAI-compatible interface]
-        G[Gemini<br/>main + backup model]
-        N[Nebius<br/>open models, optional]
+        Q[Qwen3 30B on Nebius<br/>the interviewer]
+        D[DeepSeek V4.1 Flash on Nebius<br/>the judge]
+        G[Gemini<br/>voice, embeddings, backup]
     end
 
     CM --> SC
     CM --> KB
+    KB --> VDB
     CM --> LOG
     CM --> AI
 ```
@@ -189,7 +201,7 @@ flowchart TB
 
 Three design decisions matter most:
 
-- **Two separate AI roles.** The partner only plays the person. The judge only scores, at temperature 0, after the conversation. This keeps the partner in role and the scores consistent.
+- **Two separate AI roles, from different model families.** The partner (Qwen) only plays the person. The judge (DeepSeek) only scores, at temperature 0, after the conversation. Because the judge comes from another family, it does not simply prefer the style of the model it is judging. Gemini does the voice and the embeddings, and is the backup for the others.
 - **Scenarios are data.** Each interview type is a JSON file with the questions and the rubric. A new interview type needs no code.
 - **It never breaks on a busy server.** A slow or busy model is retried, then a backup model takes over. If the free AI quota is used up, the user sees a clear message and keeps everything they wrote.
 
@@ -210,7 +222,7 @@ flowchart TD
     E --> F[Interviewer asks question 1]
     F --> G[Student answers<br/>voice or text]
     G --> H{Answer vague or<br/>avoids the point?}
-    H -->|yes, first time| I[One short follow-up]
+    H -->|yes, at most 2 in total| I[One short follow-up]
     I --> G
     H -->|no| J{More questions?}
     J -->|yes| K[Next question]
@@ -252,11 +264,11 @@ sequenceDiagram
 
 ## 5. How I built it, step by step
 
-I built Tesfa in Python with Streamlit, the platform from our course material. All work went through GitHub pull requests, from the first version (#1) to the languages (#20).
+I built Tesfa in Python with Streamlit, the platform from our course material. All work went through GitHub pull requests, from the first version (#1) to the evaluation (#36).
 
 ```mermaid
 timeline
-    title Tesfa in seven phases
+    title Tesfa in ten phases
     Phase 1 : First version : partner, judge, quote check, demo mode, tests
     Phase 2 : Reliability : retries, backup models, time limits
     Phase 3 : Voice : speech in and out, matching voices and pictures
@@ -264,9 +276,12 @@ timeline
     Phase 5 : New design : interview room, report card, progress chart
     Phase 6 : Live testing and fixes : recorder, faster turns, captions in time, quota handling
     Phase 7 : Online and languages : public link, daily limit, Croatian and Italian
+    Phase 8 : ChromaDB : meaning search, measured on 30 questions in three languages
+    Phase 9 : Models and speed : Qwen interviewer, DeepSeek judge, fairness rule
+    Phase 10 : Evaluation : frozen test set, two human raters, fairness pairs
 ```
 
-*Figure 7. The seven phases of the project.*
+*Figure 7. The ten phases of the project.*
 
 ### Phase 1: the first version
 
@@ -315,7 +330,7 @@ for w in set(query):
         total += self.idf[w] * f * (k1 + 1) / (f + k1 * (1 - b + b * length / self.avg_len))
 ```
 
-It also folds accents, so *zivotopis* finds *životopis*. The judge now names a source for every tip, and the new interview type **The classic questions** uses the five questions from the slides, scored on whether the answer meets the question's hidden goal.
+It also folds accents, so *zivotopis* finds *životopis*. (In phase 8, meaning search with ChromaDB was added in front of it.) The judge now names a source for every tip, and the new interview type **The classic questions** uses the five questions from the slides, scored on whether the answer meets the question's hidden goal.
 
 ### Phase 5: the interview room
 
@@ -341,19 +356,45 @@ Tesfa runs on Streamlit Community Cloud. The API key is stored as a secret, neve
 
 *Figure 10. The same interview prepared in Croatian: the prep sheet, the questions and the advice are all in Croatian.*
 
+### Phase 8: meaning search with ChromaDB
+
+Professor Stančin suggested ChromaDB for the knowledge base. Keyword search only finds a passage that shares words with the question, and the passages are in English, so a question in Italian found nothing. I added ChromaDB with Gemini's multilingual embedding model: each passage is stored as a vector, and a question finds the passages closest in meaning. The passages are embedded once and kept on disk, so this costs almost nothing.
+
+Before choosing how to combine the two searches, I measured them on 30 questions written the way a student would ask them (12 English, 9 Croatian, 9 Italian), each with the passages a good answer should come from:
+
+| Method | Correct passage in the top 3 | English | Croatian | Italian |
+|---|---|---|---|---|
+| Keyword search (BM25) | 43% | 58% | 67% | **0%** |
+| Meaning search (ChromaDB) | 97% | 100% | 100% | 89% |
+| Both, merged equally (RRF) | 93% | 100% | 89% | 89% |
+| **Tesfa: meaning first, keywords fill free places** | **97%** | **100%** | **100%** | **89%** |
+
+Merging both equally was worse, because keyword matches pulled weaker passages up. So Tesfa ranks by meaning first. The similarity threshold (0.62) sits between the related questions (0.64 to 0.82) and off-topic ones such as "chocolate cake" (0.47 to 0.58), so the coach still refuses off-topic questions. Full results: [`evaluation/results/retrieval.md`](evaluation/results/retrieval.md).
+
+### Phase 9: models, speed and fairness
+
+A test session with the timing log showed that the Gemini interviewer often timed out (20 s and more), while Qwen on Nebius answered every turn in about 1 s. So the interviewer is now **Qwen3 30B** and the judge **DeepSeek V4.1 Flash**, both through Nebius Token Factory with program credits. One interview costs about one cent. A slow model is no longer retried: Tesfa switches to the backup after 10 s.
+
+The new interviewer brought two new problems, both found in testing: it sometimes ended the interview on its first line, and it asked a follow-up after almost every answer. Now the interview ends only when every main question has been answered, and there are at most two follow-ups.
+
+The judge also took a point off for "uh" and "um". Grammar, accent and fluency must not be scored, because many users speak a second language. So filler sounds are removed before the judge sees the answers, the judge is told that the answers were spoken and transcribed, and any tip about fluency is flagged.
+
 ## 6. Testing
 
 ### 6.1 Automatic tests
 
-60 automatic tests run without an API key (`python -m pytest`):
+81 automatic tests run without an API key (`python -m pytest`):
 
 | File | Tests | What they check |
 |---|---|---|
-| `test_core.py` | 11 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged |
-| `test_reliability.py` | 13 | Retries, backup models, skipping a model on a quota error, error messages never show a key |
+| `test_core.py` | 13 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged |
+| `test_reliability.py` | 15 | Retries, backup models, skipping a model on a quota error or a timeout, error messages never show a key |
 | `test_knowledge.py` | 26 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once |
 | `test_voices.py` | 7 | Each partner gets a matching voice; a male partner never gets a female backup voice; the transcript keeps only the words |
 | `test_languages.py` | 3 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach |
+| `test_vectors.py` | 10 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search |
+| `test_fairness.py` | 4 | Filler sounds are removed before judging; tips about fluency are flagged; quotes still match |
+| `test_evaluation.py` | 3 | The agreement numbers (exact, within one point, weighted kappa) are computed correctly |
 
 ### 6.2 Testing with a real model, and what I fixed
 
@@ -370,8 +411,12 @@ I ran full interviews by voice with a live Gemini model, on my laptop and online
 | "The AI is busy" when the free quota was used up | The real reason was hidden | A clear message explains the quota and that nothing is lost |
 | The page grew longer with every answer | Scrolling during an interview | The transcript sits in a fixed box, newest first |
 | The header was hidden under Streamlit Cloud's toolbar | Only online | More space at the top |
+| The Gemini interviewer timed out again and again (up to 70 s for one reply) | The conversation stopped | Qwen on Nebius as the interviewer (about 1 s), switching to a backup after 10 s |
+| The interview ended on the first question | The new model added the end mark too early | The interview ends only after all main questions, and never on a question |
+| Almost ten questions in a "5 question" interview | A follow-up after every short answer | At most two follow-ups, then the interviewer closes |
+| A point lost for "uh" and "um" | Unfair to second-language speakers | Fillers are removed before judging; fluency tips are flagged |
 
-**Measured speed** (from the app's own timing log, online): the interviewer's reply takes about 1 to 8 s, the AI voice 3 to 5 s, and the speech-to-text step disappears when the browser writes the words down.
+**Measured speed** (from the app's timing log): with Qwen on Nebius the interviewer's reply takes about 1 s, the AI voice 3.5 to 4 s (online, the browser's voice starts at once), and a knowledge-base search 0.4 s. The judge needs about 5 s for a whole report card.
 
 ### 6.3 Screens from a full test interview
 
@@ -386,26 +431,59 @@ I ran full interviews by voice with a live Gemini model, on my laptop and online
 
 *Figure 15. Ask the coach answers from slide 22 of the course and shows the source.*
 
-### 6.4 Evaluation plan (next step)
+### 6.4 Evaluation: can the AI judge be trusted?
 
-The main research question is: **can an AI judge with a fixed rubric score interview answers consistently and in line with human raters?** The plan in [`evaluation/PLAN.md`](evaluation/PLAN.md) uses 40 answers, two human raters, weighted kappa and within-one-point agreement, a consistency test, a length-bias test and a pilot with Erasmus and Croatian students in Rijeka and students from Messina, with consent. The rubric and the test answers will be frozen in one commit before the judge is run, and every result will be reported, including failures. This part is not done yet.
+The research question is: **does the AI judge score interview answers consistently, in line with human raters, and fairly for second-language speakers?**
+
+**Material.** 24 answers to the five classic interview questions from the course slides (8 strong, 8 medium, 8 weak), all from one fictional candidate, and 12 pairs of answers with the same content, one fluent and one with filler sounds, simple grammar and small speech-recognition errors. All of it was frozen in one commit before the judge was run ([`evaluation/frozen/`](evaluation/frozen)), so nothing could be adjusted afterwards. Plan: [`evaluation/PLAN.md`](evaluation/PLAN.md).
+
+**Raters.** The judge (DeepSeek V4.1 Flash, temperature 0), the author, and a second rater: a fellow Erasmus student who was not involved in the project and did not see the judge's scores or the designed quality. His first sheet was discarded because AI help could not be ruled out, and he scored again by hand.
+
+**Agreement with humans** (96 scores each: 24 answers × 4 criteria):
+
+| Comparison | Same score | Within 1 point | Weighted kappa |
+|---|---|---|---|
+| Author vs second rater (human vs human) | 71% | 99% | 0.92 |
+| Judge vs author | 58% | 97% | 0.89 |
+| Judge vs second rater | 45% | 95% | 0.85 |
+
+The judge agrees with each human almost as much as the two humans agree with each other. It is, however, **more generous**: its average score is 2.96, the author's 2.68 and the second rater's 2.44. When it disagrees with the second rater, it is higher 50 times and lower 3 times.
+
+**Designed quality and quotes.** Mean judge score: strong 4.81, medium 2.78, weak 1.28. For every question the judge put the answers in the designed order (37 of 37 pairs). Every quote (100%) was found word for word in the answer.
+
+**Consistency.** Each answer was judged three times. The score was identical in all three runs for 65% of the scores and within one point for 97%. Even at temperature 0 the model is not fully deterministic.
+
+**Fairness to second-language speakers:**
+
+| Filler cleaning | Pairs | Average difference (fluent minus second-language) | Tips about fluency or grammar |
+|---|---|---|---|
+| On (as in the app) | 12 | −0.02 | 0 |
+| Off | 12 | −0.02 | 0 |
+
+With the same content, the second-language version scored the same on average, and no tip mentioned fillers, grammar or accent. The small differences inside single pairs are of the same size as the run-to-run variation above.
+
+Full tables: [`evaluation/results/judge.md`](evaluation/results/judge.md). Every judge call is in [`judge_runs.jsonl`](evaluation/results/judge_runs.jsonl) with the model, the date and the commit, and `python evaluation/summarise.py` recomputes every number.
+
+**Pilot with students:** in progress.
 
 ## 7. Conclusion
 
 **Features:** voice interview practice tailored to a CV and job ad, four interview types, any custom conversation, a prep sheet that reads the context first, a report card with quotes, tips with sources and attempt comparison, Ask the coach, three languages, and a public link.
 
+**What the evaluation showed:** the judge ranks answers like humans do and agrees with them almost as much as two humans agree with each other, it never invented a quote, and it does not punish second-language speakers. Its weak points are that it is slightly too generous and not fully consistent from run to run.
+
 **Advantages:**
 
-- **Grounded in the course.** The advice comes from the course slides and official guides, and every tip shows its source.
+- **Grounded in the course.** The advice comes from the course slides and official guides, found by meaning search in three languages, and every tip shows its source.
 - **Honest by design.** Quotes are checked, scores must match the tips, and grammar and accent are not scored.
 - **Reliable.** Backup models, a backup voice and clear messages mean the student never sees a crash.
-- **Free to run** for normal use, with a daily limit to protect the key.
+- **Cheap to run:** about one cent per interview, with a daily limit to protect the keys.
 
 **Possible improvements:**
 
-1. Run the human-rater evaluation and the pilot (section 6.4).
-2. Faster replies by streaming the interviewer's text while the voice is made.
-3. A paid or second AI key for many users at once.
+1. Make the judge a little stricter (it scores about 0.3 to 0.5 points higher than humans), then repeat the evaluation.
+2. Judge each answer more than once and use the middle score, to make scores more stable.
+3. More raters and real candidate answers instead of written ones.
 4. Simple delivery metrics from the voice (speaking speed, filler words, long pauses).
 5. The interface itself in Croatian, not only the conversation.
 
@@ -415,7 +493,7 @@ The main research question is: **can an AI judge with a fixed rubric score inter
 git clone https://github.com/nanbont/tesfa.git
 cd tesfa
 pip install -r requirements.txt
-cp .env.example .env      # add a Gemini key to use the real model
+cp .env.example .env      # add a Gemini key (and a Nebius key) to use the real models
 streamlit run app.py
 ```
 
@@ -433,7 +511,8 @@ python -m pytest
 | `tesfa/partner.py` | The interviewer and its role rules |
 | `tesfa/judge.py` | The judge: rubric scores, quote check, score-tip check, sources |
 | `tesfa/prep.py` | The prep sheet |
-| `tesfa/knowledge.py` | The knowledge base and BM25 search |
+| `tesfa/knowledge.py` | The knowledge base: meaning search first, BM25 keyword search as backup |
+| `tesfa/vectors.py` | ChromaDB and the multilingual embeddings |
 | `tesfa/coach.py` | Ask the coach |
 | `tesfa/scenarios.py` | Interview types and custom scenarios |
 | `tesfa/llm.py` | One interface for Gemini, Nebius and demo mode, with retries and backups |
@@ -443,14 +522,16 @@ python -m pytest
 | `tesfa/languages.py` | English, Croatian and Italian |
 | `knowledge/kb.json` | The knowledge base: 37 passages and 7 sources |
 | `scenarios/*.json` | Interview types, questions and rubrics |
-| `evaluation/` | The evaluation plan, the rubric, personas and the agreement script |
-| `tests/` | 60 tests that run without a key |
+| `evaluation/` | Plan, frozen test set, human ratings, scripts and results |
+| `scripts/` | Checks for the Nebius setup and the reply speed |
+| `tests/` | 81 tests that run without a key |
 
 ## 10. Limitations
 
-- The human-rater evaluation and the pilot are planned, not done yet.
+- The evaluation uses answers I wrote for one fictional candidate, two raters who are not experts, and small samples, so the results are descriptive. I knew the designed quality of the answers when I scored them; the second rater did not.
+- The judge is slightly more generous than humans and not fully consistent between runs.
 - I wrote the knowledge base passages myself from the sources, and they are not approved by the course or the organisations.
-- The free AI quota limits how many people can practise at the same time.
+- The models run on program credits and a free Gemini key, which limits how many people can practise at the same time.
 - Speech-to-text keeps the words but not the tone of voice.
 - The interface is in English; only the conversation changes language.
 - Tesfa is practice feedback, not a hiring decision.
