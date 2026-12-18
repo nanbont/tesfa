@@ -8,7 +8,11 @@ Judge model(s): nebius:deepseek-ai/DeepSeek-V4.1-Flash-1017-fast, nebius:openai/
 
 ## Test 1: agreement with human raters
 
-Waiting for the human ratings (evaluation/ratings/<name>.csv).
+| Comparison | Scores | Exact | Within 1 point | Weighted kappa |
+|---|---|---|---|---|
+| Judge vs rater_a | 96 | 58% | 97% | 0.89 |
+| Judge vs rater_b | 96 | 45% | 95% | 0.85 |
+| rater_a vs rater_b (human vs human) | 96 | 71% | 99% | 0.92 |
 
 ## Designed quality and quotes
 
