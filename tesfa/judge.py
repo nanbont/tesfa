@@ -144,8 +144,11 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
     return {"scores": scores, "phrases": [str(p) for p in result.get("phrases", [])][:3], "problems": problems}
 
 
-def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: KnowledgeBase | None = None) -> dict:
-    transcript = without_fillers(transcript)
+def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: KnowledgeBase | None = None,
+          clean_fillers: bool = True) -> dict:
+    """clean_fillers=False is only for the fairness test, to measure what the cleaning changes."""
+    if clean_fillers:
+        transcript = without_fillers(transcript)
     passages = select_for_conversation(kb, scenario, transcript) if kb else []
     sources = kb.as_prompt(passages) if kb else ""
     data, raw = chat_json(model, build_prompt(scenario, transcript, sources))
