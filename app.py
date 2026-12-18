@@ -358,9 +358,8 @@ def page_home():
       <div class='t-step'><span class='n'>04</span><b>Improve</b><span>A report card with your own words quoted. Try again and compare.</span></div>
     </div>""", unsafe_allow_html=True)
     progress_strip()
-    st.markdown("<div class='t-foot'>Made by <b>Nanbon Tadele Alemu</b> · seminar project, Business Communication and "
-                "Communication Technologies, FIDIT, University of Rijeka · advice from the course slides, Europass, EURES "
-                "and MIT Career Advising</div>", unsafe_allow_html=True)
+    st.markdown("<div class='t-foot'>Advice from the course slides, Europass, EURES and MIT Career Advising</div>",
+                unsafe_allow_html=True)
 
 
 def progress_strip():
