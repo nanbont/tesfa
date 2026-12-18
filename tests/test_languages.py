@@ -26,3 +26,18 @@ def test_coach_answers_in_the_chosen_language():
     kb = KnowledgeBase.load()
     passages = [h.passage for h in coach.find(kb, "perfectionist weakness")]
     assert "Italian (Italiano)" in coach.grounded_prompt("q", kb, passages, "it")[0]["content"]
+
+
+def test_off_topic_refusal_is_in_the_chosen_language():
+    from tesfa.llm import ChatModel, ModelConfig
+    kb = KnowledgeBase.load()
+    m = ChatModel(ModelConfig("mock", "mock-model"), mock_replies=["OUT_OF_SCOPE"])
+    a = coach.answer("Kako napraviti palačinke?", kb, m, "hr")
+    assert a["mode"] == "out_of_scope" and a["text"] == coach.REFUSAL["hr"]
+
+
+def test_croatian_prompts_ask_for_standard_croatian_and_one_gender():
+    s = with_context(load_interviews()["classic_questions"], "cv", "ad", "hr")
+    prompt = build_system_prompt(s)
+    assert "standard Croatian" in prompt and "You are a woman" in prompt
+    assert "standard Croatian" not in build_system_prompt(with_context(S, "cv", "ad", "it"))

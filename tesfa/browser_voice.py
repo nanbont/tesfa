@@ -11,9 +11,16 @@ import streamlit as st
 JS = """
 export default function(component) {
   const { data } = component;
-  if (!data || !data.text || !window.speechSynthesis) return;
+  // The caption and the animations wait (class t-hold) until the voice really starts.
+  const release = () => {
+    const docs = [document];
+    try { if (window.parent && window.parent.document !== document) docs.push(window.parent.document); } catch (e) {}
+    docs.forEach(d => d.querySelectorAll('.t-hold').forEach(el => el.classList.remove('t-hold')));
+  };
+  setTimeout(release, 4000);  // never keep the caption hidden for long
+  if (!data || !data.text || !window.speechSynthesis) { release(); return; }
   window.__tesfaSpoken = window.__tesfaSpoken || {};
-  if (window.__tesfaSpoken[data.id]) return;  // speak each line only once
+  if (window.__tesfaSpoken[data.id]) { release(); return; }  // speak each line only once
   window.__tesfaSpoken[data.id] = true;
   const male = /\\b(male|david|mark|daniel|alex|fred|george|james|guy|ryan|thomas)\\b/i;
   const female = /\\b(female|zira|samantha|susan|karen|victoria|hazel|aria|jenny|libby|kate)\\b/i;
@@ -26,6 +33,8 @@ export default function(component) {
     if (voice) say.voice = voice;
     say.lang = voice ? voice.lang : data.lang;
     say.pitch = data.gender === 'male' ? 0.9 : 1.0;
+    say.onstart = release;
+    say.onerror = release;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(say);
   };

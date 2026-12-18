@@ -21,4 +21,9 @@ def rule(code: str | None, what: str) -> str:
     lang = get(code)
     if lang["name"] == "English":
         return ""
-    return f"Write {what} in {lang['name']} ({lang['native']}), in natural, everyday {lang['name']}."
+    line = f"Write {what} in {lang['name']} ({lang['native']}), in natural, everyday {lang['name']}."
+    if code == "hr":
+        line += (" Use standard Croatian (hrvatski standardni jezik), not Serbian or Bosnian words:"
+                 " for example tečaj not kurs, ured not kancelarija, osobni not lični, perfekcionist not perfekcionista."
+                 " Keep the grammatical gender of the speaker the same in every sentence.")
+    return line

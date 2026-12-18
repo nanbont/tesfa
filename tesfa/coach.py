@@ -16,6 +16,13 @@ from .llm import ChatModel
 
 SCOPE = "job interviews, CVs, LinkedIn, application letters and other workplace conversations"
 
+# Shown when a question is off topic, in the language of the conversation.
+REFUSAL = {
+    "en": "Tesfa only helps with job interviews, CVs, LinkedIn, application letters and other workplace conversations.",
+    "hr": "Tesfa pomaže samo s razgovorima za posao, životopisima, LinkedInom, molbama za posao i drugim razgovorima na poslu.",
+    "it": "Tesfa aiuta solo con colloqui di lavoro, CV, LinkedIn, lettere di presentazione e altre conversazioni di lavoro.",
+}
+
 
 def find(kb: KnowledgeBase, question: str, k: int = 3) -> list:
     hits = kb.search(question, k=k)
@@ -42,7 +49,7 @@ def general_prompt(question: str, language: str = "en") -> list[dict]:
     return [{"role": "system", "content": f"""You are Tesfa's coach for students preparing for {SCOPE}.
 The course sources do not cover this question. If it is about {SCOPE}, give short, practical, general advice
 (at most 5 sentences) and do not state facts about specific companies, laws, prices or dates.
-If it is about something else, say in one sentence: "Tesfa only helps with {SCOPE}." (in English, exactly).
+If it is about something else, reply with exactly one word: OUT_OF_SCOPE
 {languages.rule(language, "any other answer")}"""},
             {"role": "user", "content": question}]
 
@@ -58,5 +65,6 @@ def answer(question: str, kb: KnowledgeBase, model: ChatModel | None, language: 
     if model is None:
         return {"mode": "none", "text": "My guide has nothing on that yet.", "passages": []}
     text = model.chat(general_prompt(question, language))
-    mode = "out_of_scope" if "only helps with" in text.lower() else "general"
-    return {"mode": mode, "text": text, "passages": []}
+    if "OUT_OF_SCOPE" in text or "only helps with" in text.lower():
+        return {"mode": "out_of_scope", "text": REFUSAL.get(language or "en", REFUSAL["en"]), "passages": []}
+    return {"mode": "general", "text": text, "passages": []}
