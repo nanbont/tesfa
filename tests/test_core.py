@@ -106,4 +106,7 @@ def test_a_model_that_never_ends_is_stopped():
         if p.finished:
             break
         p.answer("An answer.")
-    assert p.finished and p.answers_given() == 2 * len(s["questions"]) + 2
+    from tesfa.partner import MAX_FOLLOW_UPS
+    assert p.finished and p.answers_given() == len(s["questions"]) + MAX_FOLLOW_UPS  # main points + follow-ups, then it closes
+    assert all("system" not in t["text"].lower() for t in p.transcript())  # the closing note is never shown
+    assert all(m["role"] != "system" for m in p.messages[1:])  # and not left in the conversation
