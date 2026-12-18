@@ -194,6 +194,7 @@ details.t-more p {margin-top:6px !important;}
 [class*="st-key-door_"]:hover {box-shadow:0 14px 30px -18px rgba(14,21,38,.35); transform:translateY(-2px);}
 [class*="st-key-door_"] .ic {width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:12px;}
 [class*="st-key-door_"] h4 {margin:0 0 6px; font-size:20px;} [class*="st-key-door_"] p {color:#4F586E; margin:0 0 14px; font-size:14.5px; line-height:1.55; min-height:92px;}
+[class*="st-key-door_"] .stButton p {color:inherit; margin:0; min-height:0; font-size:inherit; line-height:inherit;}
 .t-stepper {display:flex; gap:8px; align-items:center; margin:0 0 12px; flex-wrap:wrap;}
 .t-stepper span {font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:999px; background:#EEF0F5; color:#8A92A6;}
 .t-stepper span.done {background:#E1F5EC; color:var(--green);} .t-stepper span.now {background:var(--blue); color:#fff;}
