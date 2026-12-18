@@ -5,6 +5,11 @@ stay in role and the scores stay consistent. Every score must quote the
 user's own words; quotes not found in the transcript are flagged.
 Each tip is labelled "general rule" or "depends on context".
 
+Fairness: grammar, accent and fluency are not scored, because many users speak
+a second language. Filler sounds ("uh", "um") are removed from the user's
+answers before the judge sees them, and any tip that still talks about
+fluency is flagged, so the evaluation can count how often that happens.
+
 Tips are grounded in the knowledge base (course slides and official career
 guides): the judge sees the relevant passages and names the one each tip uses.
 """
@@ -22,6 +27,9 @@ RULES = """Scoring rules:
 - An empty, "I don't know" or off-topic answer scores 1 on every criterion.
 - Order does not matter. Score whether something is present and clear.
 - Do NOT score grammar, spelling, accent or fluency, unless it stops the meaning from being understood. Many users speak a second language.
+  The answers were spoken and written down by speech recognition: repeated words, false starts and odd words are normal speech
+  or recognition errors. Never lower a score for them and never mention them in a tip, also not under "concise".
+  "Concise" is about content: staying on the question and not adding unrelated detail.
 - Score each criterion on its own, over ALL the user's answers. A weak or vague answer pulls the score down:
   a 5 means every relevant answer meets the criterion, not only the best one. Quote the answer that decided the score.
 - The score and the tip must agree. If your tip names something missing or weak for this criterion, the score is at most 4.
@@ -61,6 +69,21 @@ Return ONLY JSON:
 - {languages.rule(scenario.get("language"), "the tips and the phrases") or "Write the tips and phrases in English."} Quotes stay exactly as the user said them.
 - label "general_rule" when the tip holds almost everywhere; "depends_on_context" when it depends on the person, culture, company or situation."""
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Transcript:\n{convo}"}]
+
+
+FILLERS = re.compile(r"(?<![\w'])(?:u+h+m*|u+m+|e+r+m+|e+h+m*|h+m+)(?![\w'])[,.]?\s*", re.I)
+FLUENCY_TIP = re.compile(r"\b(u+h+|u+m+|filler\w*|grammar\w*|accent\w*|pronunciation|fluen\w*|hesitat\w*|stutter\w*)\b", re.I)
+
+
+def without_fillers(transcript: list[dict]) -> list[dict]:
+    """The user's answers without filler sounds, so they cannot affect the scores. The partner's lines stay as they are."""
+    cleaned = []
+    for t in transcript:
+        if t["speaker"] == "user":
+            text = re.sub(r"\s{2,}", " ", FILLERS.sub("", t["text"])).strip()
+            t = {**t, "text": text[:1].upper() + text[1:] if text else text}
+        cleaned.append(t)
+    return cleaned
 
 
 def _norm(s: str) -> str:
@@ -106,6 +129,8 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
         if source and allowed_sources is not None and source not in allowed_sources:
             problems.append(f"{c['id']}: unknown source {source}")
             source = ""
+        if FLUENCY_TIP.search(tip):
+            problems.append(f"{c['id']}: tip talks about fluency or grammar")
         agrees = not tip_disagrees(score, tip)
         model_score = score
         if not agrees:
@@ -114,11 +139,13 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
                 score = 4
         scores.append({"criterion": c["id"], "name": c["name"], "score": score, "model_score": model_score, "quote": quote, "quote_found": found,
                        "label": s.get("label") if s.get("label") in LABELS else "general_rule",
-                       "tip": tip, "source": source, "score_tip_agree": agrees})
+                       "tip": tip, "source": source, "score_tip_agree": agrees,
+                       "fluency_tip": bool(FLUENCY_TIP.search(tip))})
     return {"scores": scores, "phrases": [str(p) for p in result.get("phrases", [])][:3], "problems": problems}
 
 
 def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: KnowledgeBase | None = None) -> dict:
+    transcript = without_fillers(transcript)
     passages = select_for_conversation(kb, scenario, transcript) if kb else []
     sources = kb.as_prompt(passages) if kb else ""
     data, raw = chat_json(model, build_prompt(scenario, transcript, sources))
