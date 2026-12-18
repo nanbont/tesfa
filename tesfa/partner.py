@@ -67,11 +67,19 @@ class Partner:
             self.messages.pop()  # keep the conversation clean; the app lets the user send it again
             raise
 
+    def answers_given(self) -> int:
+        return sum(1 for m in self.messages[2:] if m["role"] == "user")
+
     def _reply(self) -> str:
         text = self.model.chat(self.messages)
         if END_TOKEN in text:
-            self.finished = True
             text = text.replace(END_TOKEN, "").strip()
+            # Some models add the end mark too early, even to a message that still asks a question.
+            # The conversation ends only when every main point has been answered and nothing is asked.
+            if self.answers_given() >= len(self.scenario["questions"]) and not text.rstrip().endswith("?"):
+                self.finished = True
+        if self.answers_given() >= 2 * len(self.scenario["questions"]) + 2:
+            self.finished = True  # safety stop if a model never ends
         self.messages.append({"role": "assistant", "content": text})
         return text
 
