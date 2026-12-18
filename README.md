@@ -6,7 +6,7 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2037%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-81%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2037%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-83%20passing-brightgreen)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app)
 
@@ -338,7 +338,7 @@ The practice screen looks like a video call, because most first interviews happe
 
 ![Interview room](docs/images/final-5-room.png)
 
-*Figure 8. The interview room: the interviewer's tile, your tile, a live clock against the planned length, the question counter, the live caption and the transcript.*
+*Figure 8. The interview room: the interviewer's tile, your tile, a live clock, the question counter (follow-ups included), the live caption and the transcript.*
 
 ### Phase 6: live testing and fixes
 
@@ -383,7 +383,7 @@ The judge also took a point off for "uh" and "um". Grammar, accent and fluency m
 
 ### 6.1 Automatic tests
 
-81 automatic tests run without an API key (`python -m pytest`):
+83 automatic tests run without an API key (`python -m pytest`):
 
 | File | Tests | What they check |
 |---|---|---|
@@ -391,7 +391,7 @@ The judge also took a point off for "uh" and "um". Grammar, accent and fluency m
 | `test_reliability.py` | 15 | Retries, backup models, skipping a model on a quota error or a timeout, error messages never show a key |
 | `test_knowledge.py` | 26 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once |
 | `test_voices.py` | 7 | Each partner gets a matching voice; a male partner never gets a female backup voice; the transcript keeps only the words |
-| `test_languages.py` | 3 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach |
+| `test_languages.py` | 5 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach; the coach refuses off-topic questions in that language; Croatian prompts ask for standard Croatian and one grammatical gender |
 | `test_vectors.py` | 10 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search |
 | `test_fairness.py` | 4 | Filler sounds are removed before judging; tips about fluency are flagged; quotes still match |
 | `test_evaluation.py` | 3 | The agreement numbers (exact, within one point, weighted kappa) are computed correctly |
@@ -464,7 +464,19 @@ With the same content, the second-language version scored the same on average, a
 
 Full tables: [`evaluation/results/judge.md`](evaluation/results/judge.md). Every judge call is in [`judge_runs.jsonl`](evaluation/results/judge_runs.jsonl) with the model, the date and the commit, and `python evaluation/summarise.py` recomputes every number.
 
-**Pilot with students:** in progress.
+### 6.5 Testing with students
+
+Students who were not part of the project test Tesfa one after the other. Each one does one practice online, sends the report card and fills in an anonymous form. The problems they find are fixed before the next tester starts.
+
+| Tester | What they reported | What changed |
+|---|---|---|
+| T1 | The clock showed "23:08 / about 12 min", which felt like running over time | Only the time so far is shown, next to the question counter |
+| T1 | The coach refused an off-topic question in English although Croatian was chosen | The refusal is in the chosen language |
+| T1 | After the interview ended, the screen still said "waiting for you" and "mic ready", with two end buttons | Both tiles show the interview is finished; one button to the report card |
+| T1 | With the browser voice, the caption appeared before the voice | The caption waits until the voice starts |
+| T1 | The Croatian sometimes used Serbian words and changed grammatical gender | The prompts ask for standard Croatian and keep the character's gender |
+
+T1 (local student, classic questions in Croatian) rated: realistic 4, useful 5, fair 5, trust the scores 4 (out of 5). More testers will follow.
 
 ## 7. Conclusion
 
@@ -524,7 +536,7 @@ python -m pytest
 | `scenarios/*.json` | Interview types, questions and rubrics |
 | `evaluation/` | Plan, frozen test set, human ratings, scripts and results |
 | `scripts/` | Checks for the Nebius setup and the reply speed |
-| `tests/` | 81 tests that run without a key |
+| `tests/` | 83 tests that run without a key |
 
 ## 10. Limitations
 
