@@ -81,3 +81,29 @@ def test_fenced_json_is_accepted():
     body = demo.judge_reply(s, transcript)
     fb = judge(s, transcript, ChatModel(MOCK, mock_replies=[f"Here you go:\n```json\n{body}\n```"]))
     assert len(fb["scores"]) == 4
+
+
+def test_an_early_end_mark_does_not_end_the_interview():
+    """Some models (seen with Qwen) put [END] on the opening line or on a question. The interview must go on."""
+    s = INTERVIEWS["hr_screening"]
+    replies = [f"Hello, I'm Marco. {s['questions'][0]} [END]", f"{s['questions'][1]} [END]"]
+    replies += s["questions"][2:] + ["Thank you, that's all from my side. [END]"]
+    p = Partner(s, ChatModel(MOCK, mock_replies=replies))
+    p.start()
+    assert not p.finished and "[END]" not in p.transcript()[0]["text"]
+    p.answer("I study computer science.")
+    assert not p.finished  # a question with an end mark: still going
+    while not p.finished:
+        p.answer("A concrete answer.")
+    assert p.answers_given() == len(s["questions"])
+
+
+def test_a_model_that_never_ends_is_stopped():
+    s = INTERVIEWS["hr_screening"]
+    p = Partner(s, ChatModel(MOCK, mock_replies=["Another question?"] * 40))
+    p.start()
+    for _ in range(40):
+        if p.finished:
+            break
+        p.answer("An answer.")
+    assert p.finished and p.answers_given() == 2 * len(s["questions"]) + 2
