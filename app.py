@@ -26,7 +26,7 @@ from tesfa.browser_voice import say as browser_say
 from tesfa.judge import judge
 from tesfa.knowledge import KnowledgeBase
 from tesfa.llm import ChatModel, config_from_env
-from tesfa.partner import Partner
+from tesfa.partner import MAX_FOLLOW_UPS, Partner
 from tesfa.prep import make_prep_sheet
 from tesfa.recorder import record
 from tesfa.scenarios import build_custom, load_interviews, with_context
@@ -493,8 +493,11 @@ def page_practice():
     p = s["partner"]
     turns = partner.transcript()
     attempt = len(st.session_state.attempts) + 1
-    total = len(s["questions"])
-    asked = min(sum(1 for t in turns if t["speaker"] == "partner"), total)
+    # Follow-ups are extra questions, so the main questions alone are not the real count.
+    most = len(s["questions"]) + (MAX_FOLLOW_UPS if s.get("follow_ups", True) else 0)
+    asked = min(sum(1 for t in turns if t["speaker"] == "partner"), most)
+    counter = "Interview finished" if partner.finished else f"Question {asked} · up to {most}"
+    done = 100 if partner.finished else asked / most * 100
     elapsed = int(time.time() - st.session_state.get("started", time.time()))
     last = turns[-1]["text"] if turns and turns[-1]["speaker"] == "partner" else ""
     # The partner "speaks" only in the run where the new line arrives. The voice is made first,
@@ -526,9 +529,9 @@ def page_practice():
     with room:
         st.markdown(f"""<div class='t-room'>
           <div class='t-roombar'><span><span class='live'>●</span> <b>{esc(s['title'])}</b> · attempt {attempt}{' · ' + languages.get(s.get('language'))['native'] if s.get('language', 'en') != 'en' else ''}</span>
-            <span>Question {asked} of {total} · <span class='t-clock' style='animation-delay:-{elapsed}s'></span>
+            <span>{counter} · <span class='t-clock' style='animation-delay:-{elapsed}s'></span>
               <span style='opacity:.6'> / about {s.get('minutes', 10)} min</span></span></div>
-          <div class='t-progressbar'><div style='width:{asked / total * 100:.0f}%'></div></div>
+          <div class='t-progressbar'><div style='width:{done:.0f}%'></div></div>
           <div class='t-tiles'>
             <div class='t-tile'><div class='t-ring {'on' if fresh else ''}' style='{ring_style}'>{avatar_svg(p, 150)}</div>
               <div class='who'>{esc(p['name'])}</div><div class='role'>{esc(p['role'])}</div>
