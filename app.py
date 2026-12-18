@@ -183,6 +183,26 @@ details.t-more p {margin-top:6px !important;}
 .t-mini div {flex:1; max-width:72px; border-radius:8px 8px 3px 3px; background:#C9D3F5; position:relative;}
 .t-mini div.last {background:var(--blue);}
 .t-mini span {position:absolute; top:-18px; left:0; right:0; text-align:center; font-size:11.5px; font-weight:700; color:var(--ink);}
+/* product polish */
+.t-cta2 div.stButton > button {background:#fff;}
+.t-proof {display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:6px 0 4px;}
+.t-stat {background:#fff; border:1px solid var(--line); border-radius:18px; padding:16px 18px;}
+.t-stat b {display:block; font-family:'Space Grotesk', Inter, sans-serif; font-size:28px; color:var(--ink); letter-spacing:-0.02em; line-height:1.1;}
+.t-stat span {display:block; font-size:13px; color:var(--muted); margin-top:4px; line-height:1.4;}
+.t-proofnote {font-size:12px; color:var(--muted); margin:6px 2px 0;}
+[class*="st-key-door_"] {background:#fff; border:1px solid var(--line) !important; border-radius:22px; padding:22px 22px 18px !important; transition:.2s; height:100%;}
+[class*="st-key-door_"]:hover {box-shadow:0 14px 30px -18px rgba(14,21,38,.35); transform:translateY(-2px);}
+[class*="st-key-door_"] .ic {width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:12px;}
+[class*="st-key-door_"] h4 {margin:0 0 6px; font-size:20px;} [class*="st-key-door_"] p {color:#4F586E; margin:0 0 14px; font-size:14.5px; line-height:1.55; min-height:92px;}
+.t-stepper {display:flex; gap:8px; align-items:center; margin:0 0 12px; flex-wrap:wrap;}
+.t-stepper span {font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:999px; background:#EEF0F5; color:#8A92A6;}
+.t-stepper span.done {background:#E1F5EC; color:var(--green);} .t-stepper span.now {background:var(--blue); color:#fff;}
+.t-stepper i {width:18px; height:2px; background:var(--line); display:inline-block;}
+.t-summary {background:#fff; border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:16px; padding:14px 18px; margin:0 0 14px; color:#1F2840; font-size:15.5px;}
+div[role="radiogroup"]:has(input) > label {background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 14px; margin:0 8px 8px 0;}
+div[role="radiogroup"] > label:has(input:checked) {border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); background:#F3F6FF;}
+@media (max-width: 760px) {.t-proof {grid-template-columns:1fr 1fr;} .t-steps {grid-template-columns:1fr 1fr;} .t-hero {font-size:40px;}
+  .t-report {grid-template-columns:1fr;} .t-tiles {grid-template-columns:1fr;} .t-tile {min-height:220px;}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -258,21 +278,47 @@ def page_head(eyebrow: str, title: str, sub: str = ""):
                 f"{f'<p>{esc(sub)}</p>' if sub else ''}</div>", unsafe_allow_html=True)
 
 
+STEPS = ["Your details", "Prep sheet", "Interview", "Report card"]
+
+
+def stepper(current: int) -> str:
+    """Where the user is in the four steps, as a small bar above the page title."""
+    parts = []
+    for i, name in enumerate(STEPS, 1):
+        cls = "done" if i < current else "now" if i == current else ""
+        parts.append(f"<span class='{cls}'>{'✓ ' if i < current else f'{i} · '}{name}</span>")
+    return "<div class='t-stepper'>" + "<i></i>".join(parts) + "</div>"
+
+
+def page_title(step: int, title: str, sub: str = ""):
+    st.markdown(stepper(step) + f"<div class='t-pagehead'><h2>{esc(title)}</h2>{f'<p>{esc(sub)}</p>' if sub else ''}</div>",
+                unsafe_allow_html=True)
+
+
+# Results of the evaluation (evaluation/results), shown on the home page as proof.
+PROOF = [("0.85–0.89", "agreement with two human raters on interview scores (weighted kappa)"),
+         ("97%", "of questions find the right course passage, in English, Croatian and Italian"),
+         ("0.02", "average score difference for second-language speakers saying the same thing (out of 5)"),
+         ("~1 s", "for the interviewer's reply")]
+
+
 # ---------- pages ----------
 
 def page_home():
     left, right = st.columns([1.15, 1], gap="large")
     with left:
-        st.markdown("<div class='t-eyebrow'>Interview and conversation practice</div>"
+        st.markdown("<div class='t-eyebrow'>AI interview coach · voice or text</div>"
                     "<div class='t-hero'>Walk in <em>ready</em>.</div>"
-                    "<div class='t-hero2'>Practise the conversation before it happens.</div>"
-                    "<div class='t-lead'>Paste your CV and the job ad, or describe any conversation you are nervous about. "
-                    "Tesfa prepares you, plays the other person out loud, and gives honest feedback that quotes your own words "
-                    "and shows which course slide or career guide each tip comes from.</div>"
-                    f"<div class='t-trust'><span>🎙️ <b>Voice</b> both ways</span><span>📚 <b>{len(KB.passages)}</b> sourced tips</span>"
+                    "<div class='t-hero2'>Practise the interview before it happens.</div>"
+                    "<div class='t-lead'>Paste your CV and the job ad. Tesfa prepares you, plays the interviewer out loud, "
+                    "and gives honest feedback that quotes your own words and shows which course slide or career guide "
+                    "each tip comes from.</div>"
+                    "<div class='t-trust'><span>🎙️ <b>Voice</b> both ways</span><span>🌍 <b>English, Croatian, Italian</b></span>"
                     "<span>🔒 CV and audio <b>never saved</b></span></div>", unsafe_allow_html=True)
         st.write("")
-        st.button("Start an interview practice  →", type="primary", on_click=go, args=("setup_interview",))
+        b1, b2, _ = st.columns([1.25, 1, 0.6])
+        b1.button("Start practising  →", type="primary", on_click=go, args=("setup_interview",), use_container_width=True)
+        b2.button("Ask the coach", on_click=go, args=("coach",), use_container_width=True, key="hero_coach")
     with right:
         demo_partner = {"name": "Petra", "avatar": "female", "gender": "female"}
         st.markdown(f"""<div class='t-preview'>
@@ -282,25 +328,28 @@ def page_home():
             <div class='tile'><div class='t-me' style='width:72px;height:72px;font-size:24px;margin:10px auto 0'>You</div>
               <div class='nm'>You</div><div class='rl'>your turn next</div></div></div>
           <div class='cap'>“Tell me about an achievement you are proud of.”</div>
-          <div class='chips'><span class='t-chip dark'>Structure 4/5</span><span class='t-chip dark'>Specific details 3 → 5</span>
-            <span class='t-chip dark'>📚 slide 20</span></div></div>""", unsafe_allow_html=True)
+          <div class='chips'><span class='t-chip dark'>Specific details 3 → 5</span><span class='t-chip dark'>Honest and constructive 4/5</span>
+            <span class='t-chip dark'>📚 course slide 20</span></div></div>""", unsafe_allow_html=True)
     st.write("")
+    stats = "".join(f"<div class='t-stat'><b>{n}</b><span>{esc(t)}</span></div>" for n, t in PROOF)
+    st.markdown(f"<div class='t-proof'>{stats}</div><div class='t-proofnote'>Measured on a fixed test set before release. "
+                "Method and raw results are in the project repository.</div>", unsafe_allow_html=True)
     st.write("")
     doors = [
         ("🎯", "#E7ECFF", "Practise a job interview",
-         "Your CV + the job ad → likely questions, a prep sheet, and a spoken interview: HR screening, behavioural, "
-         "the five classic questions from our course, or a one-way AI interview.", "Prepare for an interview", "setup_interview", "primary"),
+         "Your CV and the job ad turn into a prep sheet and a spoken interview: HR screening, behavioural, "
+         "the five classic questions from the course, or a one-way AI interview.", "Prepare for an interview", "setup_interview", "primary"),
         ("🗣️", "#E1F5EC", "Practise any conversation",
-         "Asking a professor for more time, a first day at work, a difficult talk: describe it, and Tesfa plays the other person.",
-         "Create a scenario", "setup_custom", "secondary"),
+         "Asking for a raise, a first day at work, a difficult client, a talk with your professor: describe it, "
+         "and Tesfa plays the other person.", "Create a scenario", "setup_custom", "secondary"),
         ("📚", "#FFF1D6", "Ask the coach",
-         "“Can I say I am a perfectionist?” Answers come only from our course slides and official career guides, with the source shown.",
-         "Ask a question", "coach", "secondary"),
+         "“Can I say I am a perfectionist?” Answers come only from the course slides and official career guides, "
+         "with the source shown.", "Ask a question", "coach", "secondary"),
     ]
     for col, (ic, bg, title, text, label, page, kind) in zip(st.columns(3, gap="medium"), doors):
-        col.markdown(f"<div class='t-door'><div class='ic' style='background:{bg}'>{ic}</div><h4>{title}</h4><p>{text}</p></div>",
-                     unsafe_allow_html=True)
-        col.button(label, type=kind, use_container_width=True, on_click=go, args=(page,), key=f"door_{page}")
+        with col.container(key=f"door_{page}"):
+            st.markdown(f"<div class='ic' style='background:{bg}'>{ic}</div><h4>{title}</h4><p>{text}</p>", unsafe_allow_html=True)
+            st.button(label, type=kind, use_container_width=True, on_click=go, args=(page,), key=f"go_{page}")
     st.write("")
     st.markdown("""<div class='t-steps'>
       <div class='t-step'><span class='n'>01</span><b>Read the context</b><span>Who is this person, where are you, what else is happening?</span></div>
@@ -309,8 +358,7 @@ def page_home():
       <div class='t-step'><span class='n'>04</span><b>Improve</b><span>A report card with your own words quoted. Try again and compare.</span></div>
     </div>""", unsafe_allow_html=True)
     progress_strip()
-    st.markdown("<div class='t-foot'>Tesfa · a seminar project for Business Communication and Communication Technologies, "
-                "FIDIT, University of Rijeka · advice sourced from the course slides, Europass, EURES and MIT Career Advising</div>",
+    st.markdown("<div class='t-foot'>Advice from the course slides, Europass, EURES and MIT Career Advising</div>",
                 unsafe_allow_html=True)
 
 
@@ -328,8 +376,7 @@ def progress_strip():
 
 
 def page_setup_interview():
-    page_head("Step 1 of 4 · your details", "Prepare for a job interview",
-              "Your CV and the job ad are used only in this session. They are never saved.")
+    page_title(1, "Prepare for a job interview", "Your CV and the job ad are used only in this session. They are never saved.")
     if st.button("Fill in an example (Lena, junior web developer)"):
         st.session_state.cv_text = examples.EXAMPLE_CV
         st.session_state.ad_text = examples.EXAMPLE_JOB_AD
@@ -349,7 +396,7 @@ def page_setup_interview():
 
 
 def page_setup_custom():
-    page_head("Step 1 of 4 · your situation", "Create your own scenario", "Describe a real conversation you want to practise.")
+    page_title(1, "Create your own scenario", "Describe a real conversation you want to practise.")
     if st.button("Fill in an example (asking a professor for more time)"):
         for k, v in examples.EXAMPLE_SITUATION.items():
             st.session_state[f"c_{k}"] = v
@@ -389,7 +436,7 @@ def page_prep():
     p = s["partner"]
     top_l, top_r = st.columns([3, 1.2])
     with top_l:
-        page_head("Step 2 of 4 · prep sheet", s["title"], f"Before you talk to {p['name']}: read the context, then the plan.")
+        page_title(2, s["title"], f"Before you talk to {p['name']}: read the context, then the plan.")
     with top_r:
         st.write("")
         st.button(f"Enter the room with {p['name']}  →", type="primary", use_container_width=True, on_click=start_practice, key="start_top")
@@ -613,7 +660,7 @@ def page_feedback():
     prev = {x["criterion"]: x["score"] for x in attempts[-2]["scores"]} if len(attempts) > 1 else {}
     avg = sum(x["score"] for x in fb["scores"]) / max(len(fb["scores"]), 1)
     prev_avg = sum(prev.values()) / len(prev) if prev else None
-    page_head(f"Step 4 of 4 · report card · attempt {len(attempts)}", s["title"])
+    page_title(4, s["title"], f"Report card · attempt {len(attempts)}")
 
     rows = ""
     for x in fb["scores"]:
@@ -632,6 +679,14 @@ def page_feedback():
         d = avg - prev_avg
         change = ("<span>= same as last time</span>" if abs(d) < 0.05 else
                   f"<span style='color:{'#12805C' if d > 0 else '#B42318'};font-weight:700'>{'▲' if d > 0 else '▼'} {abs(d):.1f} vs last time</span>")
+    best = max(fb["scores"], key=lambda x: x["score"])
+    worst = min(fb["scores"], key=lambda x: x["score"])
+    if best["score"] == worst["score"]:
+        summary = f"Even across all criteria: <b>{best['score']}/5</b> each."
+    else:
+        summary = (f"Strongest: <b>{esc(best['name'])}</b> ({best['score']}/5). "
+                   f"Work on next: <b>{esc(worst['name'])}</b> ({worst['score']}/5). The tip for it is below.")
+    st.markdown(f"<div class='t-summary'>{summary}</div>", unsafe_allow_html=True)
     angle = avg / 5 * 360
     st.markdown(f"""<div class='t-report'>
       <div><div class='t-dial' style='background:conic-gradient(var(--blue) {angle:.0f}deg, #E6E9F2 0)'>
