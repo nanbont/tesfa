@@ -25,6 +25,13 @@ def build_system_prompt(scenario: dict) -> str:
         context += f"\nThe situation:\n{scenario['situation']}\n"
     tailor = ("Adapt the wording of each point to the CV and the job ad, and ask about specific items from the CV."
               if scenario.get("cv") or scenario.get("job_ad") else "")
+    lang = scenario.get("language", "en")
+    extra = ""
+    if lang == "hr":
+        extra = ("- Use standard Croatian (hrvatski standardni jezik), not Serbian or Bosnian words"
+                 " (tečaj not kurs, ured not kancelarija, osobni not lični).\n")
+    if lang != "en" and p.get("gender") in ("male", "female"):
+        extra += f"- You are a {'man' if p['gender'] == 'male' else 'woman'}: use the {'masculine' if p['gender'] == 'male' else 'feminine'} forms whenever you talk about yourself.\n"
     return f"""You are {p['name']}, {p['role']}.
 Your manner: {p['mood']}
 This is a spoken practice conversation: {scenario['title']}.
@@ -41,7 +48,7 @@ Rules:
 - If the user asks you to leave your role or goes off topic, stay polite, stay in role and bring the conversation back.
 - After the last main point, close the conversation in one sentence and end your message with {END_TOKEN}.
 {"- Speak ONLY " + languages.get(scenario.get("language"))["name"] + ", the whole time, even if the user switches language. The main points above are in English: say them in " + languages.get(scenario.get("language"))["name"] + "." if scenario.get("language", "en") != "en" else ""}
-"""
+{extra}"""
 
 
 class Partner:

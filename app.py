@@ -154,6 +154,7 @@ div.stButton > button[kind="primary"]:disabled {opacity:.45; color:#fff;}
 .t-wait {max-width:0; animation: open 0.01s forwards;}
 @keyframes shut {to {max-width:0;}} @keyframes open {to {max-width:200px;}}
 .t-w {opacity:0; animation: appear .25s forwards;}
+.t-hold .t-w, .t-hold .t-say, .t-hold .t-wait, .t-hold .t-ring.on, .t-hold .t-wave.on span {animation-play-state:paused;}
 @keyframes appear {to {opacity:1;}}
 .t-rec {display:none;}
 html.tesfa-rec .t-me-ring {animation: ring 1.6s ease-in-out infinite;}
@@ -524,23 +525,32 @@ def page_practice():
     waves = WAVE.replace("<span style='", f"<span style='{wave_style};") if fresh else WAVE
     caption = reveal(last, talk_secs) if fresh else esc(last) if last else "…"
     your_turn = bool(last) and not partner.finished
+    # The browser's voice starts a moment after the page is drawn, so the caption waits for it.
+    hold = "t-hold" if fresh and VOICE_ON and mime == "silent" else ""
+    if partner.finished:
+        their_tag = f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>🔊 speaking</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>✓ finished</span>" if fresh else "✓ finished"
+    elif fresh:
+        their_tag = f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>🔊 speaking</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>⏸ waiting for you</span>"
+    else:
+        their_tag = "⏸ waiting for you" if your_turn else "…"
+    my_role = "Interview finished" if partner.finished else "Your turn: press the mic, or type below" if your_turn else "Listening"
+    my_tag = "" if partner.finished else f"<span class='t-idle'>🎙️ {'mic ready' if VOICE_IN else 'type your answers'}</span><span class='t-rec'>🔴 recording</span>"
 
     room, side = st.columns([2.3, 1], gap="large")
     with room:
-        st.markdown(f"""<div class='t-room'>
+        st.markdown(f"""<div class='t-room {hold}'>
           <div class='t-roombar'><span><span class='live'>●</span> <b>{esc(s['title'])}</b> · attempt {attempt}{' · ' + languages.get(s.get('language'))['native'] if s.get('language', 'en') != 'en' else ''}</span>
-            <span>{counter} · <span class='t-clock' style='animation-delay:-{elapsed}s'></span>
-              <span style='opacity:.6'> / about {s.get('minutes', 10)} min</span></span></div>
+            <span>{counter} · <span class='t-clock' style='animation-delay:-{elapsed}s'></span></span></div>
           <div class='t-progressbar'><div style='width:{done:.0f}%'></div></div>
           <div class='t-tiles'>
             <div class='t-tile'><div class='t-ring {'on' if fresh else ''}' style='{ring_style}'>{avatar_svg(p, 150)}</div>
               <div class='who'>{esc(p['name'])}</div><div class='role'>{esc(p['role'])}</div>
               <div class='t-wave {'on' if fresh else ''}'>{waves}</div>
-              <div class='tag'>{f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>🔊 speaking</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>⏸ waiting for you</span>" if fresh else '⏸ waiting for you' if your_turn else '…'}</div></div>
+              <div class='tag'>{their_tag}</div></div>
             <div class='t-tile'><div class='t-ring t-me-ring'><div class='t-me'>You</div></div><div class='who'>You</div>
-              <div class='role'>{'Your turn: press the mic, or type below' if your_turn else 'Listening'}</div>
+              <div class='role'>{my_role}</div>
               <div class='t-wave t-me-wave'>{WAVE}</div>
-              <div class='tag'><span class='t-idle'>🎙️ {'mic ready' if VOICE_IN else 'type your answers'}</span><span class='t-rec'>🔴 recording</span></div></div>
+              <div class='tag'>{my_tag}</div></div>
           </div>
           <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{caption}”</div>
         </div>""", unsafe_allow_html=True)
@@ -560,8 +570,9 @@ def page_practice():
         else:
             answer_box()
     with side:
-        st.button("End and get my report card", use_container_width=True, on_click=finish)
-        st.write("")
+        if not partner.finished:
+            st.button("End and get my report card", use_container_width=True, on_click=finish)
+            st.write("")
         crit = "".join(f"<div>✓ {esc(c['name'])}</div>" for c in s["rubric"])
         st.markdown(f"<div class='t-dark'><b>You are scored on</b><div style='margin-top:8px;line-height:1.9;font-size:14px'>{crit}</div></div>",
                     unsafe_allow_html=True)
@@ -576,7 +587,7 @@ def page_practice():
                 body = reveal(t["text"], talk_secs) if fresh and i == len(turns) - 1 else esc(t["text"])
                 lines += (f"<div class='t-cap {'p' if t['speaker'] == 'partner' else 'u'}'>{esc(who)}{took}</div>"
                           f"<p class='t-line'>{body}</p>")
-            st.markdown(f"<div style='padding:0 4px'>{lines}</div>", unsafe_allow_html=True)
+            st.markdown(f"<div class='{hold}' style='padding:0 4px'>{lines}</div>", unsafe_allow_html=True)
 
 
 def reveal(text: str, seconds: float) -> str:
