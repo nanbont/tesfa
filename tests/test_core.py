@@ -124,3 +124,33 @@ def test_the_last_line_never_asks_a_question():
     for _ in range(n):
         p.answer("I study computer science.")
     assert p.finished and not p.transcript()[-1]["text"].endswith("?")
+
+
+def test_a_request_instead_of_a_goodbye_is_replaced_at_the_end():
+    from tesfa.partner import CLOSING
+    s = load_interviews()["behavioural"]
+    n = len(s["questions"]) + MAX_FOLLOW_UPS
+    replies = ["Hi, tell me about a time you learned fast."] + ["Got it."] * (n - 1) + \
+              ["Thanks, Lena. Let's move on: tell me about a time you disagreed with a teammate."]
+    p = Partner(with_context(s, "cv", "ad"), ChatModel(ModelConfig("mock", "mock-model"), mock_replies=replies))
+    p.start()
+    for _ in range(n):
+        p.answer("We split the work and shipped on time.")
+    assert p.finished and p.transcript()[-1]["text"] == CLOSING["en"]
+
+
+def test_the_partner_is_told_how_many_questions_are_left():
+    class Seen:
+        def __init__(self):
+            self.notes = []
+
+        def chat(self, messages):
+            self.notes.append([m["content"] for m in messages if m["role"] == "system"][1:])
+            return "Next question."
+    s = load_interviews()["hr_screening"]
+    model = Seen()
+    p = Partner(with_context(s, "cv", "ad"), model)
+    p.start()
+    p.answer("I study computer science.")
+    assert "6 more question(s)" in model.notes[-1][0]  # 5 main points + 2 follow-ups, 1 answer given
+    assert all(m["role"] != "system" for m in p.messages[1:])  # the note is removed after the reply

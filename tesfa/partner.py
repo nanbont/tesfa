@@ -89,18 +89,28 @@ class Partner:
         if self.finished:
             raise RuntimeError("The conversation has already ended.")
         self.messages.append({"role": "user", "content": text})
-        closing = self.answers_given() >= len(self.scenario["questions"]) + MAX_FOLLOW_UPS
-        if closing:  # all main points and the follow-ups are used up: the partner must close now
-            self.messages.append({"role": "system", "content": CLOSE_NOTE})
+        left = len(self.scenario["questions"]) + MAX_FOLLOW_UPS - self.answers_given()
+        closing = left <= 0
+        # A short note before every reply, so the partner knows how many questions are left and
+        # does not spend them on follow-ups before every main point is asked. It is removed afterwards.
+        note = CLOSE_NOTE if closing else (
+            f"(Note from the system, not from the user: you may ask {left} more question(s) in this conversation, "
+            "follow-ups included. Every main point you have not asked yet must still be asked, so if the questions "
+            "left are not more than the main points left, ask the next main point now, with no follow-up.)")
+        self.messages.append({"role": "system", "content": note})
         try:
             reply = self._reply()
         except Exception:
-            if closing:
-                self.messages.pop()
+            self.messages.pop(-2 if self.messages[-1]["role"] == "assistant" else -1)
             self.messages.pop()  # keep the conversation clean; the app lets the user send it again
             raise
+        self.messages.remove({"role": "system", "content": note})
         if closing:
-            self.messages.remove({"role": "system", "content": CLOSE_NOTE})
+            if not self.finished:
+                # The model asked something instead of closing (a question or a request like
+                # "tell me about..."). Time is up, so a standard goodbye is used instead.
+                reply = CLOSING.get(self.scenario.get("language", "en"), CLOSING["en"])
+                self.messages[-1]["content"] = reply
             self.finished = True
         if self.finished and reply.rstrip().endswith("?"):
             # the conversation is over, so the last line must not ask anything
