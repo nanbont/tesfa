@@ -203,12 +203,35 @@ class KnowledgeBase:
         return "\n".join(f"[{p['id']}] {p['title']} ({self.source_label(p)}; {p['kind']}): {p['text']}" for p in passages)
 
 
+INTERVIEW_TOPICS = {"interview", "classic_questions", "behavioural", "cv", "course", "linkedin"}  # not for own situations
+
+
+def _for_own_situation(kb: KnowledgeBase, scenario: dict, transcript: list[dict] | None, k: int) -> list[dict]:
+    """An own situation (asking a manager for fewer hours, talking to a professor) is not a job interview.
+
+    It gets the passages about reading the context, which fit every conversation, and only those
+    other passages that clearly fit it. Interview advice (such as the five-year question) is left out.
+    """
+    text = " ".join(scenario.get("questions", []))
+    if transcript:
+        text += " " + " ".join(t["text"] for t in transcript)
+    chosen = [p for p in kb.passages if p["topic"] == "context"]
+    for h in kb.search(text, k=k):
+        if len(chosen) >= k:
+            break
+        if is_relevant(h) and h.passage["topic"] not in INTERVIEW_TOPICS and h.passage not in chosen:
+            chosen.append(h.passage)
+    return chosen[:k]
+
+
 def select_for_conversation(kb: KnowledgeBase, scenario: dict, transcript: list[dict] | None = None, k: int = 8) -> list[dict]:
     """Pick the passages a judge or prep sheet should see for this conversation.
 
     The questions asked (and the answers, if any) find passages by meaning of words;
     the rubric criteria add the passages written for those criteria. Fixed order, no duplicates.
     """
+    if scenario.get("kind") == "custom":
+        return _for_own_situation(kb, scenario, transcript, k)
     chosen: list[dict] = []
     for q in scenario.get("questions", []):  # the best passage for each question first, so the mix stays broad
         hits = kb.search(q, k=1)

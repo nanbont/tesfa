@@ -1,5 +1,7 @@
 """The conversation partner: plays the interviewer (or the other person) and stays in role."""
 
+import re
+
 from . import languages
 from .llm import ChatModel
 
@@ -51,6 +53,22 @@ Rules:
 {extra}"""
 
 
+CLOSING = {
+    "en": "Thank you, that is all from my side. Your report card is ready.",
+    "hr": "Hvala vam, to je sve s moje strane. Vaše izvješće je spremno.",
+    "it": "Grazie, per me è tutto. Il tuo report è pronto.",
+}
+
+
+def without_final_question(text: str, lang: str = "en") -> str:
+    """Drop the questions at the end of a closing line; if nothing is left, use a standard goodbye."""
+    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    while sentences and sentences[-1].rstrip().endswith("?"):
+        sentences.pop()
+    kept = " ".join(sentences).strip()
+    return kept if kept else CLOSING.get(lang, CLOSING["en"])
+
+
 class Partner:
     def __init__(self, scenario: dict, model: ChatModel):
         self.scenario = scenario
@@ -84,6 +102,10 @@ class Partner:
         if closing:
             self.messages.remove({"role": "system", "content": CLOSE_NOTE})
             self.finished = True
+        if self.finished and reply.rstrip().endswith("?"):
+            # the conversation is over, so the last line must not ask anything
+            reply = without_final_question(reply, self.scenario.get("language", "en"))
+            self.messages[-1]["content"] = reply
         return reply
 
     def answers_given(self) -> int:

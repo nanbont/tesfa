@@ -1,25 +1,29 @@
 """Voice in and out, turn by turn.
 
-Speech to text: the recorded answer (16 kHz WAV from the mic) is sent to a
-Gemini model as audio and comes back as text. It goes through the same
-reliable path as every other model call: a short time limit, retries,
-backup models, and a clean error the app can turn into a friendly note.
+Speech to text: the recorded answer (16 kHz WAV from the mic) is written down
+on the server, so it works the same in every browser. Whisper on Groq is used
+first (a model made only for speech, free and fast). If there is no Groq key or
+Groq fails, a Gemini model writes it down instead, through the same reliable
+path as every other model call.
 
 Text to speech: each partner has their own voice (for example Marco sounds
-male, Ana female). Gemini's speech model is used when a key is set. If it
-fails for any reason, gTTS (one standard voice) is used instead, so the
-partner is always heard.
+male, Ana female), in the language of the conversation. Microsoft's neural
+voices (through edge-tts) are used first, then Gemini's speech model, then gTTS.
+If no voice fits, the visitor's browser speaks.
 """
 
+import asyncio
 import base64
+import concurrent.futures
 import io
 import json
 import logging
 import os
+import re
 import struct
 import urllib.request
 
-from .llm import ChatModel, ModelConfig, extract_json, parse_fallbacks
+from .llm import ChatModel, ModelConfig, ModelUnavailable, extract_json, parse_fallbacks
 
 log = logging.getLogger("tesfa.voice")
 
@@ -51,8 +55,50 @@ def voice_config() -> ModelConfig:
     )
 
 
-def transcribe(wav_bytes: bytes, model: ChatModel | None = None) -> str:
-    """Turn a recorded answer into text. Raises ModelUnavailable if every model fails."""
+GROQ_URL = "https://api.groq.com/openai/v1"
+
+
+def whisper_ready() -> bool:
+    return bool(os.getenv("GROQ_API_KEY"))
+
+
+def hint_words(*texts: str, limit: int = 40) -> str:
+    """Names and technical words from the CV and the job ad (FastAPI, scikit-learn, Node.js, ...).
+
+    Whisper takes them as a hint, so it spells them the way the candidate's CV does.
+    """
+    seen, words = set(), []
+    for text in texts:
+        for w in re.findall(r"[A-Za-z][A-Za-z0-9+#.\-]*[A-Za-z0-9+#]", text or ""):
+            if (w[0].isupper() or any(c.isdigit() or c in "+#.-" for c in w) or any(c.isupper() for c in w[1:])) \
+                    and w.lower() not in seen:
+                seen.add(w.lower())
+                words.append(w)
+    return ", ".join(words[:limit])
+
+
+def transcribe_whisper(wav_bytes: bytes, lang: str = "en", hints: str = "", timeout: float = 10.0) -> str:
+    """Whisper on Groq: one try with a short time limit, so a problem is noticed fast."""
+    from openai import OpenAI
+    client = OpenAI(api_key=os.getenv("GROQ_API_KEY"), base_url=GROQ_URL, timeout=timeout, max_retries=0)
+    extra = {"prompt": hints[:800]} if hints else {}
+    result = client.audio.transcriptions.create(
+        model=os.getenv("STT_MODEL", "whisper-large-v3-turbo"), file=("answer.wav", wav_bytes, "audio/wav"),
+        language=lang, temperature=0, **extra)
+    return (getattr(result, "text", "") or "").strip()
+
+
+def transcribe(wav_bytes: bytes, model: ChatModel | None = None, lang: str = "en", hints: str = "") -> str:
+    """Turn a recorded answer into text: Whisper first, then Gemini. Raises ModelUnavailable if all fail."""
+    if model is None and whisper_ready():
+        try:
+            text = transcribe_whisper(wav_bytes, lang, hints)
+            log.info("voice in written by Whisper (Groq)")
+            return text
+        except Exception as error:  # noqa: BLE001 - Gemini below is the backup
+            log.warning("Whisper failed (%s: %s)", type(error).__name__, str(error)[:200])
+        if not os.getenv("GEMINI_API_KEY"):
+            raise ModelUnavailable("Whisper failed and there is no backup key")
     model = model or ChatModel(voice_config())
     audio_b64 = base64.b64encode(wav_bytes).decode("ascii")
     raw = model.chat([{"role": "user", "content": [
@@ -148,6 +194,55 @@ def speak_gtts(text: str, lang: str = "en") -> tuple[bytes, str]:
 
 class NoMatchingVoice(Exception):
     """The partner's own voice failed and the backup voice would not match them (for example a male partner)."""
+
+
+# Microsoft neural voices (edge-tts): a male and a female voice in every language of Tesfa.
+EDGE_VOICES = {
+    "en": {"male": "en-US-AndrewNeural", "female": "en-US-AvaNeural", "neutral": "en-US-EmmaNeural"},
+    "hr": {"male": "hr-HR-SreckoNeural", "female": "hr-HR-GabrijelaNeural", "neutral": "hr-HR-GabrijelaNeural"},
+    "it": {"male": "it-IT-DiegoNeural", "female": "it-IT-ElsaNeural", "neutral": "it-IT-IsabellaNeural"},
+}
+
+
+def edge_voice(partner: dict | None, lang: str = "en") -> str:
+    voices = EDGE_VOICES.get(lang, EDGE_VOICES["en"])
+    return voices.get(str((partner or {}).get("gender", "")).lower(), voices["neutral"])
+
+
+def speak_edge(text: str, voice: str, timeout: float = 10.0) -> tuple[bytes, float]:
+    """Speech from a Microsoft neural voice, and how long it lasts (from the word timings)."""
+    import edge_tts
+
+    async def run():
+        audio, end = bytearray(), 0.0
+        async for chunk in edge_tts.Communicate(text, voice).stream():
+            if chunk["type"] == "audio":
+                audio += chunk["data"]
+            elif "offset" in chunk:
+                end = max(end, (chunk["offset"] + chunk.get("duration", 0)) / 10_000_000)
+        return bytes(audio), end
+
+    # its own thread and event loop, so it never clashes with the app's
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        audio, end = pool.submit(asyncio.run, asyncio.wait_for(run(), timeout)).result(timeout + 2)
+    if not audio:
+        raise ValueError("no audio")
+    return audio, end or max(1.0, len(text.split()) / 2.6)
+
+
+def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str, float | None]:
+    """The partner's reply as speech and its length in seconds (None if unknown).
+
+    The neural voice is tried first. It needs no key and the same voice plays in every browser.
+    """
+    if os.getenv("EDGE_TTS", "on") == "on":
+        try:
+            audio, seconds = speak_edge(text, edge_voice(partner, lang))
+            return audio, "audio/mpeg", seconds
+        except Exception as error:  # noqa: BLE001 - the other voices below are the backup
+            log.warning("Neural voice failed (%s: %s)", type(error).__name__, str(error)[:200])
+    sound, mime = speak(text, partner, lang)
+    return sound, mime, None
 
 
 def speak(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str]:

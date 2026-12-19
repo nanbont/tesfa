@@ -1,6 +1,7 @@
 streamlit>=1.68
 openai>=1.40
 gTTS>=2.5
+edge-tts>=7.0
 python-dotenv>=1.0
 chromadb>=1.5
 pytest>=8.0
