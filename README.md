@@ -6,7 +6,7 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2037%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-83%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2037%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app)
 
@@ -70,7 +70,7 @@ Tesfa turns the course material into a practice partner:
 | 2 | **Tailored to the CV and job ad** | The questions and the prep sheet use the candidate's real CV and the job ad. |
 | 3 | **Any conversation** | The user describes a situation (asking a professor for more time, a first day at work) and Tesfa builds the scenario and plays the other person. |
 | 4 | **Prep sheet** | Before practice: the context (who, where, what else), likely questions, what to say, what to avoid, how to prepare, and the matching passages from the course and official guides. |
-| 5 | **Voice in and out** | Answer with the mic (✕ cancels, ✓ sends). The browser writes the words down live. The interviewer speaks with a voice that matches the character, with captions that appear word by word. Typing works too. |
+| 5 | **Voice in and out** | Answer with the mic (✕ cancels, ✓ sends) in any browser. Whisper writes the answer down on the server, with the technical words of the CV as hints. The interviewer speaks with a natural voice that matches the character and the language, with a caption that follows the voice. Typing works too. |
 | 6 | **Report card** | Scores 1 to 5 on a fixed rubric, a quote from the user for each criterion, one tip per criterion with its source, phrases to use next time. |
 | 7 | **Try again and compare** | A second attempt shows what went up or down, and a small chart shows progress in the session. |
 | 8 | **Ask the coach** | Answers questions such as "Can I say I am a perfectionist?" only from the knowledge base, with the source. Off-topic questions are politely refused. |
@@ -164,8 +164,8 @@ flowchart TB
 
     subgraph CH[Channel: Streamlit web app]
         UI[Pages: home · setup · prep sheet · interview room · report card · coach]
-        REC[Voice recorder<br/>mic · ✕ cancel · ✓ send<br/>live words from the browser]
-        VO[Voice out<br/>Gemini voice, or the browser's voice<br/>matched to the character]
+        REC[Voice recorder<br/>mic · ✕ cancel · ✓ send<br/>records audio in every browser]
+        VO[Voice out<br/>an audio file in the character's voice]
     end
 
     CH --> CM
@@ -187,7 +187,9 @@ flowchart TB
     subgraph AI[AI models through one OpenAI-compatible interface]
         Q[Qwen3 30B on Nebius<br/>the interviewer]
         D[DeepSeek V4.1 Flash on Nebius<br/>the judge]
-        G[Gemini<br/>voice, embeddings, backup]
+        W[Whisper on Groq<br/>speech to text]
+        MS[Microsoft neural voices<br/>the interviewer's voice]
+        G[Gemini<br/>embeddings, backup]
     end
 
     CM --> SC
@@ -201,9 +203,10 @@ flowchart TB
 
 Three design decisions matter most:
 
-- **Two separate AI roles, from different model families.** The partner (Qwen) only plays the person. The judge (DeepSeek) only scores, at temperature 0, after the conversation. Because the judge comes from another family, it does not simply prefer the style of the model it is judging. Gemini does the voice and the embeddings, and is the backup for the others.
+- **Two separate AI roles, from different model families.** The partner (Qwen) only plays the person. The judge (DeepSeek) only scores, at temperature 0, after the conversation. Because the judge comes from another family, it does not simply prefer the style of the model it is judging. Whisper writes down what the student says, Microsoft's neural voices speak for the interviewer, and Gemini does the embeddings and is the backup for the others.
 - **Scenarios are data.** Each interview type is a JSON file with the questions and the rubric. A new interview type needs no code.
 - **It never breaks on a busy server.** A slow or busy model is retried, then a backup model takes over. If the free AI quota is used up, the user sees a clear message and keeps everything they wrote.
+- **Voice is handled on the server.** The browser only records and plays audio, which every browser can do. Writing the answer down and making the voice happen on the server, so Chrome, Firefox, Safari and phones behave the same.
 
 ### Conversation logic
 
@@ -245,30 +248,28 @@ sequenceDiagram
     participant S as Student
     participant B as Browser
     participant A as Tesfa app
-    participant M as AI model
+    participant M as AI models
     S->>B: presses the mic and speaks
-    B-->>S: live words and a moving wave
+    B-->>S: a moving wave (and live words in Chrome)
     S->>B: presses ✓
-    B->>A: words (+ audio as backup)
-    alt the browser could not write the words
-        A->>M: transcribe the audio
-        M-->>A: transcript
-    end
-    A->>M: conversation so far + the answer
+    B->>A: the recording
+    A->>M: Whisper writes it down (about 0.5 s; Gemini is the backup)
+    M-->>A: transcript
+    A->>M: conversation so far + the answer (Qwen)
     M-->>A: interviewer's next line
-    A->>M: make the voice (or use the browser's voice)
-    A-->>S: voice + caption word by word
+    A->>M: make the voice (Microsoft neural voice; Gemini, then the browser, as backups)
+    A-->>S: voice + caption in step with the audio
 ```
 
 *Figure 6. What happens in one spoken turn.*
 
 ## 5. How I built it, step by step
 
-I built Tesfa in Python with Streamlit, the platform from our course material. All work went through GitHub pull requests, from the first version (#1) to the evaluation (#36).
+I built Tesfa in Python with Streamlit, the platform from our course material. All work went through GitHub pull requests, from the first version (#1) to the fixes from the student testers (#47).
 
 ```mermaid
 timeline
-    title Tesfa in ten phases
+    title Tesfa in eleven phases
     Phase 1 : First version : partner, judge, quote check, demo mode, tests
     Phase 2 : Reliability : retries, backup models, time limits
     Phase 3 : Voice : speech in and out, matching voices and pictures
@@ -279,9 +280,10 @@ timeline
     Phase 8 : ChromaDB : meaning search, measured on 30 questions in three languages
     Phase 9 : Models and speed : Qwen interviewer, DeepSeek judge, fairness rule
     Phase 10 : Evaluation : frozen test set, two human raters, fairness pairs
+    Phase 11 : Student testers : five testers, voice on the server for every browser, cleaner endings
 ```
 
-*Figure 7. The ten phases of the project.*
+*Figure 7. The eleven phases of the project.*
 
 ### Phase 1: the first version
 
@@ -379,18 +381,35 @@ The new interviewer brought two new problems, both found in testing: it sometime
 
 The judge also took a point off for "uh" and "um". Grammar, accent and fluency must not be scored, because many users speak a second language. So filler sounds are removed before the judge sees the answers, the judge is told that the answers were spoken and transcribed, and any tip about fluency is flagged.
 
+### Phase 10: evaluation
+
+The judge was tested against two human raters and on pairs of fluent and second-language answers, on a test set frozen before the judge was run (section 6.4).
+
+### Phase 11: student testers and voice on the server
+
+Five students who were not part of the project tested Tesfa online, one after the other (section 6.5). They praised the report card, the follow-ups and "try again and compare", but voice was not reliable: on some nights it could not hear the answer, Firefox cut long answers to a few words, the browser's voice sounded robotic and gave Ana a male voice in Firefox.
+
+The Streamlit log showed why. On the bad nights Google's servers were overloaded: the Gemini speech step timed out again and again and returned errors 503 and 429, so one answer could wait 83 s. Chrome also stops writing down words after a short pause, and Firefox cannot write them down at all.
+
+So the voice moved to the server. The browser now only records and plays audio, which every browser can do:
+
+- **Speech to text:** Whisper (large-v3-turbo) on Groq, free, writes every answer down in 0.3 to 0.7 s, with the technical words from the CV as hints (scikit-learn, Node.js). Gemini and the browser's own words are the backups.
+- **Text to speech:** Microsoft's neural voices (through edge-tts), with a fixed male or female voice for each character in English, Croatian and Italian. Gemini's voice and the browser's voice are the backups. Because the audio length is known, the caption follows the voice.
+
+The testers also found two conversation bugs, both fixed: the interviewer sometimes asked one more question after the interview had ended, and an own scenario (asking a manager for fewer hours) got job-interview advice in its prep sheet.
+
 ## 6. Testing
 
 ### 6.1 Automatic tests
 
-83 automatic tests run without an API key (`python -m pytest`):
+95 automatic tests run without an API key (`python -m pytest`):
 
 | File | Tests | What they check |
 |---|---|---|
-| `test_core.py` | 13 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged |
-| `test_reliability.py` | 15 | Retries, backup models, skipping a model on a quota error or a timeout, error messages never show a key |
-| `test_knowledge.py` | 26 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once |
-| `test_voices.py` | 7 | Each partner gets a matching voice; a male partner never gets a female backup voice; the transcript keeps only the words |
+| `test_core.py` | 16 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged; the interview ends with a goodbye, never with a question |
+| `test_reliability.py` | 16 | Retries, backup models, skipping a model on a quota error or a timeout, error messages never show a key |
+| `test_knowledge.py` | 27 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once; own situations get no interview advice |
+| `test_voices.py` | 14 | Whisper is used first and Gemini is the backup; CV words are passed as hints; each character has a fixed neural voice per language and gender, tried twice before a backup; the transcript keeps only the words |
 | `test_languages.py` | 5 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach; the coach refuses off-topic questions in that language; Croatian prompts ask for standard Croatian and one grammatical gender |
 | `test_vectors.py` | 10 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search |
 | `test_fairness.py` | 4 | Filler sounds are removed before judging; tips about fluency are flagged; quotes still match |
@@ -416,7 +435,7 @@ I ran full interviews by voice with a live Gemini model, on my laptop and online
 | Almost ten questions in a "5 question" interview | A follow-up after every short answer | At most two follow-ups, then the interviewer closes |
 | A point lost for "uh" and "um" | Unfair to second-language speakers | Fillers are removed before judging; fluency tips are flagged |
 
-**Measured speed** (from the app's timing log): with Qwen on Nebius the interviewer's reply takes about 1 s, the AI voice 3.5 to 4 s (online, the browser's voice starts at once), and a knowledge-base search 0.4 s. The judge needs about 5 s for a whole report card.
+**Measured speed** (from the app's timing log): writing down an answer with Whisper takes 0.3 to 0.7 s, the interviewer's reply (Qwen on Nebius) about 1 s, the interviewer's voice 1 to 4.5 s, and a knowledge-base search 0.4 s. The judge needs 2 to 5 s for a whole report card.
 
 ### 6.3 Screens from a full test interview
 
@@ -466,17 +485,35 @@ Full tables: [`evaluation/results/judge.md`](evaluation/results/judge.md). Every
 
 ### 6.5 Testing with students
 
-Students who were not part of the project test Tesfa one after the other. Each one does one practice online, sends the report card and fills in an anonymous form. The problems they find are fixed before the next tester starts.
+Five students who were not part of the project tested Tesfa online, one after the other, and filled in an anonymous form. The problems they reported were fixed before the next round. Between them they tried all four interview types, an own scenario and the coach, in all three languages.
+
+| Statement (1 to 5) | T1 | T2 | T3 | T4 | T5 | Average |
+|---|---|---|---|---|---|---|
+| The interviewer felt realistic | 4 | 4 | 3 | 5 | 4 | 4.0 |
+| The feedback was useful | 5 | 5 | 4 | 4 | 4 | 4.4 |
+| The feedback was fair to me | 5 | 4 | 4 | 4 | 4 | 4.2 |
+| I trust the scores | 4 | 4 | 4 | 4 | 4 | 4.0 |
+| It was easy to use | 5 | 4 | 4 | – | 5 | 4.5 |
+| The replies came fast enough | 4 | 4 | 4 | 4 | 5 | 4.2 |
+| I would use Tesfa before a real interview | 5 | 4 | 4 | 4 | 5 | 4.4 |
+
+What they found most useful: the report card that quotes their own words and names the course slide, "try again and compare", the realistic follow-ups, practising an own situation in Italian, and the one-way AI interview.
 
 | Tester | What they reported | What changed |
 |---|---|---|
-| T1 | The clock showed "23:08 / about 12 min", which felt like running over time | Only the time so far is shown, next to the question counter |
+| T1 | The clock showed "23:08 / about 12 min" | Only the time so far is shown, next to the question counter |
 | T1 | The coach refused an off-topic question in English although Croatian was chosen | The refusal is in the chosen language |
-| T1 | After the interview ended, the screen still said "waiting for you" and "mic ready", with two end buttons | Both tiles show the interview is finished; one button to the report card |
-| T1 | With the browser voice, the caption appeared before the voice | The caption waits until the voice starts |
+| T1 | After the end, the screen still said "waiting for you" and "mic ready" | Both tiles show that the interview is finished; one button to the report card |
+| T1, T2 | The caption appeared before the voice, or stayed empty while "speaking" | The voice is an audio file of known length, and the caption follows it |
 | T1 | The Croatian sometimes used Serbian words and changed grammatical gender | The prompts ask for standard Croatian and keep the character's gender |
+| T2, T3 | Voice could not hear the answer, or Firefox cut a 14 s answer to a few words | Whisper on the server writes every answer down, the same way in every browser |
+| T3, T4 | The voice sounded robotic, and Ana had a male voice in Firefox | Microsoft's neural voices, with a fixed voice for each character |
+| T3 | An own scenario got job-interview tips in the prep sheet | Own situations get only the passages about reading the context |
+| T4 | The interviewer asked one more question after the interview had ended | The interviewer is told how many questions are left, and the last line is always a goodbye |
+| T5 | "scikit-learn" and "Pandas" were misheard | The technical words from the CV are given to Whisper as hints |
+| T2 | "Concise" was too generous for 2-word answers | Not changed: this is the leniency measured in section 6.4, kept as future work |
 
-T1 (local student, classic questions in Croatian) rated (out of 5): realistic 4, useful 5, fair 5, trust the scores 4, easy to use 5, fast enough 4, would use it before a real interview 5. More testers will follow.
+After the fixes, full voice interviews in Chrome and Firefox worked: every answer was written down completely in under a second, and the interviewer kept one voice to the end.
 
 ## 7. Conclusion
 
@@ -488,12 +525,12 @@ T1 (local student, classic questions in Croatian) rated (out of 5): realistic 4,
 
 - **Grounded in the course.** The advice comes from the course slides and official guides, found by meaning search in three languages, and every tip shows its source.
 - **Honest by design.** Quotes are checked, scores must match the tips, and grammar and accent are not scored.
-- **Reliable.** Backup models, a backup voice and clear messages mean the student never sees a crash.
+- **Reliable.** Backup models, backup voices and clear messages mean the student never sees a crash, and voice works the same in every browser.
 - **Cheap to run:** about one cent per interview, with a daily limit to protect the keys.
 
 **Possible improvements:**
 
-1. Make the judge a little stricter (it scores about 0.3 to 0.5 points higher than humans), then repeat the evaluation.
+1. Make the judge a little stricter (it scores about 0.3 to 0.5 points higher than humans, and a student tester noticed it too), then repeat the evaluation.
 2. Judge each answer more than once and use the middle score, to make scores more stable.
 3. More raters and real candidate answers instead of written ones.
 4. Simple delivery metrics from the voice (speaking speed, filler words, long pauses).
@@ -505,7 +542,7 @@ T1 (local student, classic questions in Croatian) rated (out of 5): realistic 4,
 git clone https://github.com/nanbont/tesfa.git
 cd tesfa
 pip install -r requirements.txt
-cp .env.example .env      # add a Gemini key (and a Nebius key) to use the real models
+cp .env.example .env      # add the Nebius, Gemini and Groq keys to use the real models
 streamlit run app.py
 ```
 
@@ -529,7 +566,7 @@ python -m pytest
 | `tesfa/scenarios.py` | Interview types and custom scenarios |
 | `tesfa/llm.py` | One interface for Gemini, Nebius and demo mode, with retries and backups |
 | `tesfa/voice.py` | Speech to text and the AI voice |
-| `tesfa/recorder.py` | The mic with ✕ and ✓ and live words |
+| `tesfa/recorder.py` | The mic with ✕ and ✓, records audio in every browser |
 | `tesfa/browser_voice.py` | The backup voice from the browser |
 | `tesfa/languages.py` | English, Croatian and Italian |
 | `knowledge/kb.json` | The knowledge base: 37 passages and 7 sources |
@@ -543,7 +580,7 @@ python -m pytest
 - The evaluation uses answers I wrote for one fictional candidate, two raters who are not experts, and small samples, so the results are descriptive. I knew the designed quality of the answers when I scored them; the second rater did not.
 - The judge is slightly more generous than humans and not fully consistent between runs.
 - I wrote the knowledge base passages myself from the sources, and they are not approved by the course or the organisations.
-- The models run on program credits and a free Gemini key, which limits how many people can practise at the same time.
+- The models run on program credits and free keys (Gemini, Groq), which limits how many people can practise at the same time. The neural voices come through edge-tts, an unofficial package; if it stops working, the backup voices take over.
 - Speech-to-text keeps the words but not the tone of voice.
 - The interface is in English; only the conversation changes language.
 - Tesfa is practice feedback, not a hiring decision.
