@@ -74,6 +74,7 @@ class ModelConfig:
     fallbacks: list = field(default_factory=list)  # [(provider, model), ...] tried in order
     reasoning: str | None = None  # Gemini "thinking": "none", "low", "medium", "high"; None = model default
     timeout: float = 60.0  # seconds to wait for one reply before trying again or moving on
+    attempts: int = ATTEMPTS_PER_MODEL  # tries per model; 1 when a fast failure is better than a long wait
 
 
 def parse_fallbacks(text: str) -> list:
@@ -148,7 +149,7 @@ class ChatModel:
         problems = []
         for provider, model, client in self._chain:
             wait = FIRST_WAIT_SECONDS
-            for attempt in range(1, ATTEMPTS_PER_MODEL + 1):
+            for attempt in range(1, self.config.attempts + 1):
                 started = time.monotonic()
                 try:
                     extra = {}
@@ -174,7 +175,7 @@ class ChatModel:
                         break  # this model's quota is used up for now: go straight to the next model
                     if type(error).__name__ == "APITimeoutError" and has_backup:
                         break  # a slow reply now is usually slow again: a backup model is faster than waiting twice
-                    if attempt < ATTEMPTS_PER_MODEL:
+                    if attempt < self.config.attempts:
                         self._sleep(wait)
                         wait *= 2
         raise ModelUnavailable("; ".join(problems))
