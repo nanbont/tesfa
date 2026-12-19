@@ -168,3 +168,9 @@ def test_slow_reply_on_the_last_model_is_retried():
     only = FakeClient([APITimeoutError(), "ok"])
     m = make({"gemini": only})
     assert m.chat([]) == "ok" and only.calls == 2
+
+
+def test_transcription_gives_up_fast_when_gemini_is_slow():
+    from tesfa.voice import voice_config
+    cfg = voice_config()
+    assert cfg.attempts == 1 and cfg.timeout <= 12

@@ -28,7 +28,7 @@ from tesfa.knowledge import KnowledgeBase
 from tesfa.llm import ChatModel, config_from_env
 from tesfa.partner import MAX_FOLLOW_UPS, Partner
 from tesfa.prep import make_prep_sheet
-from tesfa.recorder import record
+from tesfa.recorder import browser_words_complete, record
 from tesfa.scenarios import build_custom, load_interviews, with_context
 from tesfa.session_log import save_session
 
@@ -607,7 +607,7 @@ def answer_box():
         rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}", lang=languages.get(s.get("language"))["speech"])
         if rec:
             wav, secs, heard = rec
-            if len(heard.split()) >= 2:  # the browser already wrote the words down: no extra model call
+            if browser_words_complete(heard, secs):  # the browser already wrote the words down: no extra model call
                 ok, text = True, heard
                 log.info("voice in (%.1f s of audio) written by the browser", secs)
             else:
@@ -616,6 +616,8 @@ def answer_box():
                     ok, text = safely(voice.transcribe, wav,
                                       message="I could not hear that recording. Please record again, or type your answer.")
                 log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
+                if not (ok and text) and len(heard.split()) >= 2:
+                    ok, text = True, heard  # the model failed, but the browser heard something: use it
             if ok and text:
                 answer = text
             else:

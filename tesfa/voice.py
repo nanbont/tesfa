@@ -33,7 +33,12 @@ TTS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
 
 def voice_config() -> ModelConfig:
-    """Transcription only needs to write down words, so it runs fast: little thinking, short time limit."""
+    """Transcription only needs to write down words, so it runs fast: little thinking, short time limit.
+
+    The user is waiting with the answer already said, so each model gets one try of
+    at most 12 seconds. If Gemini is slow, the user sees the message to record again
+    or type after about 25 seconds, not after more than a minute.
+    """
     model = os.getenv("VOICE_MODEL") or os.getenv("PARTNER_MODEL", "")
     return ModelConfig(
         provider="gemini",
@@ -41,7 +46,8 @@ def voice_config() -> ModelConfig:
         temperature=0.0,
         fallbacks=parse_fallbacks(os.getenv("VOICE_FALLBACKS", "")),
         reasoning=os.getenv("VOICE_REASONING", "low").strip().lower() or None,
-        timeout=float(os.getenv("VOICE_TIMEOUT", "20")),
+        timeout=float(os.getenv("VOICE_TIMEOUT", "12")),
+        attempts=1,
     )
 
 
