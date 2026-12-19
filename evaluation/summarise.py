@@ -67,12 +67,15 @@ def load_ratings() -> dict[str, dict]:
 
 
 def main(path: Path = RUNS):
+    global OUT
+    if path.name == "judge_runs_v2.jsonl":
+        OUT = OUT.with_name("judge_v2.md")
     if not path.exists():
         sys.exit("No judge runs yet. Run: python evaluation/run_judge.py")
     rows = load_runs(path)
     agree = [r for r in rows if r["test"] == "agreement"]
     fair = [r for r in rows if r["test"] == "fairness"]
-    out = ["# Judge evaluation results", ""]
+    out = ["# Judge evaluation results" + (" (judge v2)" if OUT.name == "judge_v2.md" else " (judge v1)"), ""]
     models = sorted({r["model"] for r in rows})
     out += [f"Judge model(s): {', '.join(models)} · commit {rows[-1]['commit']} · {rows[-1]['time'][:10]}", ""]
 

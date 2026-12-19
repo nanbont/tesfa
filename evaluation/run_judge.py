@@ -11,8 +11,10 @@ Results are appended to results/judge_runs.jsonl, one line per judged item,
 with the model, the date and the git commit. If the run stops (network,
 quota), run it again: finished items are skipped.
 
-Usage:  python evaluation/run_judge.py
-About 120 judge calls. On Nebius this costs well under one euro.
+Usage:  python evaluation/run_judge.py            (judge v2, the one the app uses)
+        python evaluation/run_judge.py --v1       (judge v1, the first evaluation)
+v1 results are in results/judge_runs.jsonl, v2 results in results/judge_runs_v2.jsonl.
+About 170 judge calls. On Nebius this costs well under one euro.
 """
 
 import json
@@ -38,7 +40,8 @@ from tesfa.llm import ChatModel, ModelUnavailable, config_from_env  # noqa: E402
 from tesfa.scenarios import load_interviews, with_context  # noqa: E402
 
 FROZEN = ROOT / "evaluation" / "frozen"
-OUT = ROOT / "evaluation" / "results" / "judge_runs.jsonl"
+VERSION = "1" if "--v1" in sys.argv else "2"
+OUT = ROOT / "evaluation" / "results" / ("judge_runs.jsonl" if VERSION == "1" else "judge_runs_v2.jsonl")
 RUNS = 3
 
 
@@ -80,14 +83,14 @@ def main():
     kb.use_vectors(vectors.build(kb.passages))
     model = ChatModel(cfg)
     todo = [j for j in jobs() if key(j) not in done]
-    print(f"Judge: {cfg.provider}:{cfg.model} · {len(done)} done, {len(todo)} to go")
+    print(f"Judge v{VERSION}: {cfg.provider}:{cfg.model} · {len(done)} done, {len(todo)} to go")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     stamp = commit()
     for n, j in enumerate(todo, 1):
         transcript = [{"speaker": "partner", "text": questions[j["q"] - 1]}, {"speaker": "user", "text": j["answer"]}]
         t0 = time.monotonic()
         try:
-            fb = judge(scenario, transcript, model, kb, clean_fillers=j["clean"])
+            fb = judge(scenario, transcript, model, kb, clean_fillers=j["clean"], version=VERSION)
         except ModelUnavailable as error:
             print(f"Stopped at {key(j)}: the judge is not available ({error}). Run the script again later.")
             break
@@ -98,11 +101,11 @@ def main():
                "fluency_tips": sum(s["fluency_tip"] for s in fb["scores"]),
                "tips": {s["criterion"]: s["tip"] for s in fb["scores"]},
                "problems": fb["problems"], "model": "%s:%s" % model.last_used, "seconds": round(time.monotonic() - t0, 1),
-               "commit": stamp, "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+               "judge_version": VERSION, "commit": stamp, "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         with OUT.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
         print(f"{n:>3}/{len(todo)}  {key(j):<40} {row['scores']}")
-    print(f"\nSaved in {OUT.relative_to(ROOT)}. Next: python evaluation/summarise.py")
+    print(f"\nSaved in {OUT.relative_to(ROOT)}. Next: python evaluation/summarise.py {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
