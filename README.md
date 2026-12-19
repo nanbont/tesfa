@@ -476,7 +476,7 @@ Students who were not part of the project test Tesfa one after the other. Each o
 | T1 | With the browser voice, the caption appeared before the voice | The caption waits until the voice starts |
 | T1 | The Croatian sometimes used Serbian words and changed grammatical gender | The prompts ask for standard Croatian and keep the character's gender |
 
-T1 (local student, classic questions in Croatian) rated: realistic 4, useful 5, fair 5, trust the scores 4 (out of 5). More testers will follow.
+T1 (local student, classic questions in Croatian) rated (out of 5): realistic 4, useful 5, fair 5, trust the scores 4, easy to use 5, fast enough 4, would use it before a real interview 5. More testers will follow.
 
 ## 7. Conclusion
 
