@@ -215,7 +215,7 @@ def speak_edge(text: str, voice: str, timeout: float = 10.0) -> tuple[bytes, flo
 
     async def run():
         audio, end = bytearray(), 0.0
-        async for chunk in edge_tts.Communicate(text, voice).stream():
+        async for chunk in edge_tts.Communicate(text, voice, connect_timeout=4, max_retries=0).stream():
             if chunk["type"] == "audio":
                 audio += chunk["data"]
             elif "offset" in chunk:
@@ -236,11 +236,14 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tup
     The neural voice is tried first. It needs no key and the same voice plays in every browser.
     """
     if os.getenv("EDGE_TTS", "on") == "on":
-        try:
-            audio, seconds = speak_edge(text, edge_voice(partner, lang))
-            return audio, "audio/mpeg", seconds
-        except Exception as error:  # noqa: BLE001 - the other voices below are the backup
-            log.warning("Neural voice failed (%s: %s)", type(error).__name__, str(error)[:200])
+        # Two short tries: a stuck connection usually works at once on the second try, and the
+        # partner keeps the same voice for the whole conversation instead of switching to a backup.
+        for attempt in (1, 2):
+            try:
+                audio, seconds = speak_edge(text, edge_voice(partner, lang), timeout=5.0)
+                return audio, "audio/mpeg", seconds
+            except Exception as error:  # noqa: BLE001 - the other voices below are the backup
+                log.warning("Neural voice attempt %d failed (%s: %s)", attempt, type(error).__name__, str(error)[:200])
     sound, mime = speak(text, partner, lang)
     return sound, mime, None
 
