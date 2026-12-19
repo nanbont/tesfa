@@ -65,7 +65,7 @@ def summary(rows, lang=None):
 def main():
     kb = KnowledgeBase.load()
     results = [evaluate("keyword (BM25)", lambda q: kb.keyword_search(q, k=10))]
-    index = vectors.build(kb.passages)
+    index = vectors.build(kb.passages, embed=vectors.patient(vectors.gemini_embedder()))
     if index is None:
         print("No embedding model available (set GEMINI_API_KEY). Showing keyword search only.\n")
     else:

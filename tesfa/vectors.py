@@ -60,6 +60,29 @@ def gemini_embedder(model: str | None = None, timeout: float = 20.0) -> Embedder
     return embed
 
 
+def patient(embed: Embedder | None, waits: tuple[int, ...] = (20, 40, 65)) -> Embedder | None:
+    """For the evaluation scripts only: on a quota error (429), wait and try again instead of giving up.
+
+    The app does not use this. A user should not wait a minute, so there the keyword search takes over.
+    """
+    if embed is None:
+        return None
+    import time
+
+    def wrapped(texts: list[str]) -> list[list[float]]:
+        for wait in (*waits, None):
+            try:
+                return embed(texts)
+            except Exception as error:
+                if wait is None or "429" not in str(error) and "RateLimit" not in type(error).__name__:
+                    raise
+                print(f"embedding quota reached, waiting {wait} s")
+                time.sleep(wait)
+
+    wrapped.model_name = getattr(embed, "model_name", "custom")
+    return wrapped
+
+
 def passage_text(p: dict) -> str:
     """What gets embedded: the title says what the passage is about, the keywords add other words for it."""
     return f"{p['title']}. {p['text']} Keywords: {', '.join(p['keywords'])}"
@@ -77,6 +100,15 @@ class VectorIndex:
         import chromadb
 
         self.embed = embed
+        # The same question is embedded only once, and the vectors are kept on disk next to the index,
+        # so running an evaluation again costs no embedding calls for questions already seen.
+        self._asked_file = Path(path) / "questions.json" if path else None
+        self._asked: dict[str, list[float]] = {}
+        if self._asked_file and self._asked_file.exists():
+            try:
+                self._asked = json.loads(self._asked_file.read_text(encoding="utf-8"))
+            except ValueError:
+                self._asked = {}
         self.client = chromadb.PersistentClient(path=str(path)) if path else chromadb.EphemeralClient()
         model_name = getattr(embed, "model_name", "custom")
         stamp = _fingerprint(passages, model_name)
@@ -101,7 +133,15 @@ class VectorIndex:
         """The k passages closest in meaning, as (id, similarity) with similarity from -1 to 1 (1 = same meaning)."""
         where = {"topic": {"$in": sorted(topics)}} if topics else None
         k = min(k, self.collection.count())
-        res = self.collection.query(query_embeddings=self.embed([text]), n_results=k, where=where)
+        name = f"{getattr(self.embed, 'model_name', 'custom')}|{text}"
+        if name not in self._asked:
+            self._asked[name] = self.embed([text])[0]
+            if self._asked_file:
+                try:
+                    self._asked_file.write_text(json.dumps(self._asked), encoding="utf-8")
+                except OSError:
+                    pass
+        res = self.collection.query(query_embeddings=[self._asked[name]], n_results=k, where=where)
         return [(pid, 1.0 - dist) for pid, dist in zip(res["ids"][0], res["distances"][0])]
 
 

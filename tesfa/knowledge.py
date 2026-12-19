@@ -92,6 +92,7 @@ class KnowledgeBase:
         n = len(self.docs)
         self.idf = {w: math.log(1 + (n - f + 0.5) / (f + 0.5)) for w, f in df.items()}
         self.vectors = None  # set by use_vectors(); None = keyword search only
+        self.fallbacks = 0  # how many times meaning search failed and keyword search was used alone
 
     def use_vectors(self, index) -> "KnowledgeBase":
         """Turn on meaning-based search with a vectors.VectorIndex (or None to keep keyword search only)."""
@@ -125,6 +126,7 @@ class KnowledgeBase:
         try:
             found = self.vectors.query(query, k=max(k, 10), topics=topics)
         except Exception as error:  # quota, network: keyword search still works
+            self.fallbacks += 1
             log.warning("meaning search failed (%s); keyword search only for this question", type(error).__name__)
             return []
         return [Hit(self.by_id[pid], 0.0, sim) for pid, sim in found if pid in self.by_id and sim >= MIN_SIMILARITY][:k]
