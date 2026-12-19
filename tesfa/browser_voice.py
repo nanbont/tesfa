@@ -17,7 +17,7 @@ export default function(component) {
     try { if (window.parent && window.parent.document !== document) docs.push(window.parent.document); } catch (e) {}
     docs.forEach(d => d.querySelectorAll('.t-hold').forEach(el => el.classList.remove('t-hold')));
   };
-  setTimeout(release, 4000);  // never keep the caption hidden for long
+  setTimeout(release, 900);  // the voice usually starts within a second; never wait longer
   if (!data || !data.text || !window.speechSynthesis) { release(); return; }
   window.__tesfaSpoken = window.__tesfaSpoken || {};
   if (window.__tesfaSpoken[data.id]) { release(); return; }  // speak each line only once

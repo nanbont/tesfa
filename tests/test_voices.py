@@ -69,3 +69,11 @@ def test_male_partner_never_gets_the_female_backup_voice(monkeypatch):
     with pytest.raises(voice.NoMatchingVoice):
         voice.speak("Hello", {"name": "Marco", "gender": "male"})
     assert voice.speak("Hello", {"name": "Ana", "gender": "female"}) == (b"mp3", "audio/mp3")
+
+
+def test_browser_words_are_used_only_when_they_cover_the_recording():
+    from tesfa.recorder import browser_words_complete
+    whole = "I studied business in Bologna and I did a marketing internship at a startup for four months"
+    assert browser_words_complete(whole, 8)
+    assert not browser_words_complete("Well, we have a, uh, uh,", 20)  # the browser lost most of the answer
+    assert not browser_words_complete("yes", 1)

@@ -60,7 +60,7 @@ export default function(component) {
   const q = (s) => parentElement.querySelector(s);
   const mic = q('.mic'), live = q('.live'), bars = q('.bars'), time = q('.time'), msg = q('.msg'), heard = q('.heard');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec = null, finalText = '', interim = '', recDone = Promise.resolve();
+  let rec = null, finalText = '', interim = '', recDone = Promise.resolve(), keep = false;
   if (!mic || mic.dataset.ready) return;
   mic.dataset.ready = '1';
   for (let i = 0; i < 64; i++) bars.appendChild(document.createElement('i'));
@@ -88,13 +88,23 @@ export default function(component) {
         }
         heard.textContent = (finalText + interim).trim(); heard.hidden = !heard.textContent;
       };
-      recDone = new Promise((resolve) => { rec.onend = resolve; rec.onerror = resolve; });
+      // Chrome stops listening by itself after a short pause. While the user is still
+      // recording, start it again, so the words after the pause are not lost.
+      keep = true;
+      recDone = new Promise((resolve) => {
+        rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') keep = false; };
+        rec.onend = () => {
+          if (keep) { finalText += interim ? interim + ' ' : ''; interim = ''; try { rec.start(); return; } catch (e) {} }
+          resolve();
+        };
+      });
       rec.start();
     } catch (e) { rec = null; }
   };
 
   const stopWords = async () => {
     if (!rec) return '';
+    keep = false;
     try { rec.stop(); } catch (e) {}
     await Promise.race([recDone, new Promise(r => setTimeout(r, 1200))]);  // wait for the last words
     return (finalText + ' ' + interim).replace(/\\s+/g, ' ').trim();
@@ -145,7 +155,7 @@ export default function(component) {
     };
     draw();
   };
-  q('.cancel').onclick = () => { chunks = []; if (rec) { try { rec.abort(); } catch (e) {} } stopAll(); };
+  q('.cancel').onclick = () => { chunks = []; keep = false; if (rec) { try { rec.abort(); } catch (e) {} } stopAll(); };
   q('.send').onclick = async () => {
     const secs = (Date.now() - started) / 1000, rate = ctx ? ctx.sampleRate : 48000, recorded = chunks;
     stopAll();
@@ -166,3 +176,14 @@ def record(key: str, lang: str = "en-US") -> tuple[bytes, float, str] | None:
     if not audio or not audio.get("b64"):
         return None
     return base64.b64decode(audio["b64"]), float(audio.get("secs", 0)), str(audio.get("text") or "").strip()
+
+
+def browser_words_complete(heard: str, secs: float) -> bool:
+    """True if the browser's live words look like the whole answer.
+
+    People say about 2 words a second. If the browser has far fewer words than the
+    length of the recording suggests, it lost part of the answer, so the audio is
+    transcribed by the model instead.
+    """
+    words = len(heard.split())
+    return words >= 2 and words >= 0.9 * secs - 2
