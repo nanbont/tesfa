@@ -134,3 +134,12 @@ def test_each_source_is_tagged_once():
     text = KB.readable("Do not say perfectionist [K11]. It is too obvious [K11]. Use STAR [K50].\n- Avoid cliches [K11].")
     assert text.count("slide 22") == 1 and "MIT" in text and "[K" not in text
     assert "[K" not in KB.readable("Avoid buzzwords like team player [K29, K41].")
+
+
+def test_own_situation_gets_no_job_interview_advice():
+    kb = KnowledgeBase.load()
+    s = {"kind": "custom", "questions": ["Hi, you wanted to talk to me?", "Why do you need fewer hours during exams?",
+                                         "Where do you see this going in the next months?"],
+         "rubric": [{"id": "goal", "name": "Goal"}], "job_ad": ""}
+    chosen = select_for_conversation(kb, s, k=4)
+    assert chosen and all(p["topic"] not in ("interview", "classic_questions", "behavioural", "cv") for p in chosen)

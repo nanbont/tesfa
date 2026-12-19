@@ -41,7 +41,7 @@ JUDGE_CFG = config_from_env("JUDGE")
 LONG_CFG = dataclasses.replace(PARTNER_CFG, timeout=max(PARTNER_CFG.timeout, float(os.getenv("LONG_TIMEOUT", "60"))))
 DEMO = PARTNER_CFG.provider == "mock"
 VOICE_ON = os.getenv("VOICE", "on") == "on"
-VOICE_IN = VOICE_ON and not DEMO and bool(os.getenv("GEMINI_API_KEY"))
+VOICE_IN = VOICE_ON and not DEMO and bool(os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY"))
 
 
 @st.cache_resource
@@ -512,9 +512,11 @@ def page_practice():
             try:
                 with st.spinner(f"{p['name']} is about to speak..."):
                     t0 = time.monotonic()
-                    sound, mime = voice.speak(last, p, languages.get(s.get("language"))["tts"])
+                    sound, mime, length = voice.speak_timed(last, p, languages.get(s.get("language"))["tts"])
                 log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
-                if mime == "audio/wav":
+                if length:
+                    talk_secs = max(1.0, length)
+                elif mime == "audio/wav":
                     talk_secs = max(1.0, voice.wav_seconds(sound))
             except voice.NoMatchingVoice:
                 sound, mime = None, "silent"  # the caption below is shown instead
@@ -607,13 +609,16 @@ def answer_box():
         rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}", lang=languages.get(s.get("language"))["speech"])
         if rec:
             wav, secs, heard = rec
-            if browser_words_complete(heard, secs):  # the browser already wrote the words down: no extra model call
+            # With Whisper, the server writes every answer down, the same way in every browser.
+            # Without it, the browser's own words are used when they look complete.
+            if not voice.whisper_ready() and browser_words_complete(heard, secs):
                 ok, text = True, heard
                 log.info("voice in (%.1f s of audio) written by the browser", secs)
             else:
                 with st.spinner("Sending..."):
                     t0 = time.monotonic()
-                    ok, text = safely(voice.transcribe, wav,
+                    ok, text = safely(voice.transcribe, wav, None, s.get("language") or "en",
+                                      voice.hint_words(s.get("cv", ""), s.get("job_ad", "")),
                                       message="I could not hear that recording. Please record again, or type your answer.")
                 log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
                 if not (ok and text) and len(heard.split()) >= 2:

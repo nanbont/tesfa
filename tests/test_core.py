@@ -5,7 +5,7 @@ import pytest
 from tesfa import demo, examples
 from tesfa.judge import judge, validate
 from tesfa.llm import ChatModel, ModelConfig
-from tesfa.partner import Partner, build_system_prompt
+from tesfa.partner import MAX_FOLLOW_UPS, Partner, build_system_prompt
 from tesfa.prep import make_prep_sheet
 from tesfa.scenarios import build_custom, load_interviews, with_context
 
@@ -110,3 +110,17 @@ def test_a_model_that_never_ends_is_stopped():
     assert p.finished and p.answers_given() == len(s["questions"]) + MAX_FOLLOW_UPS  # main points + follow-ups, then it closes
     assert all("system" not in t["text"].lower() for t in p.transcript())  # the closing note is never shown
     assert all(m["role"] != "system" for m in p.messages[1:])  # and not left in the conversation
+
+
+def test_the_last_line_never_asks_a_question():
+    from tesfa.partner import without_final_question, CLOSING
+    assert without_final_question("Thank you, Lena. Do you have any questions?") == "Thank you, Lena."
+    assert without_final_question("Any questions for me?", "hr") == CLOSING["hr"]
+    s = load_interviews()["hr_screening"]
+    n = len(s["questions"]) + MAX_FOLLOW_UPS
+    m = ChatModel(ModelConfig("mock", "mock-model"), mock_replies=["Hi, tell me about yourself."] + ["And why?"] * n)
+    p = Partner(with_context(s, "cv", "ad"), m)
+    p.start()
+    for _ in range(n):
+        p.answer("I study computer science.")
+    assert p.finished and not p.transcript()[-1]["text"].endswith("?")

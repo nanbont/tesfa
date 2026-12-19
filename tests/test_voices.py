@@ -3,6 +3,8 @@
 import base64
 import json
 
+import pytest
+
 from tesfa import voice
 from tesfa.avatars import avatar_svg
 from tesfa.scenarios import load_interviews
@@ -77,3 +79,39 @@ def test_browser_words_are_used_only_when_they_cover_the_recording():
     assert browser_words_complete(whole, 8)
     assert not browser_words_complete("Well, we have a, uh, uh,", 20)  # the browser lost most of the answer
     assert not browser_words_complete("yes", 1)
+
+
+def test_hint_words_keep_the_technical_words_of_the_cv():
+    hints = voice.hint_words("I used Python, Pandas and scikit-learn. Backend in Node.js and FastAPI.", "Junior role")
+    for w in ["Pandas", "scikit-learn", "Node.js", "FastAPI"]:
+        assert w in hints
+    assert "used" not in hints
+
+
+def test_whisper_is_used_first_when_there_is_a_groq_key(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setattr(voice, "transcribe_whisper", lambda wav, lang, hints: "I built the login page")
+    assert voice.transcribe(b"RIFF fake", lang="en") == "I built the login page"
+
+
+def test_failed_whisper_without_a_backup_key_is_reported(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(voice, "transcribe_whisper", lambda *a: (_ for _ in ()).throw(TimeoutError()))
+    with pytest.raises(voice.ModelUnavailable):
+        voice.transcribe(b"RIFF fake", lang="en")
+
+
+def test_neural_voice_matches_gender_and_language():
+    assert voice.edge_voice({"gender": "female"}, "hr") == "hr-HR-GabrijelaNeural"
+    assert voice.edge_voice({"gender": "male"}, "it") == "it-IT-DiegoNeural"
+    assert voice.edge_voice({"gender": "female"}, "en") == "en-US-AvaNeural"
+    assert voice.edge_voice({}, "xx").startswith("en-US")
+
+
+def test_neural_voice_first_then_the_old_voices(monkeypatch):
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v: (b"mp3", 2.5))
+    assert voice.speak_timed("Hello", {"gender": "male"}) == (b"mp3", "audio/mpeg", 2.5)
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v: (_ for _ in ()).throw(TimeoutError()))
+    monkeypatch.setattr(voice, "speak", lambda text, p, lang: (b"wav", "audio/wav"))
+    assert voice.speak_timed("Hello", {"gender": "female"}) == (b"wav", "audio/wav", None)
