@@ -6,7 +6,7 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2037%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-95%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2051%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-99%20passing-brightgreen)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app)
 
@@ -82,7 +82,7 @@ Tesfa turns the course material into a practice partner:
 
 ### The sources
 
-Tesfa's advice comes from a knowledge base of **37 short passages** in [`knowledge/kb.json`](knowledge/kb.json). I wrote each passage in my own words from these sources:
+Tesfa's advice comes from a knowledge base of **51 short passages** in [`knowledge/kb.json`](knowledge/kb.json): 37 from the first version and 14 added in phase 12 for Ask the coach. I wrote each passage in my own words from these sources:
 
 | Source | Type | What it gives Tesfa | Passages |
 |---|---|---|---|
@@ -93,6 +93,13 @@ Tesfa's advice comes from a knowledge base of **37 short passages** in [`knowled
 | [MIT Career Advising: the STAR method](https://capd.mit.edu/resources/the-star-method-for-behavioral-interviews) | University career guide | Structuring behavioural answers, preparing stories | 2 |
 | [EURES: impressing employers in interviews](https://eures.europa.eu/how-impress-employers-job-interviews-2022-04-08_hr) | EU employment service | Research, strengths and weaknesses, closing questions, body language | 5 |
 | My critical review (Alemu, 2026) | Own work | The three context questions; why cues depend on culture | 2 |
+| [EURES: standing out in an online interview](https://eures.europa.eu/how-stand-out-online-job-interview-2020-04-17_en) | EU employment service | Video and recorded interviews: equipment, setting, eye contact | 4 |
+| [Europass: the cover letter](https://europass.europa.eu/en/create-europass-cover-letter) | Official guide | Structure, length and style of a cover letter | 2 |
+| [MIT Career Advising: LinkedIn profiles](https://capd.mit.edu/resources/linkedin-2/) | University career guide | What LinkedIn is for; headline, photo, summary, skills | 3 |
+| [MIT Career Advising: interview primer](https://capd.mit.edu/resources/interview-primer/) | University career guide | "Tell me about yourself", preparing from the job ad, questions to ask, thank-you notes | 4 |
+| [MIT Career Advising: salary negotiation](https://capd.mit.edu/resources/demystifying-the-salary-negotiation-process-5-key-takeaways-from-mit-alumni/) | University career guide | Salary questions and job offers | 1 |
+
+The 14 coach passages use their own topics (online interview, cover letter, LinkedIn profile, after the interview, offer). The judge and the prep sheet of the four interview types use only the original topics, so the judge sees exactly the passages it was evaluated with.
 
 The user's own **CV and job ad** are the second data source. They are used only during the session and never saved.
 
@@ -124,7 +131,7 @@ Every passage has the same fields, so the chatbot can search it, cite it and sho
 
 ```mermaid
 flowchart LR
-    S1[Course slides<br/>interviews] --> KB[(knowledge/kb.json<br/>37 passages)]
+    S1[Course slides<br/>interviews] --> KB[(knowledge/kb.json<br/>51 passages)]
     S2[Course slides<br/>CV writing] --> KB
     S3[Course CV criteria] --> KB
     S4[Europass] --> KB
@@ -179,7 +186,7 @@ flowchart TB
 
     subgraph DATA[Back-end data]
         SC[(scenarios/*.json<br/>questions + rubrics)]
-        KB[(knowledge/kb.json<br/>37 passages)]
+        KB[(knowledge/kb.json<br/>51 passages)]
         VDB[(ChromaDB<br/>meaning search)]
         LOG[(logs/sessions.jsonl<br/>text transcripts only)]
     end
@@ -269,7 +276,7 @@ I built Tesfa in Python with Streamlit, the platform from our course material. A
 
 ```mermaid
 timeline
-    title Tesfa in eleven phases
+    title Tesfa in twelve phases
     Phase 1 : First version : partner, judge, quote check, demo mode, tests
     Phase 2 : Reliability : retries, backup models, time limits
     Phase 3 : Voice : speech in and out, matching voices and pictures
@@ -281,9 +288,10 @@ timeline
     Phase 9 : Models and speed : Qwen interviewer, DeepSeek judge, fairness rule
     Phase 10 : Evaluation : frozen test set, two human raters, fairness pairs
     Phase 11 : Student testers : five testers, voice on the server for every browser, cleaner endings
+    Phase 12 : Final round : no repeated questions, judge v2, 14 coach passages, Croatian test
 ```
 
-*Figure 7. The eleven phases of the project.*
+*Figure 7. The twelve phases of the project.*
 
 ### Phase 1: the first version
 
@@ -398,22 +406,30 @@ So the voice moved to the server. The browser now only records and plays audio, 
 
 The testers also found two conversation bugs, both fixed: the interviewer sometimes asked one more question after the interview had ended, and an own scenario (asking a manager for fewer hours) got job-interview advice in its prep sheet.
 
+### Phase 12: final round
+
+Three changes came from the last tests:
+
+- **No repeated questions.** In a Croatian test with deliberately empty answers ("hvala"), Petra asked the same question four times. Now, when the interviewer is about to repeat a question it already asked, it is asked once more with a note to move on to the next main question.
+- **Judge v2.** The evaluation (section 6.4) and a student tester both found the judge too generous: ordinary answers got 4 out of 5. Judge v2 adds a clear scale: 3 is an ordinary answer, 4 needs a concrete, checkable detail in every answer, 5 is rare, and a "thank you" or a few words score at most 2. Judge v2 was run on the same frozen test set and compared with v1 against the same human raters (`python evaluation/run_judge.py`, then `python evaluation/compare_judges.py`).
+- **14 new passages for Ask the coach.** The coach could not explain what LinkedIn is. The new passages cover LinkedIn profiles, cover letters, online and recorded interviews, "tell me about yourself", questions to ask at the end, thank-you notes and salary questions, from EURES, Europass and MIT Career Advising.
+
 ## 6. Testing
 
 ### 6.1 Automatic tests
 
-95 automatic tests run without an API key (`python -m pytest`):
+99 automatic tests run without an API key (`python -m pytest`):
 
 | File | Tests | What they check |
 |---|---|---|
-| `test_core.py` | 16 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged; the interview ends with a goodbye, never with a question |
+| `test_core.py` | 17 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged; the interview ends with a goodbye, never with a question; a repeated question is replaced by the next one |
 | `test_reliability.py` | 16 | Retries, backup models, skipping a model on a quota error or a timeout, error messages never show a key |
-| `test_knowledge.py` | 27 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once; own situations get no interview advice |
+| `test_knowledge.py` | 29 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once; own situations get no interview advice; the coach passages never reach the judge |
 | `test_voices.py` | 14 | Whisper is used first and Gemini is the backup; CV words are passed as hints; each character has a fixed neural voice per language and gender, tried twice before a backup; the transcript keeps only the words |
 | `test_languages.py` | 5 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach; the coach refuses off-topic questions in that language; Croatian prompts ask for standard Croatian and one grammatical gender |
 | `test_vectors.py` | 10 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search |
 | `test_fairness.py` | 4 | Filler sounds are removed before judging; tips about fluency are flagged; quotes still match |
-| `test_evaluation.py` | 3 | The agreement numbers (exact, within one point, weighted kappa) are computed correctly |
+| `test_evaluation.py` | 4 | The agreement numbers (exact, within one point, weighted kappa) are computed correctly; judge v2 adds the strict scale and v1 stays as evaluated |
 
 ### 6.2 Testing with a real model, and what I fixed
 
@@ -515,6 +531,21 @@ What they found most useful: the report card that quotes their own words and nam
 
 After the fixes, full voice interviews in Chrome and Firefox worked: every answer was written down completely in under a second, and the interviewer kept one voice to the end.
 
+### 6.6 Every functionality, and how it was tested
+
+| Functionality | Automatic tests | My live tests | Student testers |
+|---|---|---|---|
+| Interview practice, four types | `test_core.py` | All four types, by voice and text | T1 to T5: all four types |
+| Tailoring to the CV and job ad | `test_core.py` | Questions and tips named the CV projects and the company | T5: "pulled my exact Python, Pandas and thesis details" |
+| Any conversation (own scenario) | `test_core.py`, `test_knowledge.py` | Asking a manager for fewer hours | T3, in Italian |
+| Prep sheet | `test_core.py`, `test_knowledge.py` | Context questions, likely questions, sources | T3 (found the interview tips bug) |
+| Voice in and out | `test_voices.py` | Chrome and Firefox, English and Croatian | T2 to T5 |
+| Report card | `test_core.py`, `test_knowledge.py`, `test_fairness.py` | Quotes checked by hand; fair to fillers | All five rated usefulness 4 or 5 |
+| Try again and compare | `test_core.py` | Second attempt with the changes shown | T2 named it the most useful part |
+| Ask the coach | `test_knowledge.py`, `test_vectors.py` | Course questions, off-topic refusal, new topics | T2 |
+| Three languages | `test_languages.py` | Croatian interview with Petra's Croatian voice | T1 (Croatian), T3 (Italian) |
+| Evaluation of the judge | `test_evaluation.py` | Frozen test set, two human raters, v1 and v2 | T2 confirmed the leniency |
+
 ## 7. Conclusion
 
 **Features:** voice interview practice tailored to a CV and job ad, four interview types, any custom conversation, a prep sheet that reads the context first, a report card with quotes, tips with sources and attempt comparison, Ask the coach, three languages, and a public link.
@@ -530,7 +561,7 @@ After the fixes, full voice interviews in Chrome and Firefox worked: every answe
 
 **Possible improvements:**
 
-1. Make the judge a little stricter (it scores about 0.3 to 0.5 points higher than humans, and a student tester noticed it too), then repeat the evaluation.
+1. Keep calibrating the judge against more human raters (judge v2 was the first step, see phase 12).
 2. Judge each answer more than once and use the middle score, to make scores more stable.
 3. More raters and real candidate answers instead of written ones.
 4. Simple delivery metrics from the voice (speaking speed, filler words, long pauses).
@@ -569,7 +600,7 @@ python -m pytest
 | `tesfa/recorder.py` | The mic with ✕ and ✓, records audio in every browser |
 | `tesfa/browser_voice.py` | The backup voice from the browser |
 | `tesfa/languages.py` | English, Croatian and Italian |
-| `knowledge/kb.json` | The knowledge base: 37 passages and 7 sources |
+| `knowledge/kb.json` | The knowledge base: 51 passages and 12 sources |
 | `scenarios/*.json` | Interview types, questions and rubrics |
 | `evaluation/` | Plan, frozen test set, human ratings, scripts and results |
 | `scripts/` | Checks for the Nebius setup and the reply speed |
