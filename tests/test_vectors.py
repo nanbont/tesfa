@@ -162,3 +162,17 @@ def test_patient_embedder_does_not_hide_other_errors():
     except ValueError:
         return
     raise AssertionError("the error should not be hidden")
+
+
+def test_a_question_is_embedded_once_and_kept_on_disk(tmp_path):
+    calls = []
+
+    def embed(texts):
+        calls.append(len(texts))
+        return [[float(len(t)), 1.0] for t in texts]
+
+    embed.model_name = "m"
+    passages = [{"id": "K1", "title": "a", "text": "b", "keywords": [], "topic": "cv", "source": "S1"}]
+    vectors.VectorIndex(passages, embed, tmp_path).query("hello", k=1)
+    vectors.VectorIndex(passages, embed, tmp_path).query("hello", k=1)
+    assert calls == [1, 1]  # the passage once, the question once, nothing for the second index

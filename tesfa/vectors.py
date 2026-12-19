@@ -100,7 +100,15 @@ class VectorIndex:
         import chromadb
 
         self.embed = embed
-        self._asked: dict[str, list[float]] = {}  # the same question is embedded only once
+        # The same question is embedded only once, and the vectors are kept on disk next to the index,
+        # so running an evaluation again costs no embedding calls for questions already seen.
+        self._asked_file = Path(path) / "questions.json" if path else None
+        self._asked: dict[str, list[float]] = {}
+        if self._asked_file and self._asked_file.exists():
+            try:
+                self._asked = json.loads(self._asked_file.read_text(encoding="utf-8"))
+            except ValueError:
+                self._asked = {}
         self.client = chromadb.PersistentClient(path=str(path)) if path else chromadb.EphemeralClient()
         model_name = getattr(embed, "model_name", "custom")
         stamp = _fingerprint(passages, model_name)
@@ -125,9 +133,15 @@ class VectorIndex:
         """The k passages closest in meaning, as (id, similarity) with similarity from -1 to 1 (1 = same meaning)."""
         where = {"topic": {"$in": sorted(topics)}} if topics else None
         k = min(k, self.collection.count())
-        if text not in self._asked:
-            self._asked[text] = self.embed([text])[0]
-        res = self.collection.query(query_embeddings=[self._asked[text]], n_results=k, where=where)
+        name = f"{getattr(self.embed, 'model_name', 'custom')}|{text}"
+        if name not in self._asked:
+            self._asked[name] = self.embed([text])[0]
+            if self._asked_file:
+                try:
+                    self._asked_file.write_text(json.dumps(self._asked), encoding="utf-8")
+                except OSError:
+                    pass
+        res = self.collection.query(query_embeddings=[self._asked[name]], n_results=k, where=where)
         return [(pid, 1.0 - dist) for pid, dist in zip(res["ids"][0], res["distances"][0])]
 
 
