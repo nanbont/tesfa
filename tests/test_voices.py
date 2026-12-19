@@ -110,8 +110,21 @@ def test_neural_voice_matches_gender_and_language():
 
 
 def test_neural_voice_first_then_the_old_voices(monkeypatch):
-    monkeypatch.setattr(voice, "speak_edge", lambda text, v: (b"mp3", 2.5))
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (b"mp3", 2.5))
     assert voice.speak_timed("Hello", {"gender": "male"}) == (b"mp3", "audio/mpeg", 2.5)
-    monkeypatch.setattr(voice, "speak_edge", lambda text, v: (_ for _ in ()).throw(TimeoutError()))
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (_ for _ in ()).throw(TimeoutError()))
     monkeypatch.setattr(voice, "speak", lambda text, p, lang: (b"wav", "audio/wav"))
     assert voice.speak_timed("Hello", {"gender": "female"}) == (b"wav", "audio/wav", None)
+
+
+def test_neural_voice_is_tried_twice_before_the_backup(monkeypatch):
+    calls = []
+
+    def flaky(text, v, timeout=5.0):
+        calls.append(1)
+        if len(calls) == 1:
+            raise TimeoutError()
+        return b"mp3", 1.5
+    monkeypatch.setattr(voice, "speak_edge", flaky)
+    assert voice.speak_timed("Thanks, Lena.", {"gender": "male"}) == (b"mp3", "audio/mpeg", 1.5)
+    assert len(calls) == 2
