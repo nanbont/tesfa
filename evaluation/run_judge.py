@@ -13,6 +13,8 @@ quota), run it again: finished items are skipped.
 
 Usage:  python evaluation/run_judge.py            (judge v2, the one the app uses)
         python evaluation/run_judge.py --v1       (judge v1, the first evaluation)
+        python evaluation/run_judge.py --redo     (judge again the rows that used a backup model
+                                                   or keyword search only, see the end of a run)
 v1 results are in results/judge_runs.jsonl, v2 results in results/judge_runs_v2.jsonl.
 About 170 judge calls. On Nebius this costs well under one euro.
 """
@@ -43,6 +45,7 @@ FROZEN = ROOT / "evaluation" / "frozen"
 VERSION = "1" if "--v1" in sys.argv else "2"
 OUT = ROOT / "evaluation" / "results" / ("judge_runs.jsonl" if VERSION == "1" else "judge_runs_v2.jsonl")
 RUNS = 3
+REDO = "--redo" in sys.argv
 
 
 def commit() -> str:
@@ -74,13 +77,20 @@ def main():
     cfg = config_from_env("JUDGE")
     if cfg.provider == "mock":
         sys.exit("JUDGE_PROVIDER is mock. Set the judge model in .env first.")
-    done = set()
+    primary = f"{cfg.provider}:{cfg.model}"
+    kept = []
     if OUT.exists():
-        done = {key(json.loads(line)) for line in OUT.read_text(encoding="utf-8").splitlines() if line.strip()}
+        kept = [json.loads(line) for line in OUT.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if REDO:
+        unclean = [r for r in kept if r["model"] != primary or r.get("keyword_only")]
+        kept = [r for r in kept if r not in unclean]
+        OUT.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")
+        print(f"Judging again {len(unclean)} rows (backup model or keyword search only).")
+    done = {key(r) for r in kept}
     scenario = with_context(load_interviews()["classic_questions"], EXAMPLE_CV, EXAMPLE_JOB_AD)
     questions = scenario["questions"]
     kb = KnowledgeBase.load()
-    kb.use_vectors(vectors.build(kb.passages))
+    kb.use_vectors(vectors.build(kb.passages, embed=vectors.patient(vectors.gemini_embedder())))
     model = ChatModel(cfg)
     todo = [j for j in jobs() if key(j) not in done]
     print(f"Judge v{VERSION}: {cfg.provider}:{cfg.model} · {len(done)} done, {len(todo)} to go")
@@ -89,6 +99,7 @@ def main():
     for n, j in enumerate(todo, 1):
         transcript = [{"speaker": "partner", "text": questions[j["q"] - 1]}, {"speaker": "user", "text": j["answer"]}]
         t0 = time.monotonic()
+        before = kb.fallbacks
         try:
             fb = judge(scenario, transcript, model, kb, clean_fillers=j["clean"], version=VERSION)
         except ModelUnavailable as error:
@@ -101,10 +112,15 @@ def main():
                "fluency_tips": sum(s["fluency_tip"] for s in fb["scores"]),
                "tips": {s["criterion"]: s["tip"] for s in fb["scores"]},
                "problems": fb["problems"], "model": "%s:%s" % model.last_used, "seconds": round(time.monotonic() - t0, 1),
-               "judge_version": VERSION, "commit": stamp, "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+               "keyword_only": kb.fallbacks > before, "judge_version": VERSION, "commit": stamp, "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         with OUT.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
         print(f"{n:>3}/{len(todo)}  {key(j):<40} {row['scores']}")
+    rows = [json.loads(line) for line in OUT.read_text(encoding="utf-8").splitlines() if line.strip()]
+    unclean = [key(r) for r in rows if r["model"] != primary or r.get("keyword_only")]
+    if unclean:
+        print(f"\n{len(unclean)} rows used a backup model or keyword search only: {', '.join(unclean)}")
+        print("Run python evaluation/run_judge.py --redo to judge them again.")
     print(f"\nSaved in {OUT.relative_to(ROOT)}. Next: python evaluation/summarise.py {OUT.relative_to(ROOT)}")
 
 

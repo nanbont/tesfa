@@ -135,3 +135,30 @@ def test_search_puts_meaning_first_and_fills_with_keywords(tmp_path):
     assert hits[0].similarity is not None  # the best place goes to the meaning search
     ids = [h.passage["id"] for h in hits]
     assert len(ids) == len(set(ids))  # no passage twice
+
+
+def test_patient_embedder_waits_on_quota_and_tries_again(monkeypatch):
+    import time
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    calls = []
+
+    def flaky(texts):
+        calls.append(1)
+        if len(calls) < 3:
+            raise RuntimeError("Error code: 429 - quota")
+        return [[1.0, 0.0] for _ in texts]
+
+    flaky.model_name = "m"
+    embed = vectors.patient(flaky)
+    assert embed(["a"]) == [[1.0, 0.0]] and len(calls) == 3 and embed.model_name == "m"
+
+
+def test_patient_embedder_does_not_hide_other_errors():
+    def broken(texts):
+        raise ValueError("bad input")
+
+    try:
+        vectors.patient(broken)(["a"])
+    except ValueError:
+        return
+    raise AssertionError("the error should not be hidden")

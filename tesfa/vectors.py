@@ -60,6 +60,29 @@ def gemini_embedder(model: str | None = None, timeout: float = 20.0) -> Embedder
     return embed
 
 
+def patient(embed: Embedder | None, waits: tuple[int, ...] = (20, 40, 65)) -> Embedder | None:
+    """For the evaluation scripts only: on a quota error (429), wait and try again instead of giving up.
+
+    The app does not use this. A user should not wait a minute, so there the keyword search takes over.
+    """
+    if embed is None:
+        return None
+    import time
+
+    def wrapped(texts: list[str]) -> list[list[float]]:
+        for wait in (*waits, None):
+            try:
+                return embed(texts)
+            except Exception as error:
+                if wait is None or "429" not in str(error) and "RateLimit" not in type(error).__name__:
+                    raise
+                print(f"embedding quota reached, waiting {wait} s")
+                time.sleep(wait)
+
+    wrapped.model_name = getattr(embed, "model_name", "custom")
+    return wrapped
+
+
 def passage_text(p: dict) -> str:
     """What gets embedded: the title says what the passage is about, the keywords add other words for it."""
     return f"{p['title']}. {p['text']} Keywords: {', '.join(p['keywords'])}"
@@ -77,6 +100,7 @@ class VectorIndex:
         import chromadb
 
         self.embed = embed
+        self._asked: dict[str, list[float]] = {}  # the same question is embedded only once
         self.client = chromadb.PersistentClient(path=str(path)) if path else chromadb.EphemeralClient()
         model_name = getattr(embed, "model_name", "custom")
         stamp = _fingerprint(passages, model_name)
@@ -101,7 +125,9 @@ class VectorIndex:
         """The k passages closest in meaning, as (id, similarity) with similarity from -1 to 1 (1 = same meaning)."""
         where = {"topic": {"$in": sorted(topics)}} if topics else None
         k = min(k, self.collection.count())
-        res = self.collection.query(query_embeddings=self.embed([text]), n_results=k, where=where)
+        if text not in self._asked:
+            self._asked[text] = self.embed([text])[0]
+        res = self.collection.query(query_embeddings=[self._asked[text]], n_results=k, where=where)
         return [(pid, 1.0 - dist) for pid, dist in zip(res["ids"][0], res["distances"][0])]
 
 
