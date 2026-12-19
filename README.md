@@ -411,7 +411,7 @@ The testers also found two conversation bugs, both fixed: the interviewer someti
 Three changes came from the last tests:
 
 - **No repeated questions.** In a Croatian test with deliberately empty answers ("hvala"), Petra asked the same question four times. Now, when the interviewer is about to repeat a question it already asked, it is asked once more with a note to move on to the next main question.
-- **Judge v2.** The evaluation (section 6.4) and a student tester both found the judge too generous: ordinary answers got 4 out of 5. Judge v2 adds a clear scale: 3 is an ordinary answer, 4 needs a concrete, checkable detail in every answer, 5 is rare, and a "thank you" or a few words score at most 2. Judge v2 was run on the same frozen test set and compared with v1 against the same human raters (`python evaluation/run_judge.py`, then `python evaluation/compare_judges.py`).
+- **Judge v2.** The evaluation (section 6.4) and a student tester both found the judge too generous: ordinary answers got 4 out of 5. Judge v2 adds a clear scale: 3 is an ordinary answer, 4 needs a concrete, checkable detail in every answer, 5 is rare, and a "thank you" or a few words score at most 2. Judge v2 is run on the same frozen test set and compared with v1 against the same human raters (`python evaluation/run_judge.py`, then `python evaluation/compare_judges.py`); the results are in `evaluation/results/judge_v1_v2.md`.
 - **14 new passages for Ask the coach.** The coach could not explain what LinkedIn is. The new passages cover LinkedIn profiles, cover letters, online and recorded interviews, "tell me about yourself", questions to ask at the end, thank-you notes and salary questions, from EURES, Europass and MIT Career Advising.
 
 ## 6. Testing
