@@ -33,7 +33,10 @@ except ImportError:
 from tesfa import vectors  # noqa: E402
 from tesfa.knowledge import KnowledgeBase  # noqa: E402
 
-QUESTIONS = json.loads((ROOT / "evaluation" / "retrieval_questions.json").read_text(encoding="utf-8"))
+# Default: the 30 questions of the first test. Another file can be given, e.g. the coach questions:
+#   python evaluation/retrieval.py evaluation/retrieval_questions_coach.json
+QUESTIONS_FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "evaluation" / "retrieval_questions.json"
+QUESTIONS = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))
 
 
 def rank_of_first_correct(hits, expected) -> int | None:

@@ -1,0 +1,119 @@
+[
+ {
+  "lang": "en",
+  "q": "What exactly is LinkedIn and why should a student have it?",
+  "expected": [
+   "K89"
+  ]
+ },
+ {
+  "lang": "en",
+  "q": "What should my LinkedIn headline say?",
+  "expected": [
+   "K90",
+   "K29"
+  ]
+ },
+ {
+  "lang": "en",
+  "q": "How do I write a motivation letter for an internship?",
+  "expected": [
+   "K87",
+   "K88"
+  ]
+ },
+ {
+  "lang": "en",
+  "q": "My interview is on Zoom tomorrow, how do I prepare?",
+  "expected": [
+   "K84",
+   "K85",
+   "K86"
+  ]
+ },
+ {
+  "lang": "en",
+  "q": "What can I ask when they say 'any questions for us?'",
+  "expected": [
+   "K82"
+  ]
+ },
+ {
+  "lang": "en",
+  "q": "Should I send an email after the interview?",
+  "expected": [
+   "K83",
+   "K86"
+  ]
+ },
+ {
+  "lang": "hr",
+  "q": "Što je LinkedIn i čemu služi?",
+  "expected": [
+   "K89"
+  ]
+ },
+ {
+  "lang": "hr",
+  "q": "Kako napisati motivacijsko pismo?",
+  "expected": [
+   "K87",
+   "K88"
+  ]
+ },
+ {
+  "lang": "hr",
+  "q": "Kako se pripremiti za razgovor za posao preko videa?",
+  "expected": [
+   "K84",
+   "K85",
+   "K86",
+   "K93"
+  ]
+ },
+ {
+  "lang": "hr",
+  "q": "Kako odgovoriti na pitanje reci nešto o sebi?",
+  "expected": [
+   "K80"
+  ]
+ },
+ {
+  "lang": "it",
+  "q": "Come si scrive una lettera di presentazione?",
+  "expected": [
+   "K87",
+   "K88"
+  ]
+ },
+ {
+  "lang": "it",
+  "q": "Cosa devo chiedere alla fine del colloquio?",
+  "expected": [
+   "K82"
+  ]
+ },
+ {
+  "lang": "it",
+  "q": "Come parlare dello stipendio in un colloquio?",
+  "expected": [
+   "K92"
+  ]
+ },
+ {
+  "lang": "it",
+  "q": "Ho un colloquio registrato senza persone, consigli?",
+  "expected": [
+   "K93",
+   "K84"
+  ]
+ },
+ {
+  "lang": "it",
+  "q": "Cosa scrivere nel riepilogo del profilo LinkedIn?",
+  "expected": [
+   "K91",
+   "K29"
+  ]
+ }
+]

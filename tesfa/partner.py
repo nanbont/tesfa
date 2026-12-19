@@ -1,5 +1,6 @@
 """The conversation partner: plays the interviewer (or the other person) and stays in role."""
 
+import difflib
 import re
 
 from . import languages
@@ -51,6 +52,16 @@ Rules:
 - After the last main point, close the conversation in one sentence and end your message with {END_TOKEN}.
 {"- Speak ONLY " + languages.get(scenario.get("language"))["name"] + ", the whole time, even if the user switches language. The main points above are in English: say them in " + languages.get(scenario.get("language"))["name"] + "." if scenario.get("language", "en") != "en" else ""}
 {extra}"""
+
+
+MOVE_ON_NOTE = ("(Note from the system, not from the user: you already asked this question and the user did not "
+                "really answer it. Do not ask it again. Say one short, friendly sentence and move on to the next main "
+                "point you have not asked yet.)")
+
+
+def _last_sentence(text: str) -> str:
+    parts = [x for x in re.split(r"(?<=[.!?])\s+", text.replace(END_TOKEN, "").strip().lower()) if x]
+    return re.sub(r"[^\w\s]", "", parts[-1]).strip() if parts else ""
 
 
 CLOSING = {
@@ -123,6 +134,14 @@ class Partner:
 
     def _reply(self) -> str:
         text = self.model.chat(self.messages)
+        if self._repeats_a_question(text):
+            # The user gave no real answer and the model asked the same question again.
+            # A real interviewer moves on, so the model is asked once more with a note.
+            self.messages.append({"role": "system", "content": MOVE_ON_NOTE})
+            try:
+                text = self.model.chat(self.messages)
+            finally:
+                self.messages.pop()
         if END_TOKEN in text:
             text = text.replace(END_TOKEN, "").strip()
             # Some models add the end mark too early, even to a message that still asks a question.
@@ -133,6 +152,16 @@ class Partner:
             self.finished = True  # safety stop if a model never ends
         self.messages.append({"role": "assistant", "content": text})
         return text
+
+    def _repeats_a_question(self, text: str) -> bool:
+        """True if the last sentence of the new line is (almost) a question the partner already asked."""
+        new = _last_sentence(text)
+        if len(new) < 12:
+            return False
+        for m in self.messages:
+            if m["role"] == "assistant" and difflib.SequenceMatcher(None, new, _last_sentence(m["content"])).ratio() >= 0.85:
+                return True
+        return False
 
     def transcript(self) -> list[dict]:
         """The visible conversation: messages[0] is the system prompt, messages[1] the join note."""

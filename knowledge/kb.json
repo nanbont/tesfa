@@ -1,6 +1,6 @@
 {
  "about": "Tesfa knowledge base. Short passages written in my own words from the course slides and official career guides. Each passage names its source and where in the source it comes from. Course slides are summarised, not copied.",
- "version": "2026-12-14",
+ "version": "2026-12-19",
  "sources": [
   {
    "id": "S1",
@@ -57,6 +57,46 @@
    "type": "own",
    "language": "en",
    "url": ""
+  },
+  {
+   "id": "S8",
+   "short": "EURES: standing out in an online interview",
+   "citation": "EURES. (2020, April 17). How to stand out in an online job interview. European Labour Authority. Retrieved 19 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://eures.europa.eu/how-stand-out-online-job-interview-2020-04-17_en"
+  },
+  {
+   "id": "S9",
+   "short": "Europass: the cover letter",
+   "citation": "Europass. (n.d.). Create your Europass cover letter. European Union. Retrieved 19 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://europass.europa.eu/en/create-europass-cover-letter"
+  },
+  {
+   "id": "S10",
+   "short": "MIT Career Advising: LinkedIn profiles",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). LinkedIn profiles and summaries. Retrieved 19 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/linkedin-2/"
+  },
+  {
+   "id": "S11",
+   "short": "MIT Career Advising: interview primer",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). Interview primer. Retrieved 19 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/interview-primer/"
+  },
+  {
+   "id": "S12",
+   "short": "MIT Career Advising: salary negotiation",
+   "citation": "MIT Career Advising and Professional Development. (2021). Demystifying the salary negotiation process: 5 key takeaways from MIT alumni. Retrieved 19 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/demystifying-the-salary-negotiation-process-5-key-takeaways-from-mit-alumni/"
   }
  ],
  "passages": [
@@ -936,6 +976,284 @@
     "naglasak",
     "gramatika",
     "pravednost"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K80",
+   "source": "S11",
+   "where": "section 'Tell me about yourself'",
+   "topic": "interview_start",
+   "kind": "general_rule",
+   "title": "\"Tell me about yourself\"",
+   "text": "This question really means: tell me about yourself as it relates to this role. It is not a summary of your whole life. Pick the few facts that matter for the position, such as your studies, one or two relevant projects and what you want to do next, and say them like a short pitch. The same applies to 'walk me through your CV' and 'why this position?'.",
+   "keywords": [
+    "tell me about yourself",
+    "introduce yourself",
+    "pitch",
+    "walk me through",
+    "reci nešto sebi",
+    "predstavi",
+    "parlami"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K81",
+   "source": "S11",
+   "where": "section 'Preparation'",
+   "topic": "interview_start",
+   "kind": "general_rule",
+   "title": "Prepare from the job description",
+   "text": "Save the job description, because the ad may disappear before the interview. Turn its lines into practice questions: if it asks for communication or teamwork, prepare an example for each. Research the company on its website and in recent news, and practise by answering common questions out loud or recording yourself.",
+   "keywords": [
+    "prepare",
+    "preparation",
+    "job description",
+    "research company",
+    "practice",
+    "priprema",
+    "oglas",
+    "istraži tvrtku",
+    "preparazione"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K82",
+   "source": "S11",
+   "where": "section 'Questions to ask'",
+   "topic": "interview_close",
+   "kind": "general_rule",
+   "title": "Questions to ask at the end",
+   "text": "Most interviews end with 'What questions do you have for us?'. Always have a few ready: saying you have none sounds like low interest. Ask what you really want to know about the role or the team, and ask about the next steps and when you can expect to hear back. Research role-specific questions before the interview.",
+   "keywords": [
+    "questions ask",
+    "do you have any questions",
+    "end interview",
+    "next steps",
+    "pitanja kraj",
+    "imate pitanja",
+    "domande fare"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K83",
+   "source": "S11",
+   "where": "section 'Follow-up'",
+   "topic": "after_interview",
+   "kind": "depends_on_context",
+   "title": "Thank-you note after the interview",
+   "text": "After the interview, send a short thank-you email. Thank the interviewer for their time, mention one topic you talked about, and say again that you are interested. You may not get a reply, but it still helps. How common such notes are depends on the country and the company. An interview is not an offer, so keep applying until you have one.",
+   "keywords": [
+    "thank you email",
+    "thank-you note",
+    "after interview",
+    "follow up",
+    "zahvala",
+    "e-mail nakon razgovora",
+    "email ringraziamento"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K84",
+   "source": "S8",
+   "where": "section 'Before the interview'",
+   "topic": "online_interview",
+   "kind": "general_rule",
+   "title": "Online interview: test everything first",
+   "text": "Ask the employer which video tool they use and whether video is needed at all. Make sure the tool works on your device and do a test call with someone you trust to check the microphone, camera and connection. Have a plan B, such as a second device or a phone number, and join about ten minutes early.",
+   "keywords": [
+    "online interview",
+    "video interview",
+    "zoom",
+    "teams",
+    "test call",
+    "microphone",
+    "camera",
+    "online razgovor",
+    "video razgovor",
+    "colloquio online"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K85",
+   "source": "S8",
+   "where": "section 'Before the interview'",
+   "topic": "online_interview",
+   "kind": "general_rule",
+   "title": "Online interview: the place and the clothes",
+   "text": "Choose a quiet, well-lit place with a tidy background. Turn off notifications and keep people and pets out of the picture. Keep your CV, cover letter, pen and paper nearby. Dress as you would for an interview in person: first impressions count, even from your living room.",
+   "keywords": [
+    "background",
+    "lighting",
+    "dress",
+    "clothes",
+    "home",
+    "pozadina",
+    "odjeća",
+    "osvjetljenje",
+    "abbigliamento"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K86",
+   "source": "S8",
+   "where": "sections 'During' and 'After'",
+   "topic": "online_interview",
+   "kind": "general_rule",
+   "title": "Online interview: speaking on video",
+   "text": "Because of audio delays, wait a moment after the interviewer stops before you answer, so you do not talk over each other. Sit up straight, smile and look into the camera, not at the screen, to make eye contact. After the interview, send a thank-you email and be patient: large companies can take long to decide.",
+   "keywords": [
+    "eye contact",
+    "camera",
+    "delay",
+    "look camera",
+    "kontakt očima",
+    "kamera",
+    "guardare telecamera"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K87",
+   "source": "S9",
+   "where": "section 'How to write a good cover letter'",
+   "topic": "cover_letter",
+   "kind": "general_rule",
+   "title": "Cover letter: three paragraphs, one page",
+   "text": "A cover letter shows your motivation for one specific job and why you are the best candidate. A clear structure is three short paragraphs: why you want this position, why you are the right candidate with examples from your CV, and why this employer is a good match for you. Keep it to one page.",
+   "keywords": [
+    "cover letter",
+    "motivation letter",
+    "application letter",
+    "structure",
+    "motivacijsko pismo",
+    "propratno pismo",
+    "lettera presentazione"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K88",
+   "source": "S9",
+   "where": "section 'Tips'",
+   "topic": "cover_letter",
+   "kind": "general_rule",
+   "title": "Cover letter: match the ad, then check the form",
+   "text": "Read the vacancy notice carefully, highlight the skills you have that it asks for, and use the same keywords. Find out about the employer and mention one or two points about its work or culture. Write in a formal, polite tone, in short paragraphs, with a simple font of 11 to 12 points, and proofread for spelling mistakes before sending.",
+   "keywords": [
+    "keywords",
+    "vacancy",
+    "tone",
+    "proofread",
+    "font",
+    "ključne riječi",
+    "oglas",
+    "pravopis",
+    "parole chiave"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K89",
+   "source": "S10",
+   "where": "whole page",
+   "topic": "linkedin_profile",
+   "kind": "general_rule",
+   "title": "What LinkedIn is for",
+   "text": "LinkedIn is a professional network: an online profile that works like a public CV, plus a way to keep track of the people you know, from classmates and teachers to colleagues and recruiters. Recruiters search it with keywords, so a complete profile helps them find you. Networking matters during your whole career, not only when you look for a job.",
+   "keywords": [
+    "linkedin",
+    "professional network",
+    "networking",
+    "profesionalna mreža",
+    "rete professionale"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K90",
+   "source": "S10",
+   "where": "sections 'Headline' and 'Photo'",
+   "topic": "linkedin_profile",
+   "kind": "general_rule",
+   "title": "LinkedIn: headline and photo",
+   "text": "LinkedIn writes a headline for you, such as 'Student at University X', which is clear but says little. Write your own: what you do or want to do, with the keywords recruiters search for, for example 'Computer science student building web apps with React and Node'. Use a well-lit photo of your face with a neutral background; a good phone photo is enough.",
+   "keywords": [
+    "headline",
+    "photo",
+    "profile picture",
+    "naslov",
+    "fotografija",
+    "titolo profilo",
+    "foto"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K91",
+   "source": "S10",
+   "where": "sections 'Summary', 'Experience' and 'Skills'",
+   "topic": "linkedin_profile",
+   "kind": "general_rule",
+   "title": "LinkedIn: summary, experience and skills",
+   "text": "Write a summary of a few short paragraphs, in the first person, about what motivates you; it should add to your CV, not repeat it. Describe your experience like on a CV, with action verbs and concrete results, not only job titles and dates. Fill in the skills section, because complete profiles rank higher when recruiters search.",
+   "keywords": [
+    "summary",
+    "about",
+    "experience",
+    "skills",
+    "sažetak",
+    "iskustvo",
+    "vještine",
+    "riepilogo",
+    "competenze"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K92",
+   "source": "S12",
+   "where": "takeaways 1 to 5",
+   "topic": "offer",
+   "kind": "depends_on_context",
+   "title": "Salary and job offers",
+   "text": "If the salary comes up, do your homework first: find out what similar roles pay, and look at the whole package, not only the salary. Treat a negotiation as a friendly conversation with a common goal. If a company makes you an offer, they really want you, so asking a polite question about the terms is normal. What is usual depends on the country, the company and the role.",
+   "keywords": [
+    "salary",
+    "pay",
+    "negotiation",
+    "offer",
+    "benefits",
+    "plaća",
+    "pregovaranje",
+    "ponuda",
+    "stipendio",
+    "negoziazione"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K93",
+   "source": "S8",
+   "where": "whole article",
+   "topic": "online_interview",
+   "kind": "general_rule",
+   "title": "Recorded and one-way video interviews",
+   "text": "The same rules apply when you record your answers or when a system asks the questions: test your equipment, choose a quiet, tidy place, dress professionally and look into the camera. Practise first by recording short answers to common questions and watching them back. There is nobody to react, so keep each answer clear and complete on its own.",
+   "keywords": [
+    "recorded interview",
+    "one-way interview",
+    "ai interview",
+    "video answers",
+    "snimljeni razgovor",
+    "jednosmjerni intervju",
+    "colloquio registrato"
    ],
    "criteria": []
   }

@@ -143,3 +143,20 @@ def test_own_situation_gets_no_job_interview_advice():
          "rubric": [{"id": "goal", "name": "Goal"}], "job_ad": ""}
     chosen = select_for_conversation(kb, s, k=4)
     assert chosen and all(p["topic"] not in ("interview", "classic_questions", "behavioural", "cv") for p in chosen)
+
+
+def test_coach_passages_do_not_change_what_the_judge_sees():
+    kb = KnowledgeBase.load()
+    original = [p for p in kb.passages if p["id"] < "K80"]
+    assert len(original) == 37
+    for name, s in load_interviews().items():
+        s = with_context(s, examples.EXAMPLE_CV, examples.EXAMPLE_JOB_AD)
+        chosen = select_for_conversation(kb, s)
+        assert all(p["id"] < "K80" for p in chosen), name
+
+
+def test_the_coach_knows_the_new_topics():
+    kb = KnowledgeBase.load()
+    for question, expected in [("What is LinkedIn?", "K89"), ("How do I write a cover letter?", "K87"),
+                               ("Tips for a Zoom interview?", "K84")]:
+        assert expected in [h.passage["id"] for h in kb.search(question, k=3)], question

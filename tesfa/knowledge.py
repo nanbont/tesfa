@@ -203,6 +203,11 @@ class KnowledgeBase:
         return "\n".join(f"[{p['id']}] {p['title']} ({self.source_label(p)}; {p['kind']}): {p['text']}" for p in passages)
 
 
+# The topics the judge and the prep sheet use for interviews. The passages added in phase 12
+# (online interviews, cover letters, LinkedIn profiles, salary...) are for the coach; keeping them out
+# here means the judge sees the same passages as in its evaluation.
+INTERVIEW_SOURCES_TOPICS = {"interview", "classic_questions", "behavioural", "cv", "course", "linkedin",
+                            "context", "creativity"}
 INTERVIEW_TOPICS = {"interview", "classic_questions", "behavioural", "cv", "course", "linkedin"}  # not for own situations
 
 
@@ -234,14 +239,14 @@ def select_for_conversation(kb: KnowledgeBase, scenario: dict, transcript: list[
         return _for_own_situation(kb, scenario, transcript, k)
     chosen: list[dict] = []
     for q in scenario.get("questions", []):  # the best passage for each question first, so the mix stays broad
-        hits = kb.search(q, k=1)
+        hits = kb.search(q, k=1, topics=INTERVIEW_SOURCES_TOPICS)
         if hits and is_relevant(hits[0]) and hits[0].passage not in chosen:
             chosen.append(hits[0].passage)
     text = " ".join(scenario.get("questions", []))
     if transcript:
         text += " " + " ".join(t["text"] for t in transcript)
     text += " " + scenario.get("job_ad", "")[:600]
-    for h in kb.search(text, k=k):
+    for h in kb.search(text, k=k, topics=INTERVIEW_SOURCES_TOPICS):
         if len(chosen) >= k:
             break
         if h.passage not in chosen:

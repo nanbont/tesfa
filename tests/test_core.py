@@ -154,3 +154,17 @@ def test_the_partner_is_told_how_many_questions_are_left():
     p.answer("I study computer science.")
     assert "6 more question(s)" in model.notes[-1][0]  # 5 main points + 2 follow-ups, 1 answer given
     assert all(m["role"] != "system" for m in p.messages[1:])  # the note is removed after the reply
+
+
+def test_the_interviewer_moves_on_instead_of_repeating_a_question():
+    s = load_interviews()["classic_questions"]
+    q = "Koje je po tebi bilo najveće postignuće u projektu za rezervacije?"
+    replies = ["Dobrodošla, Lena. Gdje vidiš sebe za pet godina?", "Hvala. " + q, "Hvala na odgovoru. " + q,
+               "U redu, idemo dalje. Kada si morala razmišljati izvan okvira?"]
+    p = Partner(with_context(s, "cv", "ad", "hr"), ChatModel(ModelConfig("mock", "mock-model"), mock_replies=replies))
+    p.start()
+    p.answer("Za pet godina vidim se kao web developerica.")
+    p.answer("hvala")
+    last = p.transcript()[-1]["text"]
+    assert "izvan okvira" in last  # the repeated question was replaced by the next main question
+    assert all(m["role"] != "system" for m in p.messages[1:])

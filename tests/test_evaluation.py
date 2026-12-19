@@ -22,3 +22,14 @@ def test_compare_counts_exact_and_within_one():
     b = {("A01", "x"): 5, ("A02", "x"): 4, ("A03", "x"): 3, ("A05", "x"): 2}  # A04/A05 are not shared
     n, exact, within, _ = compare(a, b)
     assert (n, exact, within) == (3, "33%", "67%")
+
+
+def test_judge_v2_adds_the_strict_anchors_and_v1_stays_as_evaluated():
+    from tesfa.judge import build_prompt
+    from tesfa.scenarios import load_interviews, with_context
+    s = with_context(load_interviews()["classic_questions"], "cv", "ad")
+    t = [{"speaker": "partner", "text": "Why us?"}, {"speaker": "user", "text": "Thank you."}]
+    v1 = build_prompt(s, t, version="1")[0]["content"]
+    v2 = build_prompt(s, t, version="2")[0]["content"]
+    assert "How to use the scale" not in v1 and "How to use the scale" in v2
+    assert "3 is the normal score" in v2

@@ -14,6 +14,7 @@ Tips are grounded in the knowledge base (course slides and official career
 guides): the judge sees the relevant passages and names the one each tip uses.
 """
 
+import os
 import re
 
 from . import languages
@@ -37,8 +38,27 @@ RULES = """Scoring rules:
 - Base each tip on one of the COACHING SOURCES when one fits, and give its id in "source". Use "" when none fits.
   Do not invent rules that contradict the sources."""
 
+# Judge v2 (phase 12): the evaluation and a student tester both found v1 too generous
+# (it gave 4 to ordinary answers). These anchors make the scale explicit.
+STRICT_ANCHORS = """
+How to use the scale (follow it strictly):
+- 3 is the normal score for an ordinary answer: it answers the question, but stays general.
+- 4 needs at least one concrete, checkable detail (a project, a tool, a number, a result) in EVERY relevant answer.
+- 5 is rare: every relevant answer is specific, well structured and clearly fits the job or the goal.
+- A general claim without an example ("I work hard", "I pay attention to detail") scores at most 3 for details.
+- An answer of a few words, a "thank you", or an answer that does not answer the question scores at most 2
+  on every criterion it touches. Several such answers score 1."""
 
-def build_prompt(scenario: dict, transcript: list[dict], sources: str = "") -> list[dict]:
+
+def judge_version() -> str:
+    return os.getenv("JUDGE_VERSION", "2").strip() or "2"
+
+
+def rules(version: str | None = None) -> str:
+    return RULES + (STRICT_ANCHORS if (version or judge_version()) == "2" else "")
+
+
+def build_prompt(scenario: dict, transcript: list[dict], sources: str = "", version: str | None = None) -> list[dict]:
     rubric = "\n".join(f"- {c['id']} ({c['name']}): {c['description']}" for c in scenario["rubric"])
     context = ""
     if scenario.get("cv"):
@@ -57,7 +77,7 @@ Rubric (1 = poor, 5 = excellent; 2 and 4 sit between):
 COACHING SOURCES (from the course slides and official career guides):
 {sources or "(none)"}
 
-{RULES}
+{rules(version)}
 
 Return ONLY JSON:
 {{"scores": [{{"criterion": "<rubric id>", "score": <1-5>, "quote": "<words copied exactly from a USER turn>",
@@ -145,13 +165,13 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
 
 
 def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: KnowledgeBase | None = None,
-          clean_fillers: bool = True) -> dict:
+          clean_fillers: bool = True, version: str | None = None) -> dict:
     """clean_fillers=False is only for the fairness test, to measure what the cleaning changes."""
     if clean_fillers:
         transcript = without_fillers(transcript)
     passages = select_for_conversation(kb, scenario, transcript) if kb else []
     sources = kb.as_prompt(passages) if kb else ""
-    data, raw = chat_json(model, build_prompt(scenario, transcript, sources))
+    data, raw = chat_json(model, build_prompt(scenario, transcript, sources, version))
     result = validate(data, scenario, transcript, {p["id"] for p in passages} if kb else None)
     result["sources"] = {p["id"]: kb.source_label(p) for p in passages} if kb else {}
     result["raw"] = raw
