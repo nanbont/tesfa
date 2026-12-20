@@ -6,7 +6,7 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2051%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-99%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2051%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-102%20passing-brightgreen)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app)
 
@@ -379,7 +379,7 @@ Before choosing how to combine the two searches, I measured them on 30 questions
 | Both, merged equally (RRF) | 93% | 100% | 89% | 89% |
 | **Tesfa: meaning first, keywords fill free places** | **97%** | **100%** | **100%** | **89%** |
 
-Merging both equally was worse, because keyword matches pulled weaker passages up. So Tesfa ranks by meaning first. The similarity threshold (0.62) sits between the related questions (0.64 to 0.82) and off-topic ones such as "chocolate cake" (0.47 to 0.58), so the coach still refuses off-topic questions. Full results: [`evaluation/results/retrieval.md`](evaluation/results/retrieval.md).
+Merging both equally was worse, because keyword matches pulled weaker passages up. So Tesfa ranks by meaning first. The similarity threshold (0.62) sits between the related questions (0.64 to 0.82) and off-topic ones such as "chocolate cake" (0.47 to 0.58), so the coach still refuses off-topic questions. Full results: [`evaluation/results/retrieval.md`](evaluation/results/retrieval.md). After the 14 coach passages were added (phase 12), the same test on all 51 passages gave the same 97% for meaning search and Tesfa's search; keyword search fell to 40% and equal merging to 80%, which confirms meaning first.
 
 ### Phase 9: models, speed and fairness
 
@@ -411,14 +411,15 @@ The testers also found two conversation bugs, both fixed: the interviewer someti
 Three changes came from the last tests:
 
 - **No repeated questions.** In a Croatian test with deliberately empty answers ("hvala"), Petra asked the same question four times. Now, when the interviewer is about to repeat a question it already asked, it is asked once more with a note to move on to the next main question.
-- **Judge v2.** The evaluation (section 6.4) and a student tester both found the judge too generous: ordinary answers got 4 out of 5. Judge v2 adds a clear scale: 3 is an ordinary answer, 4 needs a concrete, checkable detail in every answer, 5 is rare, and a "thank you" or a few words score at most 2. Judge v2 is run on the same frozen test set and compared with v1 against the same human raters (`python evaluation/run_judge.py`, then `python evaluation/compare_judges.py`); the results are in `evaluation/results/judge_v1_v2.md`.
-- **14 new passages for Ask the coach.** The coach could not explain what LinkedIn is. The new passages cover LinkedIn profiles, cover letters, online and recorded interviews, "tell me about yourself", questions to ask at the end, thank-you notes and salary questions, from EURES, Europass and MIT Career Advising.
+- **Judge v2.** The evaluation (section 6.4) and a student tester both found the judge too generous: ordinary answers got 4 out of 5. Judge v2 adds a clear scale: 3 is an ordinary answer, 4 needs a concrete, checkable detail in every answer, 5 is rare, and a "thank you" or a few words score at most 2. Judge v2 is run on the same frozen test set and compared with v1 against the same human raters (`python evaluation/run_judge.py`, then `python evaluation/compare_judges.py`); the results are in [`evaluation/results/judge_v1_v2.md`](evaluation/results/judge_v1_v2.md). The scale made the judge **more consistent but not stricter**: the identical score in all three runs went from 65% to 82%, agreement stayed the same (kappa 0.90 and 0.84), but the mean score stayed at about 3.0 against 2.68 and 2.44 for the humans. Judge v2 is kept in the app; v1 stays available with `JUDGE_VERSION=1` (section 6.4).
+- **14 new passages for Ask the coach.** The coach could not explain what LinkedIn is. The new passages cover LinkedIn profiles, cover letters, online and recorded interviews, "tell me about yourself", questions to ask at the end, thank-you notes and salary questions, from EURES, Europass and MIT Career Advising. On 15 new test questions in three languages, meaning search puts a correct passage first for all 15 (keyword search alone: 14 of 15).
+- **A clean evaluation run.** The first judge v2 run hit Gemini's free embedding limit (100 per minute, 1,000 per day), so the judge got keyword-only passages and could not be compared fairly with v1. The scripts now wait on the per-minute limit, embed each question only once and keep it on disk, and mark every row that used a backup model or keyword search, so it can be judged again with `--redo`. The results above come from a run with no such rows.
 
 ## 6. Testing
 
 ### 6.1 Automatic tests
 
-99 automatic tests run without an API key (`python -m pytest`):
+102 automatic tests run without an API key (`python -m pytest`):
 
 | File | Tests | What they check |
 |---|---|---|
@@ -427,7 +428,7 @@ Three changes came from the last tests:
 | `test_knowledge.py` | 29 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once; own situations get no interview advice; the coach passages never reach the judge |
 | `test_voices.py` | 14 | Whisper is used first and Gemini is the backup; CV words are passed as hints; each character has a fixed neural voice per language and gender, tried twice before a backup; the transcript keeps only the words |
 | `test_languages.py` | 5 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach; the coach refuses off-topic questions in that language; Croatian prompts ask for standard Croatian and one grammatical gender |
-| `test_vectors.py` | 10 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search |
+| `test_vectors.py` | 13 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search; in the evaluation, a quota error is waited out and a question is embedded only once |
 | `test_fairness.py` | 4 | Filler sounds are removed before judging; tips about fluency are flagged; quotes still match |
 | `test_evaluation.py` | 4 | The agreement numbers (exact, within one point, weighted kappa) are computed correctly; judge v2 adds the strict scale and v1 stays as evaluated |
 
@@ -499,6 +500,19 @@ With the same content, the second-language version scored the same on average, a
 
 Full tables: [`evaluation/results/judge.md`](evaluation/results/judge.md). Every judge call is in [`judge_runs.jsonl`](evaluation/results/judge_runs.jsonl) with the model, the date and the commit, and `python evaluation/summarise.py` recomputes every number.
 
+**Judge v2 on the same test set** (phase 12):
+
+| Measure | Judge v1 | Judge v2 |
+|---|---|---|
+| Mean score (humans 2.68 and 2.44) | 2.96 | 3.03 |
+| Weighted kappa with rater A / rater B | 0.89 / 0.85 | 0.90 / 0.84 |
+| Higher / lower than rater B | 50 / 3 | 55 / 2 |
+| Strong, medium, weak answers | 4.81, 2.78, 1.28 | 4.81, 2.91, 1.38 |
+| Identical in all three runs | 65% | 82% |
+| Fairness (fluent minus second-language) | −0.02 | +0.17 |
+
+The stricter scale in words did not lower the scores, but it made them more stable. The fairness difference comes mostly from one pair out of 12 (five pairs higher, two lower, five equal) and is within the run-to-run variation; it is the first number to check again if the judge changes. Every v2 call is in [`judge_runs_v2.jsonl`](evaluation/results/judge_runs_v2.jsonl).
+
 ### 6.5 Testing with students
 
 Five students who were not part of the project tested Tesfa online, one after the other, and filled in an anonymous form. The problems they reported were fixed before the next round. Between them they tried all four interview types, an own scenario and the coach, in all three languages.
@@ -561,7 +575,7 @@ After the fixes, full voice interviews in Chrome and Firefox worked: every answe
 
 **Possible improvements:**
 
-1. Keep calibrating the judge against more human raters (judge v2 was the first step, see phase 12).
+1. Make the judge stricter with example answers for each score in the prompt; a scale in words made it more consistent but not stricter (section 6.4). The frozen test set and `compare_judges.py` can check any new version against the same human scores.
 2. Judge each answer more than once and use the middle score, to make scores more stable.
 3. More raters and real candidate answers instead of written ones.
 4. Simple delivery metrics from the voice (speaking speed, filler words, long pauses).
