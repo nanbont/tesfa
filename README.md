@@ -534,7 +534,6 @@ Three more testers (T6 to T8) and my own tests on an iPhone (Safari, Chrome, Edg
 | iPhone, Safari | Yes; one line late when the voice service was busy | Yes; once "send again" was needed | Clean goodbye |
 | iPhone, Opera | Yes; two lines in the backup voice | Yes | Clean goodbye |
 | Brave (tester T8) | No sound once the browser's backup voice was used | Yes | Fixed afterwards |
-| Mac, Safari and Chrome | Not tested yet | | |
 
 Typing, the prep sheet, the report card and Ask the coach work in every browser.
 
