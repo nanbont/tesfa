@@ -222,3 +222,18 @@ def test_a_finished_line_never_keeps_a_question():
     from tesfa.partner import without_final_question
     assert without_final_question("Can you tell me more? Thank you, that is all.") == "Thank you, that is all."
     assert "?" not in without_final_question("Any questions for me?")
+
+
+def test_an_ending_without_a_goodbye_gets_one():
+    from tesfa.partner import says_goodbye
+    s = load_interviews()["hr_screening"]
+    n = len(s["questions"])
+    replies = ["Hello."] + ["Why this company?", "What did you build last year?", "How do you handle stress?",
+                            "When could you start working with us?", "What salary do you expect?"][:n - 1] + [
+        "We offer a hybrid model, three days in the office. [END]"]
+    p = Partner(s, ChatModel(MOCK, mock_replies=replies))
+    p.start()
+    for _ in range(n):
+        last = p.answer("An answer.")
+    assert p.finished and last.startswith("We offer a hybrid model") and says_goodbye(last)
+    assert says_goodbye("Hvala, javit ćemo se.", "hr") and not says_goodbye("Radimo hibridno.", "hr")

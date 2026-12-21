@@ -81,6 +81,24 @@ CLOSING = {
 }
 
 
+GOODBYE = {
+    "en": "Thank you for your time, that is all from my side.",
+    "hr": "Hvala na vremenu, to je sve s moje strane.",
+    "it": "Grazie per il tuo tempo, per me è tutto.",
+}
+GOODBYE_WORDS = {
+    "en": ("thank", "bye", "in touch", "good luck", "all from my side", "that's all", "that is all", "pleasure"),
+    "hr": ("hvala", "doviđenja", "javit", "sretno", "to je sve", "zadovoljstvo"),
+    "it": ("grazie", "arrivederci", "in contatto", "buona fortuna", "è tutto", "piacere"),
+}
+
+
+def says_goodbye(text: str, lang: str = "en") -> bool:
+    """True if a closing line already thanks the user or says goodbye."""
+    low = text.lower()
+    return any(w in low for w in GOODBYE_WORDS.get(lang, GOODBYE_WORDS["en"]))
+
+
 def without_final_question(text: str, lang: str = "en") -> str:
     """Drop every question from a closing line; if nothing is left, use a standard goodbye.
 
@@ -140,9 +158,15 @@ class Partner:
                 reply = CLOSING.get(self.scenario.get("language", "en"), CLOSING["en"])
                 self.messages[-1]["content"] = reply
             self.finished = True
+        lang = self.scenario.get("language", "en")
         if self.finished and "?" in reply:
             # the conversation is over, so the last line must not ask anything
-            reply = without_final_question(reply, self.scenario.get("language", "en"))
+            reply = without_final_question(reply, lang)
+            self.messages[-1]["content"] = reply
+        if self.finished and not says_goodbye(reply, lang):
+            # The model ended with a plain answer (for example to the user's last question).
+            # A real interviewer still closes the call, so a short goodbye is added.
+            reply = f"{reply.rstrip()} {GOODBYE.get(lang, GOODBYE['en'])}".strip()
             self.messages[-1]["content"] = reply
         return reply
 
