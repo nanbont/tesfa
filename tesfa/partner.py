@@ -25,7 +25,14 @@ def build_system_prompt(scenario: dict) -> str:
     if scenario.get("job_ad"):
         context += f"\nThe job ad you are hiring for:\n{scenario['job_ad']}\n"
     if scenario.get("situation"):
-        context += f"\nThe situation:\n{scenario['situation']}\n"
+        if scenario.get("kind") == "custom":
+            context += (f"\nThe situation, as the user described it (\"I\" in this text is the USER, not you):\n"
+                        f"{scenario['situation']}\n"
+                        f"\nThe user is {scenario.get('user_role', 'the person who described it')} and wants: {scenario['goal']}\n"
+                        f"You are {p['name']}, the other person. React to what the user says. "
+                        "Never make the user's request or say the user's lines yourself.\n")
+        else:
+            context += f"\nThe situation:\n{scenario['situation']}\n"
     tailor = ("Adapt the wording of each point to the CV and the job ad, and ask about specific items from the CV."
               if scenario.get("cv") or scenario.get("job_ad") else "")
     lang = scenario.get("language", "en")
@@ -33,6 +40,9 @@ def build_system_prompt(scenario: dict) -> str:
     if lang == "hr":
         extra = ("- Use standard Croatian (hrvatski standardni jezik), not Serbian or Bosnian words"
                  " (tečaj not kurs, ured not kancelarija, osobni not lični).\n")
+    if scenario.get("kind") == "custom":
+        extra += (f"- If the user says the roles are mixed up, check who you are ({p['name']}, {p['role']}) and continue in that role.\n"
+                  "- Use the same names, amounts and currency as the user.\n")
     if lang != "en" and p.get("gender") in ("male", "female"):
         extra += f"- You are a {'man' if p['gender'] == 'male' else 'woman'}: use the {'masculine' if p['gender'] == 'male' else 'feminine'} forms whenever you talk about yourself.\n"
     return f"""You are {p['name']}, {p['role']}.
@@ -89,7 +99,12 @@ class Partner:
 
     def start(self) -> str:
         """Open with a short greeting and the first point."""
-        self.messages.append({"role": "user", "content": "(The user has joined. Greet them briefly and start.)"})
+        if self.scenario.get("kind") == "custom":
+            opening = (f"(The user has joined. As {self.scenario['partner']['name']}, greet them briefly in your role "
+                       "and let them say why they came. Do not raise their topic yourself.)")
+        else:
+            opening = "(The user has joined. Greet them briefly and start.)"
+        self.messages.append({"role": "user", "content": opening})
         try:
             return self._reply()
         except Exception:

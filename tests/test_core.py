@@ -168,3 +168,36 @@ def test_the_interviewer_moves_on_instead_of_repeating_a_question():
     last = p.transcript()[-1]["text"]
     assert "izvan okvira" in last  # the repeated question was replaced by the next main question
     assert all(m["role"] != "system" for m in p.messages[1:])
+
+
+def _own_scenario():
+    e = examples.EXAMPLE_SITUATION
+    return build_custom(e["situation"], e["other_person"], e["goal"], e["feeling"],
+                        ChatModel(MOCK, mock_replies=[demo.custom_reply(e["situation"], e["other_person"], e["goal"])]))
+
+
+def test_own_scenario_partner_knows_it_is_the_other_person():
+    from tesfa.partner import build_system_prompt
+    s = _own_scenario()
+    prompt = build_system_prompt(s)
+    assert '"I" in this text is the USER, not you' in prompt
+    assert "Never make the user's request" in prompt
+    assert "roles are mixed up" in prompt and "same names, amounts and currency" in prompt
+
+
+def test_own_scenario_partner_lets_the_user_raise_the_topic():
+    s = _own_scenario()
+    p = Partner(s, ChatModel(MOCK, mock_replies=["Hello, what can I do for you?"]))
+    p.start()
+    assert "Do not raise their topic yourself" in p.messages[1]["content"]
+    p2 = Partner(load_interviews()["classic_questions"], ChatModel(MOCK, mock_replies=["Hello."]))
+    p2.start()
+    assert "Do not raise" not in p2.messages[1]["content"]  # interviews are unchanged
+
+
+def test_judge_and_prep_get_the_roles_of_an_own_scenario():
+    from tesfa import judge, prep
+    s = _own_scenario()
+    system = judge.build_prompt(s, [{"speaker": "user", "text": "Hi"}])[0]["content"]
+    assert "ROLES: the USER is" in system and f"The PARTNER is {s['partner']['name']}" in system
+    assert "ROLES: the USER is" in prep.build_prompt(s)

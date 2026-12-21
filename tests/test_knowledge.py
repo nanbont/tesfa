@@ -160,3 +160,11 @@ def test_the_coach_knows_the_new_topics():
     for question, expected in [("What is LinkedIn?", "K89"), ("How do I write a cover letter?", "K87"),
                                ("Tips for a Zoom interview?", "K84")]:
         assert expected in [h.passage["id"] for h in kb.search(question, k=3)], question
+
+
+def test_own_situation_gets_no_unrelated_source():
+    kb = KnowledgeBase.load()
+    s = {"kind": "custom", "situation": "I am asking my roommate if we can split the cost of a new coffee maker.",
+         "questions": ["Hey, what's up?", "How much would it cost?", "Where would we keep it?"],
+         "rubric": [{"id": "fits_person", "name": "Fits"}], "job_ad": ""}
+    assert all(p["topic"] != "context" for p in select_for_conversation(kb, s, k=4))
