@@ -1,7 +1,8 @@
 """Languages a conversation can be practised in.
 
-The interface stays in English; the conversation itself (the partner, the prep
-sheet, the feedback and the coach's answers) uses the chosen language. Croatian
+The start pages stay in English, where the language is chosen. The conversation itself
+(the partner, the prep sheet, the feedback and the coach's answers) and the labels from the
+prep sheet to the report card (tesfa/ui_text.py) use the chosen language. Croatian
 is there for students in Rijeka; Italian is an exploratory extra.
 """
 

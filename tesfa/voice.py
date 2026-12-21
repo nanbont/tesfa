@@ -8,8 +8,10 @@ path as every other model call.
 
 Text to speech: each partner has their own voice (for example Marco sounds
 male, Ana female), in the language of the conversation. Microsoft's neural
-voices (through edge-tts) are used first, then Gemini's speech model, then gTTS.
-If no voice fits, the visitor's browser speaks.
+voices (through edge-tts) are used first. If they fail and an Azure Speech key is set,
+the same voices come from Azure Speech, the official Microsoft service, so the partner
+keeps the same voice. Then Gemini's speech model, then gTTS. If no voice fits, the
+visitor's browser speaks.
 """
 
 import asyncio
@@ -21,7 +23,9 @@ import logging
 import os
 import re
 import struct
+import time
 import urllib.request
+from xml.sax.saxutils import escape
 
 from .llm import ChatModel, ModelConfig, ModelUnavailable, extract_json, parse_fallbacks
 
@@ -236,22 +240,57 @@ def edge_timeout(text: str) -> float:
     return min(10.0, 5.0 + len(text) / 100)
 
 
+AZURE_FORMAT = "audio-24khz-48kbitrate-mono-mp3"  # constant bit rate, so the length follows from the size
+
+
+def azure_ready() -> bool:
+    return bool(os.getenv("AZURE_SPEECH_KEY") and os.getenv("AZURE_SPEECH_REGION"))
+
+
+def speak_azure(text: str, voice: str, timeout: float = 8.0) -> tuple[bytes, float]:
+    """The same Microsoft neural voice through Azure Speech (official service, free plan: 0.5 M characters a month)."""
+    region = os.environ["AZURE_SPEECH_REGION"].strip()
+    ssml = (f"<speak version='1.0' xml:lang='{voice[:5]}'><voice name='{voice}'>"
+            f"{escape(text)}</voice></speak>").encode("utf-8")
+    request = urllib.request.Request(
+        f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1", data=ssml, method="POST",
+        headers={"Ocp-Apim-Subscription-Key": os.environ["AZURE_SPEECH_KEY"].strip(),
+                 "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": AZURE_FORMAT,
+                 "User-Agent": "tesfa"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        audio = response.read()
+    if not audio:
+        raise ValueError("no audio")
+    return audio, max(1.0, len(audio) * 8 / 48000)
+
+
 def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str, float | None]:
     """The partner's reply as speech and its length in seconds (None if unknown).
 
     The neural voice is tried first. It needs no key and the same voice plays in every browser.
     """
+    name = edge_voice(partner, lang)
+    tries = []
     if os.getenv("EDGE_TTS", "on") == "on":
-        # Two short tries: a stuck connection usually works at once on the second try, and the
-        # partner keeps the same voice for the whole conversation instead of switching to a backup.
-        for attempt in (1, 2):
-            try:
-                audio, seconds = speak_edge(text, edge_voice(partner, lang), timeout=edge_timeout(text))
-                return audio, "audio/mpeg", seconds
-            except Exception as error:  # noqa: BLE001 - the other voices below are the backup
-                log.warning("Neural voice attempt %d failed (%s: %s)", attempt, type(error).__name__, str(error)[:200])
+        tries.append(("Neural voice attempt 1", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
+    if azure_ready():
+        tries.append(("Azure voice", lambda: speak_azure(text, name)))
+    if os.getenv("EDGE_TTS", "on") == "on":
+        # A stuck connection usually works at once on a second try, so the partner keeps the same voice
+        # for the whole conversation instead of switching to a backup.
+        tries.append(("Neural voice attempt 2", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
+    for label, attempt in tries:
+        try:
+            audio, seconds = attempt()
+            return audio, "audio/mpeg", seconds
+        except Exception as error:  # noqa: BLE001 - the other voices below are the backup
+            log.warning("%s failed (%s: %s)", label, type(error).__name__, str(error)[:200])
     sound, mime = speak(text, partner, lang)
     return sound, mime, None
+
+
+GEMINI_VOICE_PAUSE = 600  # seconds without trying the Gemini voice after it failed
+_gemini_voice_off_until = 0.0
 
 
 def speak(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str]:
@@ -263,11 +302,19 @@ def speak(text: str, partner: dict | None = None, lang: str = "en") -> tuple[byt
     partner = partner or {}
     if os.getenv("TTS", "gemini") == "browser":  # always use the browser's voice (saves AI quota)
         raise NoMatchingVoice("browser voice chosen")
+    global _gemini_voice_off_until
+    male = str(partner.get("gender", "")).lower() == "male"
     if os.getenv("GEMINI_API_KEY") and os.getenv("TTS", "gemini") == "gemini":
-        try:
-            return speak_gemini(text, voice_for(partner))
-        except Exception as error:  # noqa: BLE001 - fall back to the standard voice if it fits
-            log.warning("Gemini voice failed (%s: %s)", type(error).__name__, str(error)[:200])
-            if str(partner.get("gender", "")).lower() == "male":
-                raise NoMatchingVoice("no male backup voice") from error
+        if time.monotonic() < _gemini_voice_off_until:
+            # it failed a moment ago (usually its free limit); trying again would only add a long wait
+            if male:
+                raise NoMatchingVoice("Gemini voice paused, no male backup voice")
+        else:
+            try:
+                return speak_gemini(text, voice_for(partner))
+            except Exception as error:  # noqa: BLE001 - fall back to the standard voice if it fits
+                log.warning("Gemini voice failed (%s: %s)", type(error).__name__, str(error)[:200])
+                _gemini_voice_off_until = time.monotonic() + GEMINI_VOICE_PAUSE
+                if male:
+                    raise NoMatchingVoice("no male backup voice") from error
     return speak_gtts(text, lang)

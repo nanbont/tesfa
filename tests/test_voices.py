@@ -134,3 +134,69 @@ def test_long_lines_get_more_time_for_the_neural_voice():
     assert voice.edge_timeout("Hello.") == pytest.approx(5.06)
     assert voice.edge_timeout("x" * 300) == 8.0
     assert voice.edge_timeout("x" * 2000) == 10.0
+
+
+@pytest.fixture(autouse=True)
+def _fresh_voice_state(monkeypatch):
+    monkeypatch.setattr(voice, "_gemini_voice_off_until", 0.0)
+    monkeypatch.delenv("AZURE_SPEECH_KEY", raising=False)
+    monkeypatch.delenv("AZURE_SPEECH_REGION", raising=False)
+
+
+def test_azure_gives_the_same_voice_when_the_free_service_fails(monkeypatch):
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "k")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "westeurope")
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (_ for _ in ()).throw(TimeoutError()))
+    used = []
+    monkeypatch.setattr(voice, "speak_azure", lambda text, v: (used.append(v), (b"mp3", 3.0))[1])
+    assert voice.speak_timed("Hello", {"gender": "male"}, "hr") == (b"mp3", "audio/mpeg", 3.0)
+    assert used == ["hr-HR-SreckoNeural"]  # exactly the voice the partner had
+
+
+def test_without_an_azure_key_nothing_changes(monkeypatch):
+    called = []
+    monkeypatch.setattr(voice, "speak_azure", lambda text, v: called.append(1))
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (b"mp3", 2.0))
+    assert voice.speak_timed("Hello", {"gender": "female"})[1] == "audio/mpeg" and not called
+
+
+def test_a_failed_gemini_voice_is_not_tried_again_at_once(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setenv("TTS", "gemini")
+    calls = []
+
+    def fail(text, v):
+        calls.append(1)
+        raise TimeoutError()
+    monkeypatch.setattr(voice, "speak_gemini", fail)
+    monkeypatch.setattr(voice, "speak_gtts", lambda text, lang="en": (b"wav", "audio/mpeg"))
+    voice.speak("Hi", {"gender": "female"})
+    voice.speak("Hi again", {"gender": "female"})
+    assert len(calls) == 1
+    with pytest.raises(voice.NoMatchingVoice):
+        voice.speak("Hi", {"gender": "male"})
+
+
+def test_azure_request_is_built_correctly(monkeypatch):
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "secret")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "westeurope")
+    seen = {}
+
+    class Reply:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"x" * 6000  # 6000 bytes at 48 kbit/s = 1 second
+
+    def fake_open(request, timeout):
+        seen["url"], seen["body"], seen["headers"] = request.full_url, request.data.decode(), request.headers
+        return Reply()
+    monkeypatch.setattr(voice.urllib.request, "urlopen", fake_open)
+    audio, seconds = voice.speak_azure("Fish & chips <now>", "en-US-AndrewNeural")
+    assert seen["url"] == "https://westeurope.tts.speech.microsoft.com/cognitiveservices/v1"
+    assert "Fish &amp; chips &lt;now&gt;" in seen["body"] and "en-US-AndrewNeural" in seen["body"]
+    assert seconds == 1.0
