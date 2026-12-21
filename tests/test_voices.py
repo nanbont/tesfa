@@ -128,3 +128,9 @@ def test_neural_voice_is_tried_twice_before_the_backup(monkeypatch):
     monkeypatch.setattr(voice, "speak_edge", flaky)
     assert voice.speak_timed("Thanks, Lena.", {"gender": "male"}) == (b"mp3", "audio/mpeg", 1.5)
     assert len(calls) == 2
+
+
+def test_long_lines_get_more_time_for_the_neural_voice():
+    assert voice.edge_timeout("Hello.") == pytest.approx(5.06)
+    assert voice.edge_timeout("x" * 300) == 8.0
+    assert voice.edge_timeout("x" * 2000) == 10.0
