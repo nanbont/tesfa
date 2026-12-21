@@ -139,6 +139,7 @@ def test_long_lines_get_more_time_for_the_neural_voice():
 @pytest.fixture(autouse=True)
 def _fresh_voice_state(monkeypatch):
     monkeypatch.setattr(voice, "_gemini_voice_off_until", 0.0)
+    monkeypatch.setattr(voice, "RETRY_PAUSE", 0.0)
     monkeypatch.delenv("AZURE_SPEECH_KEY", raising=False)
     monkeypatch.delenv("AZURE_SPEECH_REGION", raising=False)
 
@@ -222,3 +223,18 @@ def test_on_iphone_the_recording_starts_inside_the_tap_without_browser_recogniti
     js = recorder.JS
     assert "if (!SR || IOS) return;" in js
     assert js.index("ctx = new (window.AudioContext") < js.index("getUserMedia")  # made in the tap, before waiting
+
+
+def test_the_neural_voice_waits_a_little_longer_before_each_new_try(monkeypatch):
+    waits, calls = [], []
+    monkeypatch.setattr(voice.time, "sleep", waits.append)
+    monkeypatch.setattr(voice, "RETRY_PAUSE", 1.0)
+
+    def busy(text, v, timeout=5.0):
+        calls.append(1)
+        if len(calls) < 3:
+            raise ConnectionError("closed before audio")
+        return b"mp3", 2.0
+    monkeypatch.setattr(voice, "speak_edge", busy)
+    assert voice.speak_timed("Hello", {"gender": "male"}) == (b"mp3", "audio/mpeg", 2.0)
+    assert waits == [1.0, 2.0]

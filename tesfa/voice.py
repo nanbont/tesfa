@@ -264,6 +264,9 @@ def speak_azure(text: str, voice: str, timeout: float = 8.0) -> tuple[bytes, flo
     return audio, max(1.0, len(audio) * 8 / 48000)
 
 
+RETRY_PAUSE = 1.0  # seconds before the second neural voice try; twice as long before the third
+
+
 def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str, float | None]:
     """The partner's reply as speech and its length in seconds (None if unknown).
 
@@ -282,11 +285,19 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tup
         # A third try: a backup voice sounds different, and on phones the browser's voice is often silent,
         # so a few more seconds for the partner's own voice are the better choice.
         tries.append(("Neural voice attempt 3", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
+    failed = 0
     for label, attempt in tries:
+        if failed and label.startswith("Neural voice"):
+            # The service closes the connection when it is busy (rate limiting). Trying again at once
+            # hits the same block, so each new try waits a little longer.
+            time.sleep(RETRY_PAUSE * failed)
         try:
             audio, seconds = attempt()
+            if failed:
+                log.info("%s worked after %d failed tries", label, failed)
             return audio, "audio/mpeg", seconds
         except Exception as error:  # noqa: BLE001 - the other voices below are the backup
+            failed += 1
             log.warning("%s failed (%s: %s)", label, type(error).__name__, str(error)[:200])
     sound, mime = speak(text, partner, lang)
     return sound, mime, None
