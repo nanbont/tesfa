@@ -61,6 +61,10 @@ export default function(component) {
   const q = (s) => parentElement.querySelector(s);
   const mic = q('.mic'), live = q('.live'), bars = q('.bars'), time = q('.time'), msg = q('.msg'), heard = q('.heard');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // On iPhone and iPad every browser uses Safari's engine. There, the browser's own speech recognition
+  // and the recording can block each other on the microphone, so only the recording runs
+  // (Whisper on the server writes the answer down anyway).
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let rec = null, finalText = '', interim = '', recDone = Promise.resolve(), keep = false;
   if (!mic || mic.dataset.ready) return;
   mic.dataset.ready = '1';
@@ -79,7 +83,7 @@ export default function(component) {
 
   const startWords = () => {
     finalText = ''; interim = ''; heard.textContent = ''; rec = null;
-    if (!SR) return;
+    if (!SR || IOS) return;
     try {
       rec = new SR(); rec.lang = lang; rec.continuous = true; rec.interimResults = true;
       rec.onresult = (e) => {
@@ -134,9 +138,16 @@ export default function(component) {
 
   mic.onclick = async () => {
     msg.hidden = true;
+    // Phones let sound processing start only directly inside the tap, so the audio context is made first,
+    // before waiting for the microphone. Made later, it stays paused and records silence.
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {}
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch (e) { msg.textContent = words.blocked || 'Tesfa cannot use your microphone. Allow it in the browser, or type your answer.'; msg.hidden = false; return; }
-    ctx = new AudioContext(); source = ctx.createMediaStreamSource(stream);
+    catch (e) {
+      try { ctx && ctx.close(); } catch (x) {}
+      msg.textContent = words.blocked || 'Tesfa cannot use your microphone. Allow it in the browser, or type your answer.'; msg.hidden = false; return;
+    }
+    try { await ctx.resume(); } catch (e) {}
+    source = ctx.createMediaStreamSource(stream);
     analyser = ctx.createAnalyser(); analyser.fftSize = 256; source.connect(analyser);
     proc = ctx.createScriptProcessor(4096, 1, 1); chunks = [];
     proc.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));

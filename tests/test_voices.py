@@ -200,3 +200,25 @@ def test_azure_request_is_built_correctly(monkeypatch):
     assert seen["url"] == "https://westeurope.tts.speech.microsoft.com/cognitiveservices/v1"
     assert "Fish &amp; chips &lt;now&gt;" in seen["body"] and "en-US-AndrewNeural" in seen["body"]
     assert seconds == 1.0
+
+
+def test_phones_are_recognised_and_computers_keep_the_normal_player():
+    from tesfa.player import PHONE
+    assert PHONE.search("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) CriOS/131 Mobile/15E148 Safari/604.1")
+    assert PHONE.search("Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile Safari/537.36")
+    assert not PHONE.search("Mozilla/5.0 (X11; Linux x86_64) Chrome/131 Safari/537.36")
+    assert not PHONE.search("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0")
+
+
+def test_the_unlock_sound_is_a_valid_silent_wav():
+    import base64
+    from tesfa.player import SILENT
+    raw = base64.b64decode(SILENT.split(",", 1)[1])
+    assert raw[:4] == b"RIFF" and raw[8:12] == b"WAVE" and set(raw[44:]) == {0}
+
+
+def test_on_iphone_the_recording_starts_inside_the_tap_without_browser_recognition():
+    from tesfa import recorder
+    js = recorder.JS
+    assert "if (!SR || IOS) return;" in js
+    assert js.index("ctx = new (window.AudioContext") < js.index("getUserMedia")  # made in the tap, before waiting
