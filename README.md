@@ -6,7 +6,7 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2051%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-106%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2051%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-125%20passing-brightgreen)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app)
 
@@ -289,9 +289,10 @@ timeline
     Phase 10 : Evaluation : frozen test set, two human raters, fairness pairs
     Phase 11 : Student testers : five testers, voice on the server for every browser, cleaner endings
     Phase 12 : Final round : no repeated questions, judge v2, 14 coach passages, Croatian test
+    Phase 13 : Phones and second testers : interface in the chosen language, roles in own scenarios, voice on phones, clean endings
 ```
 
-*Figure 7. The twelve phases of the project.*
+*Figure 7. The thirteen phases of the project.*
 
 ### Phase 1: the first version
 
@@ -420,17 +421,18 @@ Three changes came from the last tests:
 
 ### 6.1 Automatic tests
 
-106 automatic tests run without an API key (`python -m pytest`):
+125 automatic tests run without an API key (`python -m pytest`):
 
 | File | Tests | What they check |
 |---|---|---|
-| `test_core.py` | 20 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged; the interview ends with a goodbye, never with a question; a repeated question is replaced by the next one; in an own scenario the AI plays the other person and the judge gets both roles |
+| `test_core.py` | 24 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged; the interview ends with a goodbye, never with a question; a repeated question is replaced by the next one; in an own scenario the AI plays the other person and the judge gets both roles; a question is never repeated; the interview never ends on a question and always with a goodbye |
 | `test_reliability.py` | 16 | Retries, backup models, skipping a model on a quota error or a timeout, error messages never show a key |
 | `test_knowledge.py` | 30 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once; own situations get no interview advice; the coach passages never reach the judge; an own situation gets no unrelated source |
-| `test_voices.py` | 14 | Whisper is used first and Gemini is the backup; CV words are passed as hints; each character has a fixed neural voice per language and gender, tried twice before a backup; the transcript keeps only the words |
+| `test_voices.py` | 25 | Whisper is used first and Gemini is the backup; CV words are passed as hints; each character has a fixed neural voice per language and gender, tried twice before a backup; the transcript keeps only the words; one short retry; on phones a backup voice instead of silence; the phone player and the recording inside the tap; the Azure backup |
 | `test_languages.py` | 5 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach; the coach refuses off-topic questions in that language; Croatian prompts ask for standard Croatian and one grammatical gender |
 | `test_vectors.py` | 13 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search; in the evaluation, a quota error is waited out and a question is embedded only once |
 | `test_fairness.py` | 4 | Filler sounds are removed before judging; tips about fluency are flagged; quotes still match |
+| `test_ui_text.py` | 4 | Every label exists in Croatian and Italian with the same placeholders; every criterion has a translated name; a missing label never stops the page |
 | `test_evaluation.py` | 4 | The agreement numbers (exact, within one point, weighted kappa) are computed correctly; judge v2 adds the strict scale and v1 stays as evaluated |
 
 ### 6.2 Testing with a real model, and what I fixed
@@ -514,19 +516,41 @@ Full tables: [`evaluation/results/judge.md`](evaluation/results/judge.md). Every
 
 The stricter scale in words did not lower the scores, but it made them more stable. The fairness difference comes mostly from one pair out of 12 (five pairs higher, two lower, five equal) and is within the run-to-run variation; it is the first number to check again if the judge changes. Every v2 call is in [`judge_runs_v2.jsonl`](evaluation/results/judge_runs_v2.jsonl).
 
+### Phase 13: phones and the second round of testers
+
+Three more testers (T6 to T8) and my own tests on an iPhone (Safari, Chrome, Edge, Opera) found problems a computer never showed:
+
+- **The interface in the chosen language.** A Croatian tester saw English buttons in a Croatian interview. Everything from the prep sheet to the report card now follows the conversation language (`tesfa/ui_text.py`).
+- **Microphone and voice on phones.** On iPhone every browser uses Safari's engine, and sound may only start inside a tap. The recording now starts inside the tap (before, it often recorded silence), the browser's own speech recognition is off on iPhone (it competed for the microphone), and a voice player unlocked by the first tap plays every line by itself (`tesfa/player.py`). Safari on a Mac uses the same player.
+- **A busy voice service.** The log showed the free neural voice service closing connections when busy. Tesfa retries once after half a second; on phones a backup voice is used instead of the silent browser voice. An Azure Speech backup with the same voices is prepared (`AZURE_SPEECH_KEY`).
+- **Clean endings.** The interview never ends on a question, a goodbye is added when the last line has none, and a question is never shown twice.
+- **Debugging on the server.** After one update every phone showed a `KeyError`: Streamlit had reloaded `app.py` but kept an older version of a new module in memory. A reboot fixed it, and a missing label now falls back to English instead of stopping the page.
+
+| Device and browser | Partner speaks by itself | Microphone | Ending |
+|---|---|---|---|
+| Computer, Chrome (Linux) | Yes; once a male backup voice for one line | Yes | Clean goodbye |
+| Computer, Firefox (Linux) | Yes | Yes (Whisper) | Clean goodbye |
+| iPhone, Chrome | Yes, after the first tap | Yes, every answer | Clean goodbye |
+| iPhone, Safari | Yes; one line late when the voice service was busy | Yes; once "send again" was needed | Clean goodbye |
+| iPhone, Opera | Yes; two lines in the backup voice | Yes | Clean goodbye |
+| Brave (tester T8) | No sound once the browser's backup voice was used | Yes | Fixed afterwards |
+| Mac, Safari and Chrome | Not tested yet | | |
+
+Typing, the prep sheet, the report card and Ask the coach work in every browser.
+
 ### 6.5 Testing with students
 
-Five students who were not part of the project tested Tesfa online, one after the other, and filled in an anonymous form. The problems they reported were fixed before the next round. Between them they tried all four interview types, an own scenario and the coach, in all three languages.
+Eight people who were not part of the project (two local students, two Erasmus students, two other international students, two working people) tested Tesfa online in two rounds, T1 to T5 and T6 to T8, and filled in an anonymous form. The problems they reported were fixed before the next round. Between them they tried all four interview types, an own scenario and the coach, in all three languages.
 
-| Statement (1 to 5) | T1 | T2 | T3 | T4 | T5 | Average |
-|---|---|---|---|---|---|---|
-| The interviewer felt realistic | 4 | 4 | 3 | 5 | 4 | 4.0 |
-| The feedback was useful | 5 | 5 | 4 | 4 | 4 | 4.4 |
-| The feedback was fair to me | 5 | 4 | 4 | 4 | 4 | 4.2 |
-| I trust the scores | 4 | 4 | 4 | 4 | 4 | 4.0 |
-| It was easy to use | 5 | 4 | 4 | – | 5 | 4.5 |
-| The replies came fast enough | 4 | 4 | 4 | 4 | 5 | 4.2 |
-| I would use Tesfa before a real interview | 5 | 4 | 4 | 4 | 5 | 4.4 |
+| Statement (1 to 5) | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| The interviewer felt realistic | 4 | 4 | 3 | 5 | 4 | 4 | 4 | 5 | 4.1 |
+| The feedback was useful | 5 | 5 | 4 | 4 | 4 | 4 | 5 | 5 | 4.5 |
+| The feedback was fair to me | 5 | 4 | 4 | 4 | 4 | 4 | 5 | 5 | 4.4 |
+| I trust the scores | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 5 | 4.1 |
+| It was easy to use | 5 | 4 | 4 | – | 5 | 4 | 5 | 5 | 4.6 |
+| The replies came fast enough | 4 | 4 | 4 | 4 | 5 | 5 | 4 | 4 | 4.3 |
+| I would use Tesfa before a real interview | 5 | 4 | 4 | 4 | 5 | 5 | 5 | 5 | 4.6 |
 
 What they found most useful: the report card that quotes their own words and names the course slide, "try again and compare", the realistic follow-ups, practising an own situation in Italian, and the one-way AI interview.
 
@@ -542,7 +566,11 @@ What they found most useful: the report card that quotes their own words and nam
 | T3 | An own scenario got job-interview tips in the prep sheet | Own situations get no interview advice, only passages that fit them |
 | T4 | The interviewer asked one more question after the interview had ended | The interviewer is told how many questions are left, and the last line is always a goodbye |
 | T5 | "scikit-learn" and "Pandas" were misheard | The technical words from the CV are given to Whisper as hints |
-| T2 | "Concise" was too generous for 2-word answers | Not changed: this is the leniency measured in section 6.4, kept as future work |
+| T2 | "Concise" was too generous for 2-word answers | Partly: judge v2 limits a few words to 2 points; the general leniency remains (section 6.4) |
+| T6 | Buttons and labels in English during a Croatian interview | Everything from the prep sheet to the report card follows the chosen language |
+| T6 | Small gender and plural mistakes in Croatian | A limitation of the model (section 10) |
+| T6, T8 | A question after the last one; Marco ended without a goodbye | Never a question at the end; a goodbye is always added |
+| T6, T7, T8 | A robotic browser voice at times; no sound on Brave | One short retry of the neural voice; on phones a backup voice instead of silence |
 
 After the fixes, full voice interviews in Chrome and Firefox worked: every answer was written down completely in under a second, and the interviewer kept one voice to the end.
 
@@ -628,7 +656,9 @@ python -m pytest
 - I wrote the knowledge base passages myself from the sources, and they are not approved by the course or the organisations.
 - The models run on program credits and free keys (Gemini, Groq), which limits how many people can practise at the same time. The neural voices come through edge-tts, an unofficial package; if it stops working, the backup voices take over.
 - Speech-to-text keeps the words but not the tone of voice.
-- The interface is in English; only the conversation changes language.
+- Voice mode depends on the browser: on an iPhone the first tap unlocks the sound and rarely one more tap is needed; Brave can block the browser's own backup voice. Typing works everywhere.
+- When the free neural voice service is busy, a backup voice speaks some lines, so the voice can change within a conversation.
+- The Croatian of the models still has small grammar mistakes (gender, plural). The start pages and the source cards stay in English.
 - Tesfa is practice feedback, not a hiring decision.
 
 ## License
