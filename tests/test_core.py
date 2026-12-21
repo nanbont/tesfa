@@ -107,7 +107,9 @@ def test_a_model_that_never_ends_is_stopped():
             break
         p.answer("An answer.")
     from tesfa.partner import MAX_FOLLOW_UPS
-    assert p.finished and p.answers_given() == len(s["questions"]) + MAX_FOLLOW_UPS  # main points + follow-ups, then it closes
+    assert p.finished and p.answers_given() <= len(s["questions"]) + MAX_FOLLOW_UPS  # it always closes in time
+    partner_lines = [t["text"] for t in p.transcript() if t["speaker"] == "partner"]
+    assert partner_lines.count("Another question?") == 1  # the same question is never shown twice
     assert all("system" not in t["text"].lower() for t in p.transcript())  # the closing note is never shown
     assert all(m["role"] != "system" for m in p.messages[1:])  # and not left in the conversation
 
@@ -237,3 +239,18 @@ def test_an_ending_without_a_goodbye_gets_one():
         last = p.answer("An answer.")
     assert p.finished and last.startswith("We offer a hybrid model") and says_goodbye(last)
     assert says_goodbye("Hvala, javit ćemo se.", "hr") and not says_goodbye("Radimo hibridno.", "hr")
+
+
+def test_a_question_repeated_even_after_the_note_is_never_shown_twice():
+    s = load_interviews()["hr_screening"]
+    n = len(s["questions"])
+    asked = ["Why this company?", "What did you build last year?", "How do you handle stress?",
+             "When could you start working with us?", "What salary do you expect?"][:n - 1]
+    again = "Understood. What did you build last year?"
+    replies = ["Hello."] + asked + [again, again]
+    p = Partner(s, ChatModel(MOCK, mock_replies=replies))
+    p.start()
+    for _ in range(n):
+        last = p.answer("An answer.")
+    assert "build last year" not in last  # every main point had an answer, so it closes instead
+    assert p.finished and "Thank you" in last
