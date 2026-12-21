@@ -209,6 +209,38 @@
    "type": "course",
    "language": "hr",
    "url": ""
+  },
+  {
+   "id": "S27",
+   "short": "Course slides: Writing business messages",
+   "citation": "Stančin, K. (2026). Pisanje poslovnih poruka [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S28",
+   "short": "Course slides: Negotiation",
+   "citation": "Stančin, K. (2026). Pregovaranje [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S29",
+   "short": "Course material: Collaboration, interpersonal communication and business etiquette",
+   "citation": "Stančin, K. (2026). Suradnja, međuljudska komunikacija i poslovni bonton [Course material]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S30",
+   "short": "Course material: Public speaking",
+   "citation": "Stančin, K. (2026). Javni nastupi [Course material]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
   }
  ],
  "passages": [
@@ -2206,6 +2238,281 @@
     "mail profesoru",
     "scrivere professore",
     "email docente"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K150",
+   "source": "S27",
+   "where": "slides 2, 3, 9 and 10",
+   "topic": "cover_letter",
+   "kind": "general_rule",
+   "title": "The job application letter: parts and purpose",
+   "text": "Employers get many applications from similar candidates, so the letter can decide who goes on. It must answer one question: why are you the right person for this job? Use the form of a business letter: your details, the company's details, a short introduction (where you saw the ad and which job), the qualities that fit the job, and a closing that hopes for an interview. Generic phrases and jokes make a weak letter.",
+   "keywords": [
+    "application letter",
+    "job application",
+    "motivation letter",
+    "cover letter parts",
+    "zamolba za posao",
+    "molba za posao",
+    "lettera di candidatura",
+    "lettera motivazionale"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K151",
+   "source": "S27",
+   "where": "slides 15 and 16",
+   "topic": "references",
+   "kind": "general_rule",
+   "title": "Asking for a recommendation",
+   "text": "Ask only someone who is willing to recommend you, because a recommendation can decide whether you get the job. Give the person enough time to write it. You can ask in person, by phone or by email; in the request, explain why you need it, offer more information and give your contact details, and thank them in advance.",
+   "keywords": [
+    "recommendation",
+    "reference",
+    "recommendation letter",
+    "referee",
+    "preporuka",
+    "pismo preporuke",
+    "referenze",
+    "lettera di raccomandazione"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K152",
+   "source": "S28",
+   "where": "slides 2, 15 and 16",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Negotiation aims at an agreement both sides accept",
+   "text": "Negotiation is a process in which two sides with different interests try to reach a deal. It is not imposing your will: the goal is an agreement acceptable to both. A win-win result needs flexibility and readiness to compromise; win-lose is short-sighted, and giving in from the start leads to a weak result.",
+   "keywords": [
+    "negotiation",
+    "negotiate",
+    "win-win",
+    "compromise",
+    "agreement",
+    "deal",
+    "pregovaranje",
+    "pregovarati",
+    "kompromis",
+    "negoziazione",
+    "negoziare",
+    "compromesso"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K153",
+   "source": "S28",
+   "where": "slides 17, 40 and 41",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Look at interests, not only positions",
+   "text": "A position is what someone asks for; an interest is why they want it; needs are what they must have to be satisfied. Two people who both want the only lemon may find that one needs the juice and the other the peel. Separate the people from the problem, focus on interests, look for solutions with gains for both, and use fair, objective criteria.",
+   "keywords": [
+    "interests",
+    "positions",
+    "needs",
+    "principled negotiation",
+    "objective criteria",
+    "interesi",
+    "pozicije",
+    "interessi",
+    "posizioni"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K154",
+   "source": "S28",
+   "where": "slides 24 to 27",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Prepare before you negotiate: goals, limits and BATNA",
+   "text": "Before a negotiation, define your goal and what you can offer, gather information about the other side and guess what they want, know your own limits, strengths and weaknesses, and prepare a realistic first offer. Know your BATNA, the best alternative if there is no agreement; it makes you calmer and stronger at the table.",
+   "keywords": [
+    "prepare negotiation",
+    "batna",
+    "best alternative",
+    "first offer",
+    "limits",
+    "priprema pregovora",
+    "alternativa",
+    "preparare negoziazione",
+    "alternativa migliore"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K155",
+   "source": "S28",
+   "where": "slides 30 to 33",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "During a negotiation: be assertive, listen, find common ground",
+   "text": "State clearly what you want, in an assertive way: describe the situation objectively, without accusations, insults or generalisations. Listen to the other side and understand their needs. Name first what you have in common, then the differences. Define the problem clearly, concisely and completely, and put the agreement in writing.",
+   "keywords": [
+    "assertive",
+    "assertiveness",
+    "common ground",
+    "listen",
+    "agreement",
+    "asertivnost",
+    "zajedničko",
+    "assertività",
+    "terreno comune"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K156",
+   "source": "S28",
+   "where": "slides 45 to 47",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Pressure tactics in negotiations",
+   "text": "Some negotiators use tricks: a 'good cop, bad cop' pair, saying they must ask someone else (check at the start who can decide), false data (check the facts), deadlines (test whether they are real), extreme first demands or demands that keep growing. Do not answer in the same way; stay calm and bring the talk back to the problem.",
+   "keywords": [
+    "pressure",
+    "tricks",
+    "deadline pressure",
+    "extreme demands",
+    "good cop bad cop",
+    "pritisak",
+    "trikovi",
+    "pressione",
+    "trucchi"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K157",
+   "source": "S29",
+   "where": "section 2, 'Resolving conflicts in teams'",
+   "topic": "teamwork",
+   "kind": "depends_on_context",
+   "title": "Conflicts in a team",
+   "text": "Disagreements happen in every team, about resources, goals, methods or personalities, and they are not always bad: a conflict can be constructive. Options include avoiding the situation, one side accommodating the other, or a compromise in which both give something; a balanced compromise is a sign of a successful team.",
+   "keywords": [
+    "conflict",
+    "disagreement",
+    "team conflict",
+    "colleague",
+    "compromise",
+    "sukob",
+    "neslaganje",
+    "kolega",
+    "conflitto",
+    "disaccordo",
+    "collega"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K158",
+   "source": "S29",
+   "where": "section 1",
+   "topic": "teamwork",
+   "kind": "general_rule",
+   "title": "What makes a team work",
+   "text": "Effective teams have a size that fits their task, psychological safety so people share ideas and admit mistakes without fear, members who put the team's needs before their own, and open, honest communication. Virtual teams work best when they stay small and make up for the casual contact people have in an office.",
+   "keywords": [
+    "teamwork",
+    "team",
+    "psychological safety",
+    "remote team",
+    "virtual team",
+    "timski rad",
+    "tim",
+    "lavoro di squadra",
+    "squadra"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K159",
+   "source": "S29",
+   "where": "section 4",
+   "topic": "etiquette",
+   "kind": "general_rule",
+   "title": "Business etiquette",
+   "text": "Etiquette means the expected standards of polite behaviour in each situation, and it rests on respect for everyone involved. Rudeness to colleagues can drive away clients and investors and hurts morale and productivity. Good manners are part of communicating with the audience in mind.",
+   "keywords": [
+    "etiquette",
+    "manners",
+    "polite behaviour",
+    "respect",
+    "bonton",
+    "poslovni bonton",
+    "pristojnost",
+    "galateo",
+    "buone maniere"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K160",
+   "source": "S30",
+   "where": "sections 2 and 3",
+   "topic": "public_speaking",
+   "kind": "general_rule",
+   "title": "Stage fright and small mistakes when speaking",
+   "text": "Stage fright is a natural reaction to being evaluated, not a sign that you lack ability. Prepare well, practise aloud at least once, and focus on the message you want to give rather than on how you look. If you mispronounce a word or lose the thread, correct yourself briefly and continue, without long apologies.",
+   "keywords": [
+    "stage fright",
+    "nervous",
+    "public speaking",
+    "presentation nerves",
+    "trema",
+    "nervoza",
+    "javni nastup",
+    "paura parlare",
+    "ansia"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K161",
+   "source": "S30",
+   "where": "sections 2 and 3",
+   "topic": "public_speaking",
+   "kind": "general_rule",
+   "title": "Starting and structuring a talk",
+   "text": "The first moments shape the audience's impression: stand steadily, look at the audience, then begin. A concrete problem is a good start, and the introduction should be short. Use pauses, change your intonation for important points and use examples to keep attention. In a student presentation, keep a clear structure and do not overload slides with text.",
+   "keywords": [
+    "presentation",
+    "start a presentation",
+    "structure",
+    "slides",
+    "pauses",
+    "prezentacija",
+    "početak",
+    "struktura",
+    "presentazione",
+    "inizio"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K162",
+   "source": "S30",
+   "where": "section 4",
+   "topic": "public_speaking",
+   "kind": "general_rule",
+   "title": "When you cannot answer a question",
+   "text": "If someone asks something you cannot answer reliably, say so honestly: 'That is a good question. I don't have enough information to give a reliable answer now, but I can check and send it to you.' If the question is off topic, explain that briefly and offer to discuss it later.",
+   "keywords": [
+    "difficult question",
+    "don't know",
+    "question from audience",
+    "teško pitanje",
+    "ne znam",
+    "domanda difficile",
+    "non lo so"
    ],
    "criteria": []
   }

@@ -517,6 +517,85 @@
    "expected": [
     "K132"
    ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I ask my manager for a raise without ruining the relationship?",
+   "expected": [
+    "K152",
+    "K153",
+    "K155",
+    "K92"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What is a BATNA?",
+   "expected": [
+    "K154"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "My colleague and I disagree about how to do the project. What can we do?",
+   "expected": [
+    "K157",
+    "K155"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I calm my nerves before presenting to the class?",
+   "expected": [
+    "K160",
+    "K114"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Someone asked a question in my presentation and I didn't know the answer. What should I have said?",
+   "expected": [
+    "K162",
+    "K117"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Who should I ask for a recommendation letter and how?",
+   "expected": [
+    "K151"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako pregovarati s cimerom oko podjele troškova?",
+   "expected": [
+    "K152",
+    "K153",
+    "K155"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako napisati zamolbu za posao?",
+   "expected": [
+    "K150",
+    "K87"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come gestisco un conflitto con un collega?",
+   "expected": [
+    "K157"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come inizio una presentazione?",
+   "expected": [
+    "K161"
+   ]
   }
  ],
  "out_of_scope": [
