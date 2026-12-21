@@ -6,7 +6,7 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2051%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-102%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Models](https://img.shields.io/badge/models-Qwen%20%C2%B7%20DeepSeek%20%C2%B7%20Whisper%20%C2%B7%20Gemini-informational) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-ChromaDB%20%C2%B7%2051%20passages-orange) ![Languages](https://img.shields.io/badge/languages-English%20%C2%B7%20Hrvatski%20%C2%B7%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-106%20passing-brightgreen)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app)
 
@@ -414,18 +414,19 @@ Three changes came from the last tests:
 - **Judge v2.** The evaluation (section 6.4) and a student tester both found the judge too generous: ordinary answers got 4 out of 5. Judge v2 adds a clear scale: 3 is an ordinary answer, 4 needs a concrete, checkable detail in every answer, 5 is rare, and a "thank you" or a few words score at most 2. Judge v2 is run on the same frozen test set and compared with v1 against the same human raters (`python evaluation/run_judge.py`, then `python evaluation/compare_judges.py`); the results are in [`evaluation/results/judge_v1_v2.md`](evaluation/results/judge_v1_v2.md). The scale made the judge **more consistent but not stricter**: the identical score in all three runs went from 65% to 82%, agreement stayed the same (kappa 0.90 and 0.84), but the mean score stayed at about 3.0 against 2.68 and 2.44 for the humans. Judge v2 is kept in the app; v1 stays available with `JUDGE_VERSION=1` (section 6.4).
 - **14 new passages for Ask the coach.** The coach could not explain what LinkedIn is. The new passages cover LinkedIn profiles, cover letters, online and recorded interviews, "tell me about yourself", questions to ask at the end, thank-you notes and salary questions, from EURES, Europass and MIT Career Advising. On 15 new test questions in three languages, meaning search puts a correct passage first for all 15 (keyword search alone: 14 of 15).
 - **A clean evaluation run.** The first judge v2 run hit Gemini's free embedding limit (100 per minute, 1,000 per day), so the judge got keyword-only passages and could not be compared fairly with v1. The scripts now wait on the per-minute limit, embed each question only once and keep it on disk, and mark every row that used a backup model or keyword search, so it can be judged again with `--redo`. The results above come from a run with no such rows.
+- **Roles in own scenarios.** In my own tests, the AI sometimes played the user: the professor asked for the extension, and the roommate asked to buy the coffee maker. The situation is written in the first person, and the prompt did not say who "I" is. Now the AI is told that "I" is the user, it only greets and lets the user raise the topic, it uses the user's names and currency, and the judge and the prep sheet get both roles. An own scenario also gets only the sources that fit it.
 
 ## 6. Testing
 
 ### 6.1 Automatic tests
 
-102 automatic tests run without an API key (`python -m pytest`):
+106 automatic tests run without an API key (`python -m pytest`):
 
 | File | Tests | What they check |
 |---|---|---|
-| `test_core.py` | 17 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged; the interview ends with a goodbye, never with a question; a repeated question is replaced by the next one |
+| `test_core.py` | 20 | Every interview type runs from prep sheet to report card; the CV and job ad reach the interviewer; invented quotes are flagged; the interview ends with a goodbye, never with a question; a repeated question is replaced by the next one; in an own scenario the AI plays the other person and the judge gets both roles |
 | `test_reliability.py` | 16 | Retries, backup models, skipping a model on a quota error or a timeout, error messages never show a key |
-| `test_knowledge.py` | 29 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once; own situations get no interview advice; the coach passages never reach the judge |
+| `test_knowledge.py` | 30 | Every passage has a real source; search finds the right passage (also in Croatian); off-topic questions find nothing; a 5/5 with a request to change is capped at 4; each source is shown once; own situations get no interview advice; the coach passages never reach the judge; an own situation gets no unrelated source |
 | `test_voices.py` | 14 | Whisper is used first and Gemini is the backup; CV words are passed as hints; each character has a fixed neural voice per language and gender, tried twice before a backup; the transcript keeps only the words |
 | `test_languages.py` | 5 | The chosen language reaches the interviewer, the prep sheet, the judge and the coach; the coach refuses off-topic questions in that language; Croatian prompts ask for standard Croatian and one grammatical gender |
 | `test_vectors.py` | 13 | ChromaDB is built once and reused; a question in another language finds the passage; a broken embedding model falls back to keyword search; in the evaluation, a quota error is waited out and a question is embedded only once |
@@ -538,7 +539,7 @@ What they found most useful: the report card that quotes their own words and nam
 | T1 | The Croatian sometimes used Serbian words and changed grammatical gender | The prompts ask for standard Croatian and keep the character's gender |
 | T2, T3 | Voice could not hear the answer, or Firefox cut a 14 s answer to a few words | Whisper on the server writes every answer down, the same way in every browser |
 | T3, T4 | The voice sounded robotic, and Ana had a male voice in Firefox | Microsoft's neural voices, with a fixed voice for each character |
-| T3 | An own scenario got job-interview tips in the prep sheet | Own situations get only the passages about reading the context |
+| T3 | An own scenario got job-interview tips in the prep sheet | Own situations get no interview advice, only passages that fit them |
 | T4 | The interviewer asked one more question after the interview had ended | The interviewer is told how many questions are left, and the last line is always a goodbye |
 | T5 | "scikit-learn" and "Pandas" were misheard | The technical words from the CV are given to Whisper as hints |
 | T2 | "Concise" was too generous for 2-word answers | Not changed: this is the leniency measured in section 6.4, kept as future work |
@@ -551,7 +552,7 @@ After the fixes, full voice interviews in Chrome and Firefox worked: every answe
 |---|---|---|---|
 | Interview practice, four types | `test_core.py` | All four types, by voice and text | T1 to T5: all four types |
 | Tailoring to the CV and job ad | `test_core.py` | Questions and tips named the CV projects and the company | T5: "pulled my exact Python, Pandas and thesis details" |
-| Any conversation (own scenario) | `test_core.py`, `test_knowledge.py` | Asking a manager for fewer hours | T3, in Italian |
+| Any conversation (own scenario) | `test_core.py`, `test_knowledge.py` | Asking a manager for fewer hours; a professor and a deadline; a roommate and a coffee maker | T3, in Italian; roles were mixed up at first (fixed) |
 | Prep sheet | `test_core.py`, `test_knowledge.py` | Context questions, likely questions, sources | T3 (found the interview tips bug) |
 | Voice in and out | `test_voices.py` | Chrome and Firefox, English and Croatian | T2 to T5 |
 | Report card | `test_core.py`, `test_knowledge.py`, `test_fairness.py` | Quotes checked by hand; fair to fillers | All five rated usefulness 4 or 5 |
