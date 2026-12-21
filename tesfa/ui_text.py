@@ -160,8 +160,11 @@ INTERVIEWS = {
 
 def t(lang: str | None, key: str, **values) -> str:
     """A screen text in the conversation's language, with its {placeholders} filled in."""
-    text = TEXT.get(lang or "en", TEXT["en"]).get(key, TEXT["en"][key])
-    return text.format(**values) if values else text
+    text = TEXT.get(lang or "en", {}).get(key) or TEXT["en"].get(key, "")
+    try:
+        return text.format(**values) if values else text
+    except (KeyError, IndexError, ValueError):
+        return text  # a label must never stop the page
 
 
 def steps(lang: str | None) -> list[str]:

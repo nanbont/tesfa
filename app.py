@@ -275,7 +275,10 @@ def header():
       </div>{pill}</div>""", unsafe_allow_html=True)
     if st.session_state.get("notice"):
         st.warning(st.session_state.pop("notice"), icon="⏳")
-    unlock_on_tap()  # phones: the first tap anywhere unlocks the partner's voice
+    try:
+        unlock_on_tap()  # phones: the first tap anywhere unlocks the partner's voice
+    except Exception:  # noqa: BLE001 - never block the page for this
+        log.exception("Voice unlock failed")
 
 
 def page_head(eyebrow: str, title: str, sub: str = ""):
@@ -569,12 +572,15 @@ def page_practice():
         if sound:
             with st.container(key="tts"):
                 st.caption(t(L, "replay", name=name))
+                phone_played = False
                 if is_phone():
-                    # phones block a new player that starts by itself; this one was unlocked by an earlier tap
-                    play_on_phone(sound, mime, f"{id(partner)}_{len(turns)}", t(L, "tap_to_hear", name=name))
-                    st.audio(sound, format=mime)
-                else:
-                    st.audio(sound, format=mime, autoplay=True)
+                    try:
+                        # phones block a new player that starts by itself; this one was unlocked by an earlier tap
+                        play_on_phone(sound, mime, f"{id(partner)}_{len(turns)}", t(L, "tap_to_hear", name=name))
+                        phone_played = True
+                    except Exception:  # noqa: BLE001 - the normal player below still works
+                        log.exception("Phone voice player failed")
+                st.audio(sound, format=mime, autoplay=not phone_played)
         st.write("")
         if partner.finished:
             st.success(t(L, "done_msg", name=name))

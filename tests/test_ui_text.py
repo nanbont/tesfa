@@ -31,3 +31,9 @@ def test_interview_titles_follow_the_language_and_english_stays_as_written():
     assert ui_text.shown({**s, "language": "en"}) == (s["title"], s["partner"]["name"], s["partner"]["role"])
     assert ui_text.t("hr", "question_of", asked=2, most=6) == "Pitanje 2 · najviše 6"
     assert ui_text.t(None, "you") == "You"
+
+
+def test_a_missing_or_broken_label_never_stops_the_page():
+    assert ui_text.t("hr", "no_such_label") == ""
+    assert ui_text.t("hr", "tap_to_hear") .startswith("Dodirni")
+    assert ui_text.t("en", "tap_to_hear", wrong=1) == "Tap to hear {name}"
