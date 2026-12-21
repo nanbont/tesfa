@@ -230,6 +230,12 @@ def speak_edge(text: str, voice: str, timeout: float = 10.0) -> tuple[bytes, flo
     return audio, end or max(1.0, len(text.split()) / 2.6)
 
 
+def edge_timeout(text: str) -> float:
+    """Seconds allowed for one neural voice try. A long line (a goodbye, a long question) needs more time
+    to arrive than a short one, so a slow but working voice is not mistaken for a broken one."""
+    return min(10.0, 5.0 + len(text) / 100)
+
+
 def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str, float | None]:
     """The partner's reply as speech and its length in seconds (None if unknown).
 
@@ -240,7 +246,7 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tup
         # partner keeps the same voice for the whole conversation instead of switching to a backup.
         for attempt in (1, 2):
             try:
-                audio, seconds = speak_edge(text, edge_voice(partner, lang), timeout=5.0)
+                audio, seconds = speak_edge(text, edge_voice(partner, lang), timeout=edge_timeout(text))
                 return audio, "audio/mpeg", seconds
             except Exception as error:  # noqa: BLE001 - the other voices below are the backup
                 log.warning("Neural voice attempt %d failed (%s: %s)", attempt, type(error).__name__, str(error)[:200])

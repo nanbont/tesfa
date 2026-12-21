@@ -201,3 +201,24 @@ def test_judge_and_prep_get_the_roles_of_an_own_scenario():
     system = judge.build_prompt(s, [{"speaker": "user", "text": "Hi"}])[0]["content"]
     assert "ROLES: the USER is" in system and f"The PARTNER is {s['partner']['name']}" in system
     assert "ROLES: the USER is" in prep.build_prompt(s)
+
+
+def test_a_question_in_the_middle_of_a_goodbye_does_not_end_the_interview():
+    s = load_interviews()["hr_screening"]
+    n = len(s["questions"])
+    replies = ["Hello."] + ["Why this company?", "What did you build last year?", "How do you handle stress?", "When could you start working with us?", "What salary do you expect?", "Do you prefer remote work?"][:n - 1] + [
+        "Could you tell me more about that? Thank you, that is all from my side. [END]", "Thank you, goodbye. [END]"]
+    p = Partner(s, ChatModel(MOCK, mock_replies=replies))
+    p.start()
+    for _ in range(n - 1):
+        p.answer("An answer.")
+    p.answer("My last main answer.")
+    assert not p.finished  # it still asked something, so the user may answer
+    last = p.answer("Here is more.")
+    assert p.finished and "?" not in last
+
+
+def test_a_finished_line_never_keeps_a_question():
+    from tesfa.partner import without_final_question
+    assert without_final_question("Can you tell me more? Thank you, that is all.") == "Thank you, that is all."
+    assert "?" not in without_final_question("Any questions for me?")

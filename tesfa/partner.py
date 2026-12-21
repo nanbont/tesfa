@@ -82,11 +82,13 @@ CLOSING = {
 
 
 def without_final_question(text: str, lang: str = "en") -> str:
-    """Drop the questions at the end of a closing line; if nothing is left, use a standard goodbye."""
+    """Drop every question from a closing line; if nothing is left, use a standard goodbye.
+
+    A question in the middle counts too ("Can you tell me more? Thank you, that is all."),
+    because after the last line the user cannot answer anymore.
+    """
     sentences = re.split(r"(?<=[.!?])\s+", text.strip())
-    while sentences and sentences[-1].rstrip().endswith("?"):
-        sentences.pop()
-    kept = " ".join(sentences).strip()
+    kept = " ".join(x for x in sentences if not x.rstrip().endswith("?")).strip()
     return kept if kept else CLOSING.get(lang, CLOSING["en"])
 
 
@@ -138,7 +140,7 @@ class Partner:
                 reply = CLOSING.get(self.scenario.get("language", "en"), CLOSING["en"])
                 self.messages[-1]["content"] = reply
             self.finished = True
-        if self.finished and reply.rstrip().endswith("?"):
+        if self.finished and "?" in reply:
             # the conversation is over, so the last line must not ask anything
             reply = without_final_question(reply, self.scenario.get("language", "en"))
             self.messages[-1]["content"] = reply
@@ -161,7 +163,7 @@ class Partner:
             text = text.replace(END_TOKEN, "").strip()
             # Some models add the end mark too early, even to a message that still asks a question.
             # The conversation ends only when every main point has been answered and nothing is asked.
-            if self.answers_given() >= len(self.scenario["questions"]) and not text.rstrip().endswith("?"):
+            if self.answers_given() >= len(self.scenario["questions"]) and "?" not in text:
                 self.finished = True
         if self.answers_given() >= 2 * len(self.scenario["questions"]) + 2:
             self.finished = True  # safety stop if a model never ends
