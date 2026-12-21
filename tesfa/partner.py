@@ -149,7 +149,9 @@ class Partner:
         note = CLOSE_NOTE if closing else (
             f"(Note from the system, not from the user: you may ask {left} more question(s) in this conversation, "
             "follow-ups included. Every main point you have not asked yet must still be asked, so if the questions "
-            "left are not more than the main points left, ask the next main point now, with no follow-up.)")
+            "left are not more than the main points left, ask the next main point now, with no follow-up. "
+            f"These are a limit, not a target: once every main point has been asked and answered, close the "
+            f"conversation now with a short thank-you and {END_TOKEN}.)")
         self.messages.append({"role": "system", "content": note})
         try:
             reply = self._reply()
