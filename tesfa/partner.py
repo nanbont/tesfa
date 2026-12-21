@@ -64,9 +64,16 @@ Rules:
 {extra}"""
 
 
-MOVE_ON_NOTE = ("(Note from the system, not from the user: you already asked this question and the user did not "
-                "really answer it. Do not ask it again. Say one short, friendly sentence and move on to the next main "
-                "point you have not asked yet.)")
+MOVE_ON_NOTE = ("(Note from the system, not from the user: you already asked this question earlier in the conversation. "
+                "Do not ask it again. Say one short, friendly sentence and move on to a main point you have not asked "
+                f"yet. If every main point has been asked, close the conversation with a short thank-you and {END_TOKEN}.)")
+
+# Used only if the model repeats a question even after the note above.
+ANYTHING_ELSE = {
+    "en": "Is there anything else you would like to tell me?",
+    "hr": "Želite li mi reći još nešto?",
+    "it": "C'è qualcos'altro che vorresti dirmi?",
+}
 
 
 def _last_sentence(text: str) -> str:
@@ -183,6 +190,14 @@ class Partner:
                 text = self.model.chat(self.messages)
             finally:
                 self.messages.pop()
+            if self._repeats_a_question(text):
+                # Still the same question. The user never hears it twice: if every main point has had
+                # an answer, the conversation closes; otherwise one open question is asked instead.
+                lang = self.scenario.get("language", "en")
+                if self.answers_given() >= len(self.scenario["questions"]):
+                    text = f"{GOODBYE.get(lang, GOODBYE['en'])} {END_TOKEN}"
+                else:
+                    text = ANYTHING_ELSE.get(lang, ANYTHING_ELSE["en"])
         if END_TOKEN in text:
             text = text.replace(END_TOKEN, "").strip()
             # Some models add the end mark too early, even to a message that still asks a question.
