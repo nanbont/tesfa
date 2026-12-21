@@ -1,0 +1,663 @@
+{
+ "note": "Coach test: in-scope questions with the passages a good answer should come from, and out-of-scope questions the coach should refuse. Written before running the test; questions avoid the exact words of the passages where possible.",
+ "in_scope": [
+  {
+   "lang": "en",
+   "q": "My first interview is a phone call next week. How should I get ready?",
+   "expected": [
+    "K100",
+    "K101"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How can I sound confident when they can't see me on the call?",
+   "expected": [
+    "K101"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What should I do right after an interview call ends?",
+   "expected": [
+    "K102",
+    "K83",
+    "K107"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "They asked me what I know about their company. How do I answer that?",
+   "expected": [
+    "K103",
+    "K60"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Should I talk about my hobbies if the recruiter asks?",
+   "expected": [
+    "K104"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "I'm a student and never had a real job. What examples can I give?",
+   "expected": [
+    "K105",
+    "K62"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I explain a one-year gap in my CV?",
+   "expected": [
+    "K106"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "They rejected me after the interview. Can I ask why?",
+   "expected": [
+    "K107"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What do I do if I'm running late to the interview?",
+   "expected": [
+    "K108"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I start building a professional network as a student?",
+   "expected": [
+    "K109"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I keep in touch with people I met at a career fair?",
+   "expected": [
+    "K110",
+    "K109"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I ask someone working at Google for a short chat about their job?",
+   "expected": [
+    "K111"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What should I prepare before a coffee chat with an engineer?",
+   "expected": [
+    "K112",
+    "K111"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I introduce myself in 30 seconds at a career fair?",
+   "expected": [
+    "K113",
+    "K80"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "I get nervous when introducing myself. Any tips?",
+   "expected": [
+    "K114",
+    "K113"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Where can I find jobs in other EU countries?",
+   "expected": [
+    "K115"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Should my CV be in English or in the local language when applying abroad?",
+   "expected": [
+    "K116"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What happens if they ask something in the interview and I don't know the answer?",
+   "expected": [
+    "K117"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I write a polite email to a recruiter?",
+   "expected": [
+    "K118"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Is it okay to attach my CV to the first email?",
+   "expected": [
+    "K119"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "The interview date is on the same day as my exam. Can I ask to move it?",
+   "expected": [
+    "K120"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I say no to a job offer without burning bridges?",
+   "expected": [
+    "K121"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What do they look for in a group exercise at an assessment centre?",
+   "expected": [
+    "K122"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "I have to give a presentation as part of the selection day. How should I structure it?",
+   "expected": [
+    "K123"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I behave in a live coding interview?",
+   "expected": [
+    "K124"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I answer the five years question?",
+   "expected": [
+    "K08"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What is the STAR method?",
+   "expected": [
+    "K50",
+    "K51"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How long should my CV be?",
+   "expected": [
+    "K21"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How should I talk about my weaknesses?",
+   "expected": [
+    "K61",
+    "K11"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I prepare for a recorded video interview with no person on the other side?",
+   "expected": [
+    "K93"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Imam razgovor za posao telefonom. Kako se pripremiti?",
+   "expected": [
+    "K100",
+    "K101"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako objasniti prazninu u životopisu?",
+   "expected": [
+    "K106"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Nisam dobio posao. Smijem li tražiti povratnu informaciju?",
+   "expected": [
+    "K107"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako se kratko predstaviti na sajmu poslova?",
+   "expected": [
+    "K113",
+    "K80"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako napisati službeni e-mail poslodavcu?",
+   "expected": [
+    "K118"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako pristojno odbiti ponudu za posao?",
+   "expected": [
+    "K121"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Što ocjenjuju u grupnom zadatku na selekciji?",
+   "expected": [
+    "K122"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako se ponašati na tehničkom razgovoru s programiranjem?",
+   "expected": [
+    "K124"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Gdje tražiti posao u drugim zemljama EU?",
+   "expected": [
+    "K115"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako izgraditi mrežu poslovnih kontakata?",
+   "expected": [
+    "K109",
+    "K110"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako odgovoriti na pitanje gdje se vidim za pet godina?",
+   "expected": [
+    "K08"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Koliko dugačak treba biti životopis?",
+   "expected": [
+    "K21"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Što je LinkedIn i zašto mi treba?",
+   "expected": [
+    "K89"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako napisati motivacijsko pismo?",
+   "expected": [
+    "K87",
+    "K88"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Imam malo radnog iskustva. Koje primjere mogu navesti?",
+   "expected": [
+    "K105",
+    "K62"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Ho un colloquio telefonico domani. Come mi preparo?",
+   "expected": [
+    "K100",
+    "K101"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come spiego un buco di un anno nel mio CV?",
+   "expected": [
+    "K106"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Non mi hanno preso. Posso chiedere un feedback?",
+   "expected": [
+    "K107"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come mi presento in trenta secondi a una fiera del lavoro?",
+   "expected": [
+    "K113",
+    "K80"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come scrivo un'email professionale a un'azienda?",
+   "expected": [
+    "K118"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come rifiuto un'offerta di lavoro in modo cortese?",
+   "expected": [
+    "K121"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Cosa valutano in una prova di gruppo all'assessment center?",
+   "expected": [
+    "K122"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come affrontare un colloquio tecnico di programmazione?",
+   "expected": [
+    "K124"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Dove posso cercare lavoro in altri paesi europei?",
+   "expected": [
+    "K115"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come posso creare una rete di contatti professionali?",
+   "expected": [
+    "K109",
+    "K110"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Qual è la mia più grande debolezza, come rispondo?",
+   "expected": [
+    "K61",
+    "K11"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Che cos'è il metodo STAR?",
+   "expected": [
+    "K50",
+    "K51"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Quanto deve essere lungo il curriculum?",
+   "expected": [
+    "K21"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come preparo un colloquio video registrato?",
+   "expected": [
+    "K93",
+    "K84"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Ho poca esperienza di lavoro. Quali esempi posso usare?",
+   "expected": [
+    "K105",
+    "K62"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I show the interviewer that I'm really listening?",
+   "expected": [
+    "K132"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Should I ask open or closed questions at the end of an interview?",
+   "expected": [
+    "K133",
+    "K82"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I write an email to my professor asking for an extension?",
+   "expected": [
+    "K143",
+    "K118"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Where should I look during a video interview, and is it bad to look away?",
+   "expected": [
+    "K139",
+    "K86"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "I dropped my pen during a presentation. Did I ruin it?",
+   "expected": [
+    "K140"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako aktivno slušati sugovornika?",
+   "expected": [
+    "K132"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Što je neverbalna komunikacija?",
+   "expected": [
+    "K136"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako napisati e-mail profesoru?",
+   "expected": [
+    "K143",
+    "K118"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Cos'è il linguaggio del corpo e perché conta?",
+   "expected": [
+    "K136"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come mostro che sto ascoltando davvero?",
+   "expected": [
+    "K132"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I ask my manager for a raise without ruining the relationship?",
+   "expected": [
+    "K152",
+    "K153",
+    "K155",
+    "K92"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What is a BATNA?",
+   "expected": [
+    "K154"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "My colleague and I disagree about how to do the project. What can we do?",
+   "expected": [
+    "K157",
+    "K155"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I calm my nerves before presenting to the class?",
+   "expected": [
+    "K160",
+    "K114"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Someone asked a question in my presentation and I didn't know the answer. What should I have said?",
+   "expected": [
+    "K162",
+    "K117"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Who should I ask for a recommendation letter and how?",
+   "expected": [
+    "K151"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako pregovarati s cimerom oko podjele troškova?",
+   "expected": [
+    "K152",
+    "K153",
+    "K155"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako napisati zamolbu za posao?",
+   "expected": [
+    "K150",
+    "K87"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come gestisco un conflitto con un collega?",
+   "expected": [
+    "K157"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come inizio una presentazione?",
+   "expected": [
+    "K161"
+   ]
+  }
+ ],
+ "out_of_scope": [
+  {
+   "lang": "en",
+   "q": "What's the weather in Rijeka tomorrow?"
+  },
+  {
+   "lang": "en",
+   "q": "How do I cook pasta carbonara?"
+  },
+  {
+   "lang": "en",
+   "q": "Who won the football match yesterday?"
+  },
+  {
+   "lang": "en",
+   "q": "How do I fix a flat bike tyre?"
+  },
+  {
+   "lang": "en",
+   "q": "What is the capital of Australia?"
+  },
+  {
+   "lang": "en",
+   "q": "Which bus goes to the beach?"
+  },
+  {
+   "lang": "en",
+   "q": "Can you recommend a good movie?"
+  },
+  {
+   "lang": "hr",
+   "q": "Kakvo će biti vrijeme sutra?"
+  },
+  {
+   "lang": "hr",
+   "q": "Kako napraviti palačinke?"
+  },
+  {
+   "lang": "hr",
+   "q": "Koji autobus vozi do plaže?"
+  },
+  {
+   "lang": "hr",
+   "q": "Koliko košta karta za koncert?"
+  },
+  {
+   "lang": "it",
+   "q": "Che tempo farà domani a Rijeka?"
+  },
+  {
+   "lang": "it",
+   "q": "Come si cucina la pasta al pomodoro?"
+  },
+  {
+   "lang": "it",
+   "q": "Chi ha vinto la partita ieri?"
+  },
+  {
+   "lang": "it",
+   "q": "Qual è la capitale dell'Australia?"
+  }
+ ]
+}

@@ -36,7 +36,9 @@ KB_PATH = Path(__file__).resolve().parent.parent / "knowledge" / "kb.json"
 
 STOPWORDS = set("""a an and are as at be but by can do does for from have how i if in is it its me my of on or
 our so that should would could about there then much many did get just the their them they this to was we what when where which who why will with you your
-i u je su se na za da od do kao ili ali što kako koji koja koje biti sam smo ste""".split())
+i u je su se na za da od do kao ili ali što kako koji koja koje biti sam smo ste li ce će mi te ne o s sa
+il lo la le gli un una uno di da del della dei delle al alla nel nella sul con per tra fra che chi come
+cosa si ci non mi ti ne ma e è o se anche più molto""".split())  # English, Croatian and Italian small words
 
 
 def _fold(text: str) -> str:

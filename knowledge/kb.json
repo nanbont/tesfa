@@ -1,6 +1,6 @@
 {
  "about": "Tesfa knowledge base. Short passages written in my own words from the course slides and official career guides. Each passage names its source and where in the source it comes from. Course slides are summarised, not copied.",
- "version": "2026-12-19",
+ "version": "2026-12-21",
  "sources": [
   {
    "id": "S1",
@@ -97,6 +97,150 @@
    "type": "official",
    "language": "en",
    "url": "https://capd.mit.edu/resources/demystifying-the-salary-negotiation-process-5-key-takeaways-from-mit-alumni/"
+  },
+  {
+   "id": "S13",
+   "short": "National Careers Service: interview advice",
+   "citation": "National Careers Service (UK government). (n.d.). Interview advice. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://nationalcareers.service.gov.uk/careers-advice/interview-advice"
+  },
+  {
+   "id": "S14",
+   "short": "National Careers Service: telephone interviews",
+   "citation": "National Careers Service (UK government). (n.d.). How to do well in telephone interviews. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://nationalcareers.service.gov.uk/careers-advice/how-to-do-well-in-telephone-interviews/"
+  },
+  {
+   "id": "S15",
+   "short": "National Careers Service: common interview questions",
+   "citation": "National Careers Service (UK government). (n.d.). Top 10 interview questions. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://nationalcareers.service.gov.uk/careers-advice/top-10-interview-questions"
+  },
+  {
+   "id": "S16",
+   "short": "MIT Career Advising: informational interviews",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). Conducting informational interviews. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/conducting-informational-interviews/"
+  },
+  {
+   "id": "S17",
+   "short": "MIT Career Advising: elevator pitch",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). Develop your elevator pitch. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/develop-your-elevator-pitch/"
+  },
+  {
+   "id": "S18",
+   "short": "MIT Career Advising: how to network",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). How to network. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/how-to-network/"
+  },
+  {
+   "id": "S19",
+   "short": "EURES: starting a career abroad (part 2)",
+   "citation": "EURES, European Labour Authority. (2019). 6 steps to starting a professional career abroad: Part 2. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://eures.europa.eu/6-steps-starting-professional-career-abroad-part-2-2019-07-12_en"
+  },
+  {
+   "id": "S20",
+   "short": "Purdue OWL: email etiquette",
+   "citation": "Purdue Online Writing Lab. (n.d.). Email etiquette. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://owl.purdue.edu/owl/general_writing/academic_writing/email_etiquette.html"
+  },
+  {
+   "id": "S21",
+   "short": "MIT Career Advising: professional correspondence",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). Professional correspondence guidelines (with samples). Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/professional-correspondence-samples/"
+  },
+  {
+   "id": "S22",
+   "short": "University of Oxford Careers: assessment centres",
+   "citation": "University of Oxford Careers Service. (n.d.). Assessment centres. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://www.ox.ac.uk/careers/job-search-and-applications/assessment-centres"
+  },
+  {
+   "id": "S23",
+   "short": "MIT Career Advising: technical interview",
+   "citation": "MIT Career Advising and Professional Development. (n.d.). Ace the data science technical interview. Retrieved 21 December 2026.",
+   "type": "official",
+   "language": "en",
+   "url": "https://capd.mit.edu/resources/ace-the-data-science-technical-interview/"
+  },
+  {
+   "id": "S24",
+   "short": "Course slides: Verbal communication",
+   "citation": "Stančin, K. (2026). Verbalna komunikacija [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S25",
+   "short": "Course slides: Nonverbal communication",
+   "citation": "Stančin, K. (2026). Neverbalna komunikacija [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S26",
+   "short": "Course material: Fundamentals of business communication",
+   "citation": "Stančin, K. (2026). Temelji poslovne komunikacije [Course material]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S27",
+   "short": "Course slides: Writing business messages",
+   "citation": "Stančin, K. (2026). Pisanje poslovnih poruka [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S28",
+   "short": "Course slides: Negotiation",
+   "citation": "Stančin, K. (2026). Pregovaranje [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S29",
+   "short": "Course material: Collaboration, interpersonal communication and business etiquette",
+   "citation": "Stančin, K. (2026). Suradnja, međuljudska komunikacija i poslovni bonton [Course material]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S30",
+   "short": "Course material: Public speaking",
+   "citation": "Stančin, K. (2026). Javni nastupi [Course material]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
   }
  ],
  "passages": [
@@ -1254,6 +1398,1121 @@
     "snimljeni razgovor",
     "jednosmjerni intervju",
     "colloquio registrato"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K100",
+   "source": "S14",
+   "where": "section 'Before the interview' and 'On the day'",
+   "topic": "phone_interview",
+   "kind": "general_rule",
+   "title": "Phone interview: prepare the place and your notes",
+   "text": "Make sure the company has your correct number and note the time, the company and the interviewer's name. Choose a quiet place, charge the phone, and have your CV, the job ad, a pen and short prompt cards with your examples in front of you. Prepare two or three questions to ask at the end.",
+   "keywords": [
+    "phone interview",
+    "telephone interview",
+    "phone screening",
+    "call",
+    "prompt cards",
+    "telefonski razgovor",
+    "razgovor telefonom",
+    "colloquio telefonico",
+    "telefonata"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K101",
+   "source": "S14",
+   "where": "section 'During the call'",
+   "topic": "phone_interview",
+   "kind": "general_rule",
+   "title": "Phone interview: your voice does all the work",
+   "text": "On the phone the interviewer cannot see you, so your voice carries the impression. Speak clearly and at a steady pace, and sound interested; smiling or standing up while you talk can help. Leave a short pause before you answer, say so if the line is bad, and ask the interviewer to repeat a question you did not catch.",
+   "keywords": [
+    "phone interview",
+    "voice",
+    "speak clearly",
+    "pace",
+    "line is bad",
+    "repeat the question",
+    "telefonski razgovor",
+    "glas",
+    "colloquio telefonico",
+    "voce"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K102",
+   "source": "S14",
+   "where": "section 'After the interview'",
+   "topic": "after_interview",
+   "kind": "general_rule",
+   "title": "After a phone or video call",
+   "text": "At the end, thank the interviewer for their time and ask when you can expect to hear back. Afterwards, note two or three things that went well and one thing to do better, and update your notes for the next interview.",
+   "keywords": [
+    "after interview",
+    "after the call",
+    "hear back",
+    "outcome",
+    "reflect",
+    "rezultat",
+    "dopo colloquio",
+    "esito",
+    "nakon razgovora"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K103",
+   "source": "S15",
+   "where": "section 'About the employer'",
+   "topic": "interview_questions",
+   "kind": "general_rule",
+   "title": "\"What do you know about us?\" and \"Why us?\"",
+   "text": "These questions test whether you researched the employer. Before the interview, read the company's website, especially the 'about us' pages, and learn its products or services and its values. Then use what you learned in your answers, not only in this one question.",
+   "keywords": [
+    "what you know about us",
+    "why us",
+    "why you want to work for us",
+    "company research",
+    "about the company",
+    "istraživanje tvrtke",
+    "informacije o tvrtki",
+    "ricerca azienda",
+    "conoscere l'azienda"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K104",
+   "source": "S15",
+   "where": "section 'About you'",
+   "topic": "interview_questions",
+   "kind": "depends_on_context",
+   "title": "Questions about hobbies and free time",
+   "text": "A question about your free time is a chance to show qualities that the job needs. Choose interests that show something useful, for example organisation, teamwork or communication, and connect them briefly to the role.",
+   "keywords": [
+    "hobbies",
+    "free time",
+    "spare time",
+    "interests",
+    "outside work",
+    "hobiji",
+    "interesi",
+    "slobodne aktivnosti",
+    "hobby",
+    "interessi",
+    "passatempi"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K105",
+   "source": "S15",
+   "where": "section 'Work history'",
+   "topic": "interview_questions",
+   "kind": "general_rule",
+   "title": "Examples when you have little work experience",
+   "text": "If you have little work history, take your examples from studies, projects, volunteering or activities outside work. Choose examples that match the job description, tell them with the STAR structure, and stay positive, also when you describe a failure.",
+   "keywords": [
+    "little experience",
+    "no experience",
+    "first job",
+    "student",
+    "volunteering",
+    "example",
+    "malo iskustva",
+    "bez iskustva",
+    "poca esperienza",
+    "senza esperienza"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K106",
+   "source": "S15",
+   "where": "section 'Why you left your last job'",
+   "topic": "interview_questions",
+   "kind": "general_rule",
+   "title": "\"Why are you looking for a new job?\"",
+   "text": "Explain positively why you want a new job and why this company suits you better, without criticising your old employer. If there is a gap in your CV, explain it briefly and mention what you did in that time, such as courses, retraining or volunteering.",
+   "keywords": [
+    "why did you leave",
+    "why are you leaving",
+    "new job",
+    "gap cv",
+    "career break",
+    "zašto odlazite",
+    "praznina životopisu",
+    "buco cv",
+    "lasciato lavoro",
+    "cambiare lavoro",
+    "promjena posla"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K107",
+   "source": "S13",
+   "where": "sections 'After the interview' and 'If unsuccessful'",
+   "topic": "after_interview",
+   "kind": "general_rule",
+   "title": "Waiting for an answer, an offer or a no",
+   "text": "If you do not know when you will hear back, it is fine to follow up politely. If you get an offer, ask for it in writing and confirm the start date, the notice period, the working arrangements and the pay. If you are not chosen, think about the questions that were hardest and ask the interviewer for feedback.",
+   "keywords": [
+    "follow up",
+    "no answer",
+    "rejected",
+    "rejection",
+    "feedback",
+    "offer writing",
+    "odbijen",
+    "povratna informacija",
+    "ponuda",
+    "rifiutato",
+    "offerta"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K108",
+   "source": "S13",
+   "where": "section 'On the day' and 'During'",
+   "topic": "interview_day",
+   "kind": "general_rule",
+   "title": "On the day of the interview",
+   "text": "Plan extra time for travel, or log in early for an online interview, and know how to contact the interviewer if you are delayed. Switch off your phone. During the interview, answer with concrete examples, ask for a question to be repeated if you need it, and have your own questions ready for the end. If you have a disability, you can ask in advance for adjustments.",
+   "keywords": [
+    "day of the interview",
+    "arrive early",
+    "late",
+    "delayed",
+    "phone off",
+    "adjustments",
+    "dan razgovora",
+    "kašnjenje",
+    "giorno colloquio",
+    "ritardo"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K109",
+   "source": "S18",
+   "where": "sections 'Where to network' and 'How to network'",
+   "topic": "networking",
+   "kind": "general_rule",
+   "title": "Networking: where and how to start",
+   "text": "Start with the people you already know: classmates, teachers, colleagues from work or internships, family and friends. Then meet people with similar interests at career fairs, company presentations, student groups, professional associations, meetups and LinkedIn groups. Ask your contacts to introduce you to people in your field, and keep a short introduction of yourself ready.",
+   "keywords": [
+    "networking",
+    "contacts",
+    "career fair",
+    "meet people",
+    "introduction",
+    "professional network",
+    "umrežavanje",
+    "kontakti",
+    "sajam poslova",
+    "fare rete",
+    "contatti",
+    "fiera lavoro"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K110",
+   "source": "S18",
+   "where": "sections 'Follow-up' and 'Repeat'",
+   "topic": "networking",
+   "kind": "general_rule",
+   "title": "Networking: follow up and keep in touch",
+   "text": "After a conversation, send a short thank-you message. Write down who you spoke with, when and about what, and set yourself reminders to stay in touch. At the end of a talk, ask for names of other people you could speak to. Networking is a habit, not a single event.",
+   "keywords": [
+    "follow up",
+    "thank you message",
+    "keep touch",
+    "contacts",
+    "networking",
+    "ostati kontaktu",
+    "zahvala",
+    "restare contatto",
+    "ringraziamento"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K111",
+   "source": "S16",
+   "where": "sections 'What it is' and 'How to request'",
+   "topic": "networking",
+   "kind": "general_rule",
+   "title": "Informational interviews: asking for one",
+   "text": "An informational interview is a short, relaxed conversation with someone who works in a job or company that interests you. In your message, say who you are and how you got their name, that you are exploring the field and would value their advice, and make clear that you are not asking for a job. Ask for 20 to 30 minutes and offer a call or a meeting place.",
+   "keywords": [
+    "informational interview",
+    "career conversation",
+    "coffee chat",
+    "ask for advice",
+    "contact someone",
+    "informativni razgovor",
+    "savjet",
+    "colloquio informativo",
+    "consiglio"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K112",
+   "source": "S16",
+   "where": "sections 'On the day' and 'Follow-up'",
+   "topic": "networking",
+   "kind": "general_rule",
+   "title": "Informational interviews: during and after",
+   "text": "Research the person and the organisation first and bring open questions. Start by thanking them, lead the conversation and keep to the agreed time. Send a thank-you message within a day, talk to several people rather than one, and keep a note of each conversation.",
+   "keywords": [
+    "informational interview",
+    "after the meeting",
+    "informativni razgovor",
+    "colloquio informativo",
+    "questions informational interview"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K113",
+   "source": "S17",
+   "where": "section 'Parts of the pitch'",
+   "topic": "elevator_pitch",
+   "kind": "general_rule",
+   "title": "Elevator pitch: what to put in it",
+   "text": "An elevator pitch is a 30 to 60 second introduction for career fairs, networking and 'tell me about yourself'. Say your name, what and where you study, one or two relevant projects or experiences, something you achieved, and what you are looking for. End with a question that invites the other person to respond.",
+   "keywords": [
+    "elevator pitch",
+    "introduce yourself",
+    "self introduction",
+    "career fair",
+    "30 seconds",
+    "predstavljanje",
+    "kratko predstavljanje",
+    "presentarsi",
+    "presentazione breve"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K114",
+   "source": "S17",
+   "where": "section 'Tips'",
+   "topic": "elevator_pitch",
+   "kind": "general_rule",
+   "title": "Elevator pitch: delivering it well",
+   "text": "Decide first what the listener should remember about you, and adapt the pitch to the person or company after a little research. Mention teammates where they helped. Do not ask questions you could answer with a quick search. Practise it aloud, use calm breathing if you are nervous, and keep it natural.",
+   "keywords": [
+    "elevator pitch",
+    "practise",
+    "nervous",
+    "adapt",
+    "sound natural",
+    "nervoza",
+    "vježbati",
+    "nervosismo",
+    "esercitarsi"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K115",
+   "source": "S19",
+   "where": "section 'Applying for a job abroad'",
+   "topic": "job_search",
+   "kind": "general_rule",
+   "title": "Finding and applying for jobs in Europe",
+   "text": "The EURES portal lists jobs in all EU and EEA countries; you can search with keywords and filters, register, and upload a CV that employers can see. Not every job is advertised, so you can also send a spontaneous application to a company you like, with a CV and a letter written for that company.",
+   "keywords": [
+    "find job",
+    "job search",
+    "eures",
+    "job abroad",
+    "spontaneous application",
+    "where to apply",
+    "traženje posla",
+    "posao inozemstvu",
+    "otvorena prijava",
+    "cercare lavoro",
+    "candidatura spontanea",
+    "offerte lavoro"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K116",
+   "source": "S19",
+   "where": "sections 'Writing your CV' and 'Choosing the language'",
+   "topic": "job_search",
+   "kind": "depends_on_context",
+   "title": "Applying in another country: CV and language",
+   "text": "Write in the language of the job ad or of the employer, unless the ad says otherwise; English is often accepted for international roles. The Europass CV makes qualifications easier to compare between countries. Keep it to two pages, tailor it to the role, and ask someone to proofread it if you write in a foreign language. Explain achievements so that a reader from another country understands them.",
+   "keywords": [
+    "apply abroad",
+    "language of the cv",
+    "english cv",
+    "foreign language",
+    "europass",
+    "proofread",
+    "prijava stranom jeziku",
+    "jezik životopisa",
+    "cv inglese",
+    "lingua straniera"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K117",
+   "source": "S19",
+   "where": "section 'Preparing for the interview'",
+   "topic": "job_search",
+   "kind": "depends_on_context",
+   "title": "Interviews for a job abroad",
+   "text": "Be ready to show your language skills, and if they are not perfect yet, show that you are improving them. If you do not know an answer, say so honestly and explain how you would find out. Mention your part in team successes. Before talking about pay, find out what is usual for the job in that country, and bring your certificates and ID.",
+   "keywords": [
+    "interview abroad",
+    "language skills",
+    "don't know the answer",
+    "salary another country",
+    "documents",
+    "razgovor inozemstvu",
+    "colloquio estero",
+    "lavoro estero",
+    "razgovor inozemstvo"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K118",
+   "source": "S20",
+   "where": "sections on subject line, greeting, tone and signature",
+   "topic": "email",
+   "kind": "general_rule",
+   "title": "Writing a professional email",
+   "text": "Write a subject line that says what the email is about. Start with a greeting, with title and surname if you write to someone you do not know or to a superior. Keep paragraphs short, get to the point, use correct spelling and no capital-letter shouting or chat abbreviations, and avoid jokes. End with a closing phrase, your name and, if useful, your contact details.",
+   "keywords": [
+    "email",
+    "business email",
+    "professional email",
+    "subject line",
+    "greeting",
+    "formal email",
+    "poslovni mail",
+    "službeni mail",
+    "naslov maila",
+    "email professionale",
+    "oggetto",
+    "saluto"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K119",
+   "source": "S20",
+   "where": "sections on replies, attachments and privacy",
+   "topic": "email",
+   "kind": "general_rule",
+   "title": "Email: replies, attachments and care",
+   "text": "Answer emails within a reasonable time and remove long quoted messages. Do not attach files to a first email to a stranger unless they asked for them, such as a CV. Check who is in the recipient field before replying to a group. Never send passwords or account data by email, and do not complain about colleagues or employers in writing.",
+   "keywords": [
+    "attachment",
+    "privacy",
+    "email",
+    "odgovor mail",
+    "privitak",
+    "allegato",
+    "rispondere",
+    "reply email"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K120",
+   "source": "S21",
+   "where": "sections on follow-up and rescheduling",
+   "topic": "email",
+   "kind": "general_rule",
+   "title": "Emails during a job search",
+   "text": "After an interview, send a thank-you email within 24 hours, a separate one to each interviewer, mentioning something specific from the conversation. If an interview time clashes with an exam, it is acceptable to ask politely for another time: thank them, explain the clash, offer alternatives and repeat your interest. If you need more time to decide on an offer, say by which date you can answer.",
+   "keywords": [
+    "thank you email",
+    "follow up email",
+    "reschedule interview",
+    "exam clash",
+    "more time",
+    "mail zahvale",
+    "promjena termina",
+    "email ringraziamento",
+    "spostare colloquio"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K121",
+   "source": "S21",
+   "where": "section on declining an offer",
+   "topic": "offer",
+   "kind": "general_rule",
+   "title": "Declining a job offer politely",
+   "text": "If you decide not to take an offer, answer soon, because other candidates may be waiting. Be brief and gracious: thank them for the offer and their time, say clearly that you are declining, mention that you appreciated meeting the team, and leave the door open for the future.",
+   "keywords": [
+    "decline offer",
+    "say no",
+    "turn down",
+    "reject offer",
+    "job offer",
+    "odbiti ponudu",
+    "offerta lavoro",
+    "rifiutare offerta"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K122",
+   "source": "S22",
+   "where": "section 'Group exercises'",
+   "topic": "assessment",
+   "kind": "general_rule",
+   "title": "Group exercises at an assessment centre",
+   "text": "In a group task, the assessors watch how the group works, not only the result. Read the brief carefully, help agree the task and the timing, contribute clearly, listen and build on other people's ideas, and invite quieter members in. Do not dominate and do not stay silent; disagree calmly and keep an eye on the time.",
+   "keywords": [
+    "assessment centre",
+    "group exercise",
+    "group interview",
+    "teamwork task",
+    "group discussion",
+    "grupni zadatak",
+    "grupni razgovor",
+    "prova gruppo",
+    "assessment center"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K123",
+   "source": "S22",
+   "where": "sections on presentations, case studies, in-tray exercises and conduct",
+   "topic": "assessment",
+   "kind": "general_rule",
+   "title": "Presentations, case studies and in-tray tasks",
+   "text": "For a presentation, follow the instructions on time and format, use a simple structure (introduction, main points, conclusion) and practise aloud. In a case study there may be no single right answer, so explain your reasoning. In an in-tray task, prioritise and manage your time. You are usually measured against the employer's criteria, not against the others, so one weaker exercise does not decide the day.",
+   "keywords": [
+    "presentation",
+    "case study",
+    "assessment centre",
+    "prezentacija",
+    "studija slučaja",
+    "presentazione",
+    "caso studio",
+    "in-tray",
+    "e-tray"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K124",
+   "source": "S23",
+   "where": "sections 'Preparing' and 'During the interview'",
+   "topic": "technical_interview",
+   "kind": "general_rule",
+   "title": "Technical and coding interviews",
+   "text": "Practise typical problems beforehand and, if possible, do a mock technical interview. In the interview, take a moment to think, then say your plan aloud before you start coding, so the interviewer can follow and give hints. Keep explaining your thinking even if you do not reach the full solution, because clear reasoning counts. Afterwards, note what was hard and send a short thank-you.",
+   "keywords": [
+    "technical interview",
+    "coding interview",
+    "live coding",
+    "programming test",
+    "algorithm",
+    "tehnički razgovor",
+    "programiranje",
+    "colloquio tecnico",
+    "prova programmazione"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K130",
+   "source": "S24",
+   "where": "slides 16 to 18",
+   "topic": "communication",
+   "kind": "depends_on_context",
+   "title": "Choose your words for the person and the situation",
+   "text": "Which words fit depends on who you talk to, your role in the situation, the topic and the goal of the conversation. Adapt the language and the level of formality to the listener: the same request sounds different to a professor, a colleague or a friend.",
+   "keywords": [
+    "choice of words",
+    "formal",
+    "informal",
+    "formality",
+    "tone",
+    "adapt language",
+    "izbor riječi",
+    "formalno",
+    "neformalno",
+    "registro formale",
+    "scelta parole"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K131",
+   "source": "S24",
+   "where": "slides 21 to 23",
+   "topic": "communication",
+   "kind": "general_rule",
+   "title": "Make the message simple, direct and concrete",
+   "text": "Use specific words and be concrete. Avoid vague, very abstract or complicated expressions, and do not load the listener with details and digressions; give the key information. To explain an idea, use a definition, an example, or a comparison with something the listener already knows.",
+   "keywords": [
+    "clear message",
+    "simple",
+    "concrete",
+    "vague",
+    "explain",
+    "jasna poruka",
+    "konkretno",
+    "jednostavno",
+    "messaggio chiaro",
+    "concreto"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K132",
+   "source": "S24",
+   "where": "slides 24 to 27 and 41",
+   "topic": "listening",
+   "kind": "general_rule",
+   "title": "Active listening and paraphrasing",
+   "text": "Listening is about half of all communication. Show that you are really listening: look at the person without staring, nod, ask questions and paraphrase what you heard in your own words ('If I understood you well, you mean…'). Do not interrupt or finish other people's sentences, allow short silences, and avoid distractions such as looking at your phone or watch.",
+   "keywords": [
+    "active listening",
+    "listen",
+    "paraphrase",
+    "interrupt",
+    "attention",
+    "aktivno slušanje",
+    "parafraziranje",
+    "prekidati",
+    "ascolto attivo",
+    "parafrasare"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K133",
+   "source": "S24",
+   "where": "slides 37 to 39",
+   "topic": "listening",
+   "kind": "general_rule",
+   "title": "Open and closed questions",
+   "text": "Closed questions ('Is it…?', 'Do you know…?') check facts but do not keep a conversation going. Open questions ('How?', 'What?', 'When?') invite the other person to talk and take the conversation deeper. Questions that start with 'Why?' can sound like an accusation, so it is often better to rephrase them, for example 'What led to…?'.",
+   "keywords": [
+    "open questions",
+    "closed questions",
+    "why question",
+    "asking questions",
+    "otvorena pitanja",
+    "zatvorena pitanja",
+    "domande aperte",
+    "domande chiuse"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K134",
+   "source": "S24",
+   "where": "slides 28, 29 and 31",
+   "topic": "communication",
+   "kind": "general_rule",
+   "title": "Polite requests and words that cause emotions",
+   "text": "Words can calm or provoke, so choose them carefully: 'Please wait just a little longer' works better than 'Don't be so impatient'. A request can be direct, or polite: showing friendliness ('Can I call you back in ten minutes?'), respecting the other person's time ('I don't want to disturb you, but I need your advice'), or indirect. In a work setting, polite forms usually get you further.",
+   "keywords": [
+    "polite",
+    "politeness",
+    "request",
+    "rude",
+    "emotions",
+    "uljudno",
+    "molba",
+    "pristojno",
+    "cortese",
+    "richiesta",
+    "educato"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K135",
+   "source": "S24",
+   "where": "slides 44 to 46",
+   "topic": "communication",
+   "kind": "general_rule",
+   "title": "Tone, pace and volume of your voice",
+   "text": "How you say something changes what it means. Say important information a little more slowly, but do not speak slowly all the time, because the listener gets tired. Speaking too loudly can sound aggressive, and speaking too quietly can sound unsure. Emotions in the voice are often understood even by listeners who do not know the language.",
+   "keywords": [
+    "tone of voice",
+    "pace",
+    "speed",
+    "volume",
+    "loud",
+    "quiet",
+    "intonation",
+    "ton glasa",
+    "brzina govora",
+    "glasnoća",
+    "tono di voce",
+    "velocità parlato",
+    "volume"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K136",
+   "source": "S25",
+   "where": "slides 12 to 14",
+   "topic": "nonverbal",
+   "kind": "general_rule",
+   "title": "What nonverbal communication is",
+   "text": "Nonverbal communication carries information, attitudes and emotions without words: facial expression, posture and movement, gestures, distance, eye contact, touch such as a handshake, and the voice itself. It can support your words or contradict them; if you say 'I agree' while shaking your head, people notice the mismatch. It is not always conscious or clear, so one signal alone proves nothing.",
+   "keywords": [
+    "nonverbal",
+    "body language",
+    "facial expression",
+    "posture",
+    "gestures",
+    "handshake",
+    "neverbalna komunikacija",
+    "govor tijela",
+    "linguaggio del corpo",
+    "comunicazione non verbale"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K137",
+   "source": "S25",
+   "where": "slides 10 and 11",
+   "topic": "nonverbal",
+   "kind": "depends_on_context",
+   "title": "Read signals in context",
+   "text": "The same face can be read as hunger, sadness or desire depending on what is shown around it (the Kuleshov effect). In everyday communication, too, we interpret nonverbal signals through the situation, the relationship and what we already know. Before deciding what a signal means, look at the context.",
+   "keywords": [
+    "context",
+    "interpret signals",
+    "kuleshov",
+    "misread",
+    "body language meaning",
+    "kontekst",
+    "tumačenje",
+    "contesto",
+    "interpretare"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K138",
+   "source": "S25",
+   "where": "slide 17",
+   "topic": "nonverbal",
+   "kind": "general_rule",
+   "title": "Using your hands when you speak",
+   "text": "Hand gestures help listeners follow an explanation and stress the important parts, for example when you describe size, direction or how things relate. Hands kept completely still make a talk less expressive, but too many gestures distract. Gestures are part of the message, not decoration.",
+   "keywords": [
+    "gestures",
+    "hands",
+    "presentation",
+    "speaking",
+    "geste",
+    "ruke",
+    "gesti",
+    "mani"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K139",
+   "source": "S25",
+   "where": "slide 18",
+   "topic": "nonverbal",
+   "kind": "depends_on_context",
+   "title": "Eye contact without staring",
+   "text": "Eye contact shows that you are listening and following. A constant, intense look, however, can feel uncomfortable or like a challenge, and it is natural to look away while you think or form an answer. In a job interview, regular but not constant eye contact comes across as engaged.",
+   "keywords": [
+    "eye contact",
+    "look away",
+    "staring",
+    "gaze",
+    "kontakt očima",
+    "pogled",
+    "contatto visivo",
+    "sguardo"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K140",
+   "source": "S25",
+   "where": "slide 16",
+   "topic": "nonverbal",
+   "kind": "general_rule",
+   "title": "A small mistake is not a disaster",
+   "text": "Someone who seems almost perfect can feel distant, and a small, harmless slip can make a person more likeable (the pratfall effect). If you drop a pen or mispronounce a word in a presentation or interview, a short smile and carrying on is usually enough. This is different from a mistake that shows a lack of knowledge.",
+   "keywords": [
+    "mistake",
+    "nervous",
+    "slip",
+    "pratfall",
+    "presentation",
+    "greška",
+    "pogreška",
+    "errore",
+    "sbaglio"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K141",
+   "source": "S26",
+   "where": "sections 1 and 2",
+   "topic": "professional",
+   "kind": "general_rule",
+   "title": "Why communication matters for your career",
+   "text": "Good ideas are worth little if you cannot express them clearly. In engineering or finance you often explain complex things to managers, clients and colleagues, and freelancers must 'sell' themselves for every new contract. The world has many good engineers and accountants, but far fewer good communicators, which is a chance to stand out.",
+   "keywords": [
+    "career",
+    "why communication matters",
+    "communication skills",
+    "freelancer",
+    "karijera",
+    "komunikacijske vještine",
+    "carriera",
+    "competenze comunicative"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K142",
+   "source": "S26",
+   "where": "section 2",
+   "topic": "professional",
+   "kind": "general_rule",
+   "title": "Professionalism and the 'you' attitude",
+   "text": "Professionalism means aiming for excellence, being reliable, working as a team player, showing good manners, keeping a positive attitude and making ethical decisions, and all of these depend on communication. An audience-centred message focuses on the reader or listener ('you') rather than on yourself ('I'): learn what matters to them and shape the message so it is meaningful to them.",
+   "keywords": [
+    "professionalism",
+    "you attitude",
+    "audience",
+    "etiquette",
+    "team player",
+    "profesionalnost",
+    "publika",
+    "bonton",
+    "professionalità",
+    "pubblico"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K143",
+   "source": "S26",
+   "where": "section 2, 'Apply your skills now'",
+   "topic": "professional",
+   "kind": "general_rule",
+   "title": "Writing to your professors",
+   "text": "Practise professional communication already at university. Do not start an email to a teacher with 'Hey professor': use a proper greeting (ask how they prefer to be addressed if you are not sure), full sentences and standard punctuation, without being stiff. Meet deadlines, because missing them at work can mean missing important chances.",
+   "keywords": [
+    "email professor",
+    "write to teacher",
+    "greeting",
+    "deadline",
+    "formal email",
+    "pisati profesoru",
+    "mail profesoru",
+    "scrivere professore",
+    "email docente"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K150",
+   "source": "S27",
+   "where": "slides 2, 3, 9 and 10",
+   "topic": "cover_letter",
+   "kind": "general_rule",
+   "title": "The job application letter: parts and purpose",
+   "text": "Employers get many applications from similar candidates, so the letter can decide who goes on. It must answer one question: why are you the right person for this job? Use the form of a business letter: your details, the company's details, a short introduction (where you saw the ad and which job), the qualities that fit the job, and a closing that hopes for an interview. Generic phrases and jokes make a weak letter.",
+   "keywords": [
+    "application letter",
+    "job application",
+    "motivation letter",
+    "cover letter parts",
+    "zamolba za posao",
+    "molba za posao",
+    "lettera di candidatura",
+    "lettera motivazionale"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K151",
+   "source": "S27",
+   "where": "slides 15 and 16",
+   "topic": "references",
+   "kind": "general_rule",
+   "title": "Asking for a recommendation",
+   "text": "Ask only someone who is willing to recommend you, because a recommendation can decide whether you get the job. Give the person enough time to write it. You can ask in person, by phone or by email; in the request, explain why you need it, offer more information and give your contact details, and thank them in advance.",
+   "keywords": [
+    "recommendation",
+    "reference",
+    "recommendation letter",
+    "referee",
+    "preporuka",
+    "pismo preporuke",
+    "referenze",
+    "lettera di raccomandazione"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K152",
+   "source": "S28",
+   "where": "slides 2, 15 and 16",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Negotiation aims at an agreement both sides accept",
+   "text": "Negotiation is a process in which two sides with different interests try to reach a deal. It is not imposing your will: the goal is an agreement acceptable to both. A win-win result needs flexibility and readiness to compromise; win-lose is short-sighted, and giving in from the start leads to a weak result.",
+   "keywords": [
+    "negotiation",
+    "negotiate",
+    "win-win",
+    "compromise",
+    "agreement",
+    "deal",
+    "pregovaranje",
+    "pregovarati",
+    "kompromis",
+    "negoziazione",
+    "negoziare",
+    "compromesso"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K153",
+   "source": "S28",
+   "where": "slides 17, 40 and 41",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Look at interests, not only positions",
+   "text": "A position is what someone asks for; an interest is why they want it; needs are what they must have to be satisfied. Two people who both want the only lemon may find that one needs the juice and the other the peel. Separate the people from the problem, focus on interests, look for solutions with gains for both, and use fair, objective criteria.",
+   "keywords": [
+    "interests",
+    "positions",
+    "needs",
+    "principled negotiation",
+    "objective criteria",
+    "interesi",
+    "pozicije",
+    "interessi",
+    "posizioni"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K154",
+   "source": "S28",
+   "where": "slides 24 to 27",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Prepare before you negotiate: goals, limits and BATNA",
+   "text": "Before a negotiation, define your goal and what you can offer, gather information about the other side and guess what they want, know your own limits, strengths and weaknesses, and prepare a realistic first offer. Know your BATNA, the best alternative if there is no agreement; it makes you calmer and stronger at the table.",
+   "keywords": [
+    "prepare negotiation",
+    "batna",
+    "best alternative",
+    "first offer",
+    "limits",
+    "priprema pregovora",
+    "alternativa",
+    "preparare negoziazione",
+    "alternativa migliore"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K155",
+   "source": "S28",
+   "where": "slides 30 to 33",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "During a negotiation: be assertive, listen, find common ground",
+   "text": "State clearly what you want, in an assertive way: describe the situation objectively, without accusations, insults or generalisations. Listen to the other side and understand their needs. Name first what you have in common, then the differences. Define the problem clearly, concisely and completely, and put the agreement in writing.",
+   "keywords": [
+    "assertive",
+    "assertiveness",
+    "common ground",
+    "listen",
+    "agreement",
+    "asertivnost",
+    "zajedničko",
+    "assertività",
+    "terreno comune"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K156",
+   "source": "S28",
+   "where": "slides 45 to 47",
+   "topic": "negotiation",
+   "kind": "general_rule",
+   "title": "Pressure tactics in negotiations",
+   "text": "Some negotiators use tricks: a 'good cop, bad cop' pair, saying they must ask someone else (check at the start who can decide), false data (check the facts), deadlines (test whether they are real), extreme first demands or demands that keep growing. Do not answer in the same way; stay calm and bring the talk back to the problem.",
+   "keywords": [
+    "pressure",
+    "tricks",
+    "deadline pressure",
+    "extreme demands",
+    "good cop bad cop",
+    "pritisak",
+    "trikovi",
+    "pressione",
+    "trucchi"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K157",
+   "source": "S29",
+   "where": "section 2, 'Resolving conflicts in teams'",
+   "topic": "teamwork",
+   "kind": "depends_on_context",
+   "title": "Conflicts in a team",
+   "text": "Disagreements happen in every team, about resources, goals, methods or personalities, and they are not always bad: a conflict can be constructive. Options include avoiding the situation, one side accommodating the other, or a compromise in which both give something; a balanced compromise is a sign of a successful team.",
+   "keywords": [
+    "conflict",
+    "disagreement",
+    "team conflict",
+    "colleague",
+    "compromise",
+    "sukob",
+    "neslaganje",
+    "kolega",
+    "conflitto",
+    "disaccordo",
+    "collega"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K158",
+   "source": "S29",
+   "where": "section 1",
+   "topic": "teamwork",
+   "kind": "general_rule",
+   "title": "What makes a team work",
+   "text": "Effective teams have a size that fits their task, psychological safety so people share ideas and admit mistakes without fear, members who put the team's needs before their own, and open, honest communication. Virtual teams work best when they stay small and make up for the casual contact people have in an office.",
+   "keywords": [
+    "teamwork",
+    "team",
+    "psychological safety",
+    "remote team",
+    "virtual team",
+    "timski rad",
+    "tim",
+    "lavoro di squadra",
+    "squadra"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K159",
+   "source": "S29",
+   "where": "section 4",
+   "topic": "etiquette",
+   "kind": "general_rule",
+   "title": "Business etiquette",
+   "text": "Etiquette means the expected standards of polite behaviour in each situation, and it rests on respect for everyone involved. Rudeness to colleagues can drive away clients and investors and hurts morale and productivity. Good manners are part of communicating with the audience in mind.",
+   "keywords": [
+    "etiquette",
+    "manners",
+    "polite behaviour",
+    "respect",
+    "bonton",
+    "poslovni bonton",
+    "pristojnost",
+    "galateo",
+    "buone maniere"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K160",
+   "source": "S30",
+   "where": "sections 2 and 3",
+   "topic": "public_speaking",
+   "kind": "general_rule",
+   "title": "Stage fright and small mistakes when speaking",
+   "text": "Stage fright is a natural reaction to being evaluated, not a sign that you lack ability. Prepare well, practise aloud at least once, and focus on the message you want to give rather than on how you look. If you mispronounce a word or lose the thread, correct yourself briefly and continue, without long apologies.",
+   "keywords": [
+    "stage fright",
+    "nervous",
+    "public speaking",
+    "presentation nerves",
+    "trema",
+    "nervoza",
+    "javni nastup",
+    "paura parlare",
+    "ansia"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K161",
+   "source": "S30",
+   "where": "sections 2 and 3",
+   "topic": "public_speaking",
+   "kind": "general_rule",
+   "title": "Starting and structuring a talk",
+   "text": "The first moments shape the audience's impression: stand steadily, look at the audience, then begin. A concrete problem is a good start, and the introduction should be short. Use pauses, change your intonation for important points and use examples to keep attention. In a student presentation, keep a clear structure and do not overload slides with text.",
+   "keywords": [
+    "presentation",
+    "start a presentation",
+    "structure",
+    "slides",
+    "pauses",
+    "prezentacija",
+    "početak",
+    "struktura",
+    "presentazione",
+    "inizio"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K162",
+   "source": "S30",
+   "where": "section 4",
+   "topic": "public_speaking",
+   "kind": "general_rule",
+   "title": "When you cannot answer a question",
+   "text": "If someone asks something you cannot answer reliably, say so honestly: 'That is a good question. I don't have enough information to give a reliable answer now, but I can check and send it to you.' If the question is off topic, explain that briefly and offer to discuss it later.",
+   "keywords": [
+    "difficult question",
+    "don't know",
+    "question from audience",
+    "teško pitanje",
+    "ne znam",
+    "domanda difficile",
+    "non lo so"
    ],
    "criteria": []
   }
