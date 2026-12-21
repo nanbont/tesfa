@@ -8,6 +8,7 @@ the same shape, so the rest of the app treats both the same way.
 import json
 from pathlib import Path
 
+from . import languages
 from .llm import ChatModel, ModelUnavailable, chat_json
 
 SCENARIO_DIR = Path(__file__).resolve().parent.parent / "scenarios"
@@ -60,6 +61,7 @@ The user's goal: {goal}
 How the user feels about it: {feeling or "not said"}
 
 An AI will play THE OTHER PERSON, not the user. The user starts the topic and wants the goal above.
+{languages.rule(language, "the title, the role, the mood, the user_role and the questions")}
 
 Return ONLY JSON:
 {{"title": "<short title>",

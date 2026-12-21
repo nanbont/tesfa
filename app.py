@@ -21,6 +21,7 @@ except ImportError:
     pass
 
 from tesfa import coach, demo, examples, languages, vectors, voice
+from tesfa.ui_text import criterion, shown, steps, t
 from tesfa.avatars import avatar_svg
 from tesfa.browser_voice import say as browser_say
 from tesfa.judge import judge
@@ -280,20 +281,19 @@ def page_head(eyebrow: str, title: str, sub: str = ""):
                 f"{f'<p>{esc(sub)}</p>' if sub else ''}</div>", unsafe_allow_html=True)
 
 
-STEPS = ["Your details", "Prep sheet", "Interview", "Report card"]
 
 
-def stepper(current: int) -> str:
+def stepper(current: int, lang: str | None = None) -> str:
     """Where the user is in the four steps, as a small bar above the page title."""
     parts = []
-    for i, name in enumerate(STEPS, 1):
+    for i, name in enumerate(steps(lang), 1):
         cls = "done" if i < current else "now" if i == current else ""
         parts.append(f"<span class='{cls}'>{'✓ ' if i < current else f'{i} · '}{name}</span>")
     return "<div class='t-stepper'>" + "<i></i>".join(parts) + "</div>"
 
 
-def page_title(step: int, title: str, sub: str = ""):
-    st.markdown(stepper(step) + f"<div class='t-pagehead'><h2>{esc(title)}</h2>{f'<p>{esc(sub)}</p>' if sub else ''}</div>",
+def page_title(step: int, title: str, sub: str = "", lang: str | None = None):
+    st.markdown(stepper(step, lang) + f"<div class='t-pagehead'><h2>{esc(title)}</h2>{f'<p>{esc(sub)}</p>' if sub else ''}</div>",
                 unsafe_allow_html=True)
 
 
@@ -333,7 +333,7 @@ def page_home():
           <div class='chips'><span class='t-chip dark'>Specific details 3 → 5</span><span class='t-chip dark'>Honest and constructive 4/5</span>
             <span class='t-chip dark'>📚 course slide 20</span></div></div>""", unsafe_allow_html=True)
     st.write("")
-    stats = "".join(f"<div class='t-stat'><b>{n}</b><span>{esc(t)}</span></div>" for n, t in PROOF)
+    stats = "".join(f"<div class='t-stat'><b>{n}</b><span>{esc(what)}</span></div>" for n, what in PROOF)
     st.markdown(f"<div class='t-proof'>{stats}</div><div class='t-proofnote'>Measured on a fixed test set before release. "
                 "Method and raw results are in the project repository.</div>", unsafe_allow_html=True)
     st.write("")
@@ -364,7 +364,7 @@ def page_home():
                 unsafe_allow_html=True)
 
 
-def progress_strip():
+def progress_strip(lang: str | None = None):
     """Attempts in this browser session: a small bar chart of average scores."""
     hist = st.session_state.get("history", [])
     if not hist:
@@ -372,8 +372,8 @@ def progress_strip():
     st.write("")
     bars = "".join(f"<div class='{'last' if i == len(hist) - 1 else ''}' style='height:{h['avg'] / 5 * 100:.0f}%'>"
                    f"<span>{h['avg']:.1f}</span></div>" for i, h in enumerate(hist[-8:]))
-    st.markdown(f"<div class='t-card'><div class='t-eyebrow'>My progress · this session</div>"
-                f"<p style='margin-top:4px'>{len(hist)} practice round{'s' if len(hist) > 1 else ''}, average score per round (out of 5)</p>"
+    st.markdown(f"<div class='t-card'><div class='t-eyebrow'>{t(lang, 'progress')}</div>"
+                f"<p style='margin-top:4px'>{t(lang, 'rounds', n=len(hist), s='s' if len(hist) > 1 else '')}</p>"
                 f"<div class='t-mini' style='margin-top:26px'>{bars}</div></div>", unsafe_allow_html=True)
 
 
@@ -435,16 +435,17 @@ def start_prep(scenario: dict):
 
 def page_prep():
     s, sheet = st.session_state.scenario, st.session_state.sheet
-    p = s["partner"]
+    L = s.get("language")
+    title, name, _ = shown(s)
     top_l, top_r = st.columns([3, 1.2])
     with top_l:
-        page_title(2, s["title"], f"Before you talk to {p['name']}: read the context, then the plan.")
+        page_title(2, title, t(L, "prep_sub", name=name), L)
     with top_r:
         st.write("")
-        st.button(f"Enter the room with {p['name']}  →", type="primary", use_container_width=True, on_click=start_practice, key="start_top")
+        st.button(t(L, "enter", name=name), type="primary", use_container_width=True, on_click=start_practice, key="start_top")
     ctx = sheet["context"]
-    for col, (q, ans) in zip(st.columns(3), [("👤 Who is this person?", ctx["who"]), ("📍 Where are you?", ctx["where"]),
-                                             ("⚡ What else is happening?", ctx["what_else"])]):
+    for col, (q, ans) in zip(st.columns(3), [(t(L, "who"), ctx["who"]), (t(L, "where"), ctx["where"]),
+                                             (t(L, "what_else"), ctx["what_else"])]):
         col.markdown(f"<div class='t-card'><span class='t-tag amber'>{q}</span><p style='margin-top:10px'>{esc(ans)}</p></div>",
                      unsafe_allow_html=True)
     st.write("")
@@ -454,27 +455,27 @@ def page_prep():
         return f"<div class='t-card'><h4>{title}</h4><ul class='t-list'>{li}</ul></div>"
 
     a, b = st.columns(2, gap="medium")
-    a.markdown(block("❓ What they will probably ask", sheet["likely_questions"]), unsafe_allow_html=True)
-    b.markdown(block("✅ What to say", sheet["talking_points"]), unsafe_allow_html=True)
+    a.markdown(block(t(L, "likely"), sheet["likely_questions"]), unsafe_allow_html=True)
+    b.markdown(block(t(L, "say"), sheet["talking_points"]), unsafe_allow_html=True)
     st.write("")
     a, b = st.columns(2, gap="medium")
-    a.markdown(block("⚠️ Watch out for", sheet["watch_out"]), unsafe_allow_html=True)
-    b.markdown(block("🛠️ How to prepare", sheet["prepare_with"]), unsafe_allow_html=True)
+    a.markdown(block(t(L, "watch"), sheet["watch_out"]), unsafe_allow_html=True)
+    b.markdown(block(t(L, "prepare"), sheet["prepare_with"]), unsafe_allow_html=True)
     if sheet.get("guides"):
         st.write("")
-        st.markdown("#### 📚 From the course and official guides")
+        st.markdown(f"#### {t(L, 'guides')}")
         for col, g in zip(st.columns(len(sheet["guides"])), sheet["guides"]):
-            col.markdown(guide_card(g), unsafe_allow_html=True)
+            col.markdown(guide_card(g, L), unsafe_allow_html=True)
     st.write("")
     c1, c2 = st.columns([1, 3])
-    c1.button("← Change", on_click=go, args=("home",), use_container_width=True)
-    c2.button(f"Enter the interview room with {p['name']}  →", type="primary", use_container_width=True, on_click=start_practice)
+    c1.button(t(L, "change"), on_click=go, args=("home",), use_container_width=True)
+    c2.button(t(L, "enter_long", name=name), type="primary", use_container_width=True, on_click=start_practice)
 
 
-def guide_card(g: dict) -> str:
-    lab = "<span class='t-rule'>General rule</span>" if g["kind"] == "general_rule" else "<span class='t-ctx'>Depends on context</span>"
+def guide_card(g: dict, lang: str | None = None) -> str:
+    lab = f"<span class='t-rule'>{t(lang, 'general_rule')}</span>" if g["kind"] == "general_rule" else f"<span class='t-ctx'>{t(lang, 'depends')}</span>"
     first, _, rest = g["text"].partition(". ")
-    more = f"<details class='t-more'><summary>Read more</summary><p style='font-size:14px'>{esc(rest)}</p></details>" if rest else ""
+    more = f"<details class='t-more'><summary>{t(lang, 'read_more')}</summary><p style='font-size:14px'>{esc(rest)}</p></details>" if rest else ""
     return (f"<div class='t-card'>{lab}<h4 style='font-size:16px'>{esc(g['title'])}</h4><p style='font-size:14px'>{esc(first)}.</p>{more}"
             f"<div class='t-src'>📚 {esc(g['source'])}</div></div>")
 
@@ -492,12 +493,14 @@ def start_practice():
 def page_practice():
     s, partner = st.session_state.scenario, st.session_state.partner
     p = s["partner"]
+    L = s.get("language")
+    title, name, role = shown(s)
     turns = partner.transcript()
     attempt = len(st.session_state.attempts) + 1
     # Follow-ups are extra questions, so the main questions alone are not the real count.
     most = len(s["questions"]) + (MAX_FOLLOW_UPS if s.get("follow_ups", True) else 0)
-    asked = min(sum(1 for t in turns if t["speaker"] == "partner"), most)
-    counter = "Interview finished" if partner.finished else f"Question {asked} · up to {most}"
+    asked = min(sum(1 for turn in turns if turn["speaker"] == "partner"), most)
+    counter = t(L, "finished") if partner.finished else t(L, "question_of", asked=asked, most=most)
     done = 100 if partner.finished else asked / most * 100
     elapsed = int(time.time() - st.session_state.get("started", time.time()))
     last = turns[-1]["text"] if turns and turns[-1]["speaker"] == "partner" else ""
@@ -510,7 +513,7 @@ def page_practice():
         st.session_state.spoken = len(turns)
         if VOICE_ON:
             try:
-                with st.spinner(f"{p['name']} is about to speak..."):
+                with st.spinner(t(L, "about_to_speak", name=name)):
                     t0 = time.monotonic()
                     sound, mime, length = voice.speak_timed(last, p, languages.get(s.get("language"))["tts"])
                 log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
@@ -530,64 +533,64 @@ def page_practice():
     # The browser's voice starts a moment after the page is drawn, so the caption waits for it.
     hold = "t-hold" if fresh and VOICE_ON and mime == "silent" else ""
     if partner.finished:
-        their_tag = f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>🔊 speaking</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>✓ finished</span>" if fresh else "✓ finished"
+        their_tag = f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>{t(L, 'speaking')}</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>{t(L, 'done')}</span>" if fresh else t(L, "done")
     elif fresh:
-        their_tag = f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>🔊 speaking</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>⏸ waiting for you</span>"
+        their_tag = f"<span class='t-say' style='animation-delay:{talk_secs:.1f}s'>{t(L, 'speaking')}</span><span class='t-wait' style='animation-delay:{talk_secs:.1f}s'>{t(L, 'waiting')}</span>"
     else:
-        their_tag = "⏸ waiting for you" if your_turn else "…"
-    my_role = "Interview finished" if partner.finished else "Your turn: press the mic, or type below" if your_turn else "Listening"
-    my_tag = "" if partner.finished else f"<span class='t-idle'>🎙️ {'mic ready' if VOICE_IN else 'type your answers'}</span><span class='t-rec'>🔴 recording</span>"
+        their_tag = t(L, "waiting") if your_turn else "…"
+    my_role = t(L, "finished") if partner.finished else t(L, "your_turn") if your_turn else t(L, "listening")
+    my_tag = "" if partner.finished else f"<span class='t-idle'>🎙️ {t(L, 'mic_ready') if VOICE_IN else t(L, 'type_answers')}</span><span class='t-rec'>{t(L, 'recording')}</span>"
 
     room, side = st.columns([2.3, 1], gap="large")
     with room:
         st.markdown(f"""<div class='t-room {hold}'>
-          <div class='t-roombar'><span><span class='live'>●</span> <b>{esc(s['title'])}</b> · attempt {attempt}{' · ' + languages.get(s.get('language'))['native'] if s.get('language', 'en') != 'en' else ''}</span>
+          <div class='t-roombar'><span><span class='live'>●</span> <b>{esc(title)}</b> · {t(L, 'attempt', n=attempt)}{' · ' + languages.get(s.get('language'))['native'] if s.get('language', 'en') != 'en' else ''}</span>
             <span>{counter} · <span class='t-clock' style='animation-delay:-{elapsed}s'></span></span></div>
           <div class='t-progressbar'><div style='width:{done:.0f}%'></div></div>
           <div class='t-tiles'>
             <div class='t-tile'><div class='t-ring {'on' if fresh else ''}' style='{ring_style}'>{avatar_svg(p, 150)}</div>
-              <div class='who'>{esc(p['name'])}</div><div class='role'>{esc(p['role'])}</div>
+              <div class='who'>{esc(name)}</div><div class='role'>{esc(role)}</div>
               <div class='t-wave {'on' if fresh else ''}'>{waves}</div>
               <div class='tag'>{their_tag}</div></div>
-            <div class='t-tile'><div class='t-ring t-me-ring'><div class='t-me'>You</div></div><div class='who'>You</div>
+            <div class='t-tile'><div class='t-ring t-me-ring'><div class='t-me'>{t(L, 'you')}</div></div><div class='who'>{t(L, 'you')}</div>
               <div class='role'>{my_role}</div>
               <div class='t-wave t-me-wave'>{WAVE}</div>
               <div class='tag'>{my_tag}</div></div>
           </div>
-          <div class='t-caption'><small>Live caption · {esc(p['name'])}</small>“{caption}”</div>
+          <div class='t-caption'><small>{esc(t(L, 'caption', name=name))}</small>“{caption}”</div>
         </div>""", unsafe_allow_html=True)
         if fresh and VOICE_ON and mime == "silent":
             # the AI voice failed: speak in the visitor's browser with a voice that fits the partner
             browser_say(last, str(p.get("gender", "")), f"{id(partner)}_{len(turns)}", languages.get(s.get("language"))["tts"])
-            why = "" if os.getenv("TTS", "gemini") == "browser" else " (the AI voice is busy right now)"
-            st.caption(f"🔊 {p['name']} is speaking with your browser's voice{why}.")
+            why = "" if os.getenv("TTS", "gemini") == "browser" else t(L, "busy")
+            st.caption(t(L, "browser_voice", name=name, why=why))
         if sound:
             with st.container(key="tts"):
-                st.caption(f"🔊 {p['name']} is speaking · press play to hear it again")
+                st.caption(t(L, "replay", name=name))
                 st.audio(sound, format=mime, autoplay=True)
         st.write("")
         if partner.finished:
-            st.success(f"{p['name']} has finished the interview. Your report card is ready.")
-            st.button("See my report card  →", type="primary", on_click=finish, use_container_width=True)
+            st.success(t(L, "done_msg", name=name))
+            st.button(t(L, "see_report"), type="primary", on_click=finish, use_container_width=True)
         else:
             answer_box()
     with side:
         if not partner.finished:
-            st.button("End and get my report card", use_container_width=True, on_click=finish)
+            st.button(t(L, "end_now"), use_container_width=True, on_click=finish)
             st.write("")
-        crit = "".join(f"<div>✓ {esc(c['name'])}</div>" for c in s["rubric"])
-        st.markdown(f"<div class='t-dark'><b>You are scored on</b><div style='margin-top:8px;line-height:1.9;font-size:14px'>{crit}</div></div>",
+        crit = "".join(f"<div>✓ {esc(criterion(L, c['id'], c['name']))}</div>" for c in s["rubric"])
+        st.markdown(f"<div class='t-dark'><b>{t(L, 'scored_on')}</b><div style='margin-top:8px;line-height:1.9;font-size:14px'>{crit}</div></div>",
                     unsafe_allow_html=True)
         st.write("")
         secs = st.session_state.get("answer_secs", {})
         with st.container(height=430, key="transcript"):
-            st.markdown("<div class='t-eyebrow' style='margin:10px 4px'>Transcript · newest first</div>", unsafe_allow_html=True)
+            st.markdown("<div class='t-eyebrow' style='margin:10px 4px'>{t(L, 'transcript')}</div>", unsafe_allow_html=True)
             lines = ""
-            for i, t in reversed(list(enumerate(turns))):
-                who = p["name"] if t["speaker"] == "partner" else "You"
+            for i, turn in reversed(list(enumerate(turns))):
+                who = name if turn["speaker"] == "partner" else t(L, "you")
                 took = f" · {int(secs[i]) // 60}:{int(secs[i]) % 60:02d}" if i in secs else ""
-                body = reveal(t["text"], talk_secs) if fresh and i == len(turns) - 1 else esc(t["text"])
-                lines += (f"<div class='t-cap {'p' if t['speaker'] == 'partner' else 'u'}'>{esc(who)}{took}</div>"
+                body = reveal(turn["text"], talk_secs) if fresh and i == len(turns) - 1 else esc(turn["text"])
+                lines += (f"<div class='t-cap {'p' if turn['speaker'] == 'partner' else 'u'}'>{esc(who)}{took}</div>"
                           f"<p class='t-line'>{body}</p>")
             st.markdown(f"<div class='{hold}' style='padding:0 4px'>{lines}</div>", unsafe_allow_html=True)
 
@@ -602,7 +605,8 @@ def reveal(text: str, seconds: float) -> str:
 def answer_box():
     """Answer by voice (mic, then ✓ to send or ✕ to cancel) or by typing."""
     s, partner = st.session_state.scenario, st.session_state.partner
-    p = s["partner"]
+    L = s.get("language")
+    name = shown(s)[1]
     turns = partner.transcript()
     answer, secs = None, 0.0
     if VOICE_IN:
@@ -615,11 +619,11 @@ def answer_box():
                 ok, text = True, heard
                 log.info("voice in (%.1f s of audio) written by the browser", secs)
             else:
-                with st.spinner("Sending..."):
+                with st.spinner(t(L, "sending")):
                     t0 = time.monotonic()
                     ok, text = safely(voice.transcribe, wav, None, s.get("language") or "en",
                                       voice.hint_words(s.get("cv", ""), s.get("job_ad", "")),
-                                      message="I could not hear that recording. Please record again, or type your answer.")
+                                      message=t(L, "not_heard"))
                 log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
                 if not (ok and text) and len(heard.split()) >= 2:
                     ok, text = True, heard  # the model failed, but the browser heard something: use it
@@ -627,21 +631,21 @@ def answer_box():
                 answer = text
             else:
                 if ok:
-                    st.session_state.notice = "I could not hear any words. Please record again, a bit closer to the mic."
+                    st.session_state.notice = t(L, "no_words")
                 st.session_state.mic_round += 1
                 st.rerun()
     else:
         st.caption("Voice answers need a model key. In demo mode, type your answer below.")
     pending = st.session_state.get("pending")
     if pending and not answer:
-        st.info(f"Your last answer was not sent yet: “{pending}”")
-        if st.button("Send it again", type="primary"):
+        st.info(t(L, "not_sent", answer=pending))
+        if st.button(t(L, "send_again"), type="primary"):
             answer = pending
-    typed = st.chat_input("...or type your answer")
+    typed = st.chat_input(t(L, "type_here"))
     if typed and not answer:
         answer = typed
     if answer:
-        with st.spinner(f"{p['name']} is thinking..."):
+        with st.spinner(t(L, "thinking", name=name)):
             ok, _ = safely(partner.answer, answer)
         if ok:
             if secs:
@@ -678,11 +682,13 @@ def dots(score: int, before: int | None = None) -> str:
 
 def page_feedback():
     s, attempts = st.session_state.scenario, st.session_state.attempts
+    L = s.get("language")
     fb = attempts[-1]
+    named = {x["criterion"]: criterion(L, x["criterion"], x["name"]) for x in fb["scores"]}
     prev = {x["criterion"]: x["score"] for x in attempts[-2]["scores"]} if len(attempts) > 1 else {}
     avg = sum(x["score"] for x in fb["scores"]) / max(len(fb["scores"]), 1)
     prev_avg = sum(prev.values()) / len(prev) if prev else None
-    page_title(4, s["title"], f"Report card · attempt {len(attempts)}")
+    page_title(4, shown(s)[0], t(L, "report_sub", n=len(attempts)), L)
 
     rows = ""
     for x in fb["scores"]:
@@ -693,51 +699,51 @@ def page_feedback():
             d = x["score"] - before
             delta = (f"<span class='t-delta up'>▲ {before} → {x['score']}</span>" if d > 0 else
                      f"<span class='t-delta down'>▼ {before} → {x['score']}</span>" if d < 0 else
-                     "<span class='t-delta same'>= same</span>")
-        rows += (f"<div class='t-row'><span class='nm'>{esc(x['name'])}</span><span>{delta} <b>{x['score']}</b>/5</span>"
+                     f"<span class='t-delta same'>{t(L, 'same')}</span>")
+        rows += (f"<div class='t-row'><span class='nm'>{esc(named[x['criterion']])}</span><span>{delta} <b>{x['score']}</b>/5</span>"
                  f"<div style='grid-column:1 / span 2'>{dots(x['score'], before)}</div></div>")
     change = ""
     if prev_avg is not None:
         d = avg - prev_avg
-        change = ("<span>= same as last time</span>" if abs(d) < 0.05 else
-                  f"<span style='color:{'#12805C' if d > 0 else '#B42318'};font-weight:700'>{'▲' if d > 0 else '▼'} {abs(d):.1f} vs last time</span>")
+        change = (f"<span>{t(L, 'same_last')}</span>" if abs(d) < 0.05 else
+                  f"<span style='color:{'#12805C' if d > 0 else '#B42318'};font-weight:700'>{'▲' if d > 0 else '▼'} {t(L, 'vs_last', d=abs(d))}</span>")
     best = max(fb["scores"], key=lambda x: x["score"])
     worst = min(fb["scores"], key=lambda x: x["score"])
     if best["score"] == worst["score"]:
-        summary = f"Even across all criteria: <b>{best['score']}/5</b> each."
+        summary = t(L, "even", s=best["score"])
     else:
-        summary = (f"Strongest: <b>{esc(best['name'])}</b> ({best['score']}/5). "
-                   f"Work on next: <b>{esc(worst['name'])}</b> ({worst['score']}/5). The tip for it is below.")
+        summary = t(L, "summary", best=esc(named[best["criterion"]]), bs=best["score"],
+                    worst=esc(named[worst["criterion"]]), ws=worst["score"])
     st.markdown(f"<div class='t-summary'>{summary}</div>", unsafe_allow_html=True)
     angle = avg / 5 * 360
     st.markdown(f"""<div class='t-report'>
       <div><div class='t-dial' style='background:conic-gradient(var(--blue) {angle:.0f}deg, #E6E9F2 0)'>
-        <div><b>{avg:.1f}</b><span>out of 5</span>{change}</div></div></div>
-      <div>{rows}<div style='font-size:12.5px;color:var(--muted)'>Fixed rubric, 1 to 5. {'Grey shows your last attempt. ' if prev else ''}
-        Grammar, accent and fluency are not scored.</div></div></div>""", unsafe_allow_html=True)
+        <div><b>{avg:.1f}</b><span>{t(L, 'out_of_5')}</span>{change}</div></div></div>
+      <div>{rows}<div style='font-size:12.5px;color:var(--muted)'>{t(L, 'rubric_note')} {t(L, 'grey') + ' ' if prev else ''}
+        {t(L, 'not_scored')}</div></div></div>""", unsafe_allow_html=True)
     st.write("")
-    st.markdown("#### What to change, in your own words")
+    st.markdown(f"#### {t(L, 'what_change')}")
     for pair in [fb["scores"][i:i + 2] for i in range(0, len(fb["scores"]), 2)]:
         for col, x in zip(st.columns(2, gap="medium"), pair):
-            lab = ("<span class='t-rule'>General rule</span>" if x["label"] == "general_rule"
-                   else "<span class='t-ctx'>Depends on context</span>")
-            miss = "" if x["quote_found"] else " <small>(not found in your answers)</small>"
+            lab = (f"<span class='t-rule'>{t(L, 'general_rule')}</span>" if x["label"] == "general_rule"
+                   else f"<span class='t-ctx'>{t(L, 'depends')}</span>")
+            miss = "" if x["quote_found"] else f" <small>{t(L, 'not_found')}</small>"
             src = fb.get("sources", {}).get(x.get("source", ""))
-            src_html = f"<div class='t-src'>📚 Based on: {esc(src)}</div>" if src else ""
-            col.markdown(f"<div class='t-card'><span class='t-tag grey'>{esc(x['name'])} · {x['score']}/5</span> {lab}"
-                         f"<div class='t-quote'>You said: “{esc(x['quote'])}”{miss}</div><div class='t-tip'>{esc(x['tip'])}</div>{src_html}</div>",
+            src_html = f"<div class='t-src'>{esc(t(L, 'based_on', src=src))}</div>" if src else ""
+            col.markdown(f"<div class='t-card'><span class='t-tag grey'>{esc(named[x['criterion']])} · {x['score']}/5</span> {lab}"
+                         f"<div class='t-quote'>{esc(t(L, 'you_said', q=x['quote']))}{miss}</div><div class='t-tip'>{esc(x['tip'])}</div>{src_html}</div>",
                          unsafe_allow_html=True)
         st.write("")
     if fb["phrases"]:
         items = "".join(f"<div>“{esc(ph)}”</div>" for ph in fb["phrases"])
-        st.markdown(f"<div class='t-dark'><b>💬 Phrases you can use next time</b><div style='margin-top:8px;line-height:1.9'>{items}</div></div>",
+        st.markdown(f"<div class='t-dark'><b>{t(L, 'phrases')}</b><div style='margin-top:8px;line-height:1.9'>{items}</div></div>",
                     unsafe_allow_html=True)
     st.write("")
     c1, c2, c3 = st.columns(3)
-    c1.button("Try again and compare", type="primary", use_container_width=True, on_click=start_practice)
-    c2.button("Back to the prep sheet", use_container_width=True, on_click=go, args=("prep",))
-    c3.button("New practice", use_container_width=True, on_click=go, args=("home",))
-    progress_strip()
+    c1.button(t(L, "try_again"), type="primary", use_container_width=True, on_click=start_practice)
+    c2.button(t(L, "back_prep"), use_container_width=True, on_click=go, args=("prep",))
+    c3.button(t(L, "new_practice"), use_container_width=True, on_click=go, args=("home",))
+    progress_strip(L)
 
 
 COACH_EXAMPLES = ["How do I answer “Where do you see yourself in five years?”", "Can I say I am a perfectionist?",
