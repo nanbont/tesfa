@@ -21,7 +21,7 @@ except ImportError:
     pass
 
 from tesfa import coach, demo, examples, languages, vectors, voice
-from tesfa.player import is_phone, play_on_phone, unlock_on_tap
+from tesfa.player import is_phone, needs_tap_player, play_on_phone, unlock_on_tap
 from tesfa.ui_text import criterion, shown, steps, t
 from tesfa.avatars import avatar_svg
 from tesfa.browser_voice import say as browser_say
@@ -520,7 +520,7 @@ def page_practice():
             try:
                 with st.spinner(t(L, "about_to_speak", name=name)):
                     t0 = time.monotonic()
-                    sound, mime, length = voice.speak_timed(last, p, languages.get(s.get("language"))["tts"])
+                    sound, mime, length = voice.speak_timed(last, p, languages.get(s.get("language"))["tts"], any_voice=is_phone())
                 log.info("voice out (%s) took %.2f s", mime, time.monotonic() - t0)
                 if length:
                     talk_secs = max(1.0, length)
@@ -573,7 +573,7 @@ def page_practice():
             with st.container(key="tts"):
                 st.caption(t(L, "replay", name=name))
                 phone_played = False
-                if is_phone():
+                if needs_tap_player():
                     try:
                         # phones block a new player that starts by itself; this one was unlocked by an earlier tap
                         play_on_phone(sound, mime, f"{id(partner)}_{len(turns)}", t(L, "tap_to_hear", name=name))

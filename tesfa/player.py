@@ -16,6 +16,9 @@ import struct
 import streamlit as st
 
 PHONE = re.compile(r"iPhone|iPad|iPod|Android|Mobile", re.I)
+# Safari on a Mac blocks sound that starts by itself, like a phone (Chrome, Edge, Firefox and Opera
+# on a Mac also say "Safari" in their name, so they are excluded).
+MAC_SAFARI = re.compile(r"^(?!.*(Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR)).*Macintosh.*Version/[\d.]+.*Safari", re.I)
 
 
 def _silent_wav() -> str:
@@ -68,16 +71,26 @@ _player = st.components.v2.component("tesfa_phone_voice", html=HTML, css=CSS, js
 SILENT = _silent_wav()
 
 
-def is_phone() -> bool:
+def _agent() -> str:
     try:
-        return bool(PHONE.search(st.context.headers.get("User-Agent", "")))
+        return st.context.headers.get("User-Agent", "") or ""
     except Exception:  # noqa: BLE001 - no headers (tests): behave like a computer
-        return False
+        return ""
+
+
+def is_phone() -> bool:
+    return bool(PHONE.search(_agent()))
+
+
+def needs_tap_player() -> bool:
+    """Phones and Safari on a Mac: sound must be unlocked by a tap first."""
+    agent = _agent()
+    return bool(PHONE.search(agent) or MAC_SAFARI.search(agent))
 
 
 def unlock_on_tap():
     """Put the unlocking on the page, so the first tap anywhere (for example "Enter the room") unlocks the sound."""
-    if is_phone():
+    if needs_tap_player():
         _player(key="voice_unlock", data={"silent": SILENT})
 
 
