@@ -443,6 +443,80 @@
     "K105",
     "K62"
    ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I show the interviewer that I'm really listening?",
+   "expected": [
+    "K132"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Should I ask open or closed questions at the end of an interview?",
+   "expected": [
+    "K133",
+    "K82"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I write an email to my professor asking for an extension?",
+   "expected": [
+    "K143",
+    "K118"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "Where should I look during a video interview, and is it bad to look away?",
+   "expected": [
+    "K139",
+    "K86"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "I dropped my pen during a presentation. Did I ruin it?",
+   "expected": [
+    "K140"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako aktivno slušati sugovornika?",
+   "expected": [
+    "K132"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Što je neverbalna komunikacija?",
+   "expected": [
+    "K136"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako napisati e-mail profesoru?",
+   "expected": [
+    "K143",
+    "K118"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Cos'è il linguaggio del corpo e perché conta?",
+   "expected": [
+    "K136"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come mostro che sto ascoltando davvero?",
+   "expected": [
+    "K132"
+   ]
   }
  ],
  "out_of_scope": [

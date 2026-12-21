@@ -185,6 +185,30 @@
    "type": "official",
    "language": "en",
    "url": "https://capd.mit.edu/resources/ace-the-data-science-technical-interview/"
+  },
+  {
+   "id": "S24",
+   "short": "Course slides: Verbal communication",
+   "citation": "Stančin, K. (2026). Verbalna komunikacija [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S25",
+   "short": "Course slides: Nonverbal communication",
+   "citation": "Stančin, K. (2026). Neverbalna komunikacija [Lecture slides]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
+  },
+  {
+   "id": "S26",
+   "short": "Course material: Fundamentals of business communication",
+   "citation": "Stančin, K. (2026). Temelji poslovne komunikacije [Course material]. Business Communication and Communication Technologies, FIDIT, University of Rijeka.",
+   "type": "course",
+   "language": "hr",
+   "url": ""
   }
  ],
  "passages": [
@@ -1880,6 +1904,308 @@
     "programiranje",
     "colloquio tecnico",
     "prova programmazione"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K130",
+   "source": "S24",
+   "where": "slides 16 to 18",
+   "topic": "communication",
+   "kind": "depends_on_context",
+   "title": "Choose your words for the person and the situation",
+   "text": "Which words fit depends on who you talk to, your role in the situation, the topic and the goal of the conversation. Adapt the language and the level of formality to the listener: the same request sounds different to a professor, a colleague or a friend.",
+   "keywords": [
+    "choice of words",
+    "formal",
+    "informal",
+    "formality",
+    "tone",
+    "adapt language",
+    "izbor riječi",
+    "formalno",
+    "neformalno",
+    "registro formale",
+    "scelta parole"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K131",
+   "source": "S24",
+   "where": "slides 21 to 23",
+   "topic": "communication",
+   "kind": "general_rule",
+   "title": "Make the message simple, direct and concrete",
+   "text": "Use specific words and be concrete. Avoid vague, very abstract or complicated expressions, and do not load the listener with details and digressions; give the key information. To explain an idea, use a definition, an example, or a comparison with something the listener already knows.",
+   "keywords": [
+    "clear message",
+    "simple",
+    "concrete",
+    "vague",
+    "explain",
+    "jasna poruka",
+    "konkretno",
+    "jednostavno",
+    "messaggio chiaro",
+    "concreto"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K132",
+   "source": "S24",
+   "where": "slides 24 to 27 and 41",
+   "topic": "listening",
+   "kind": "general_rule",
+   "title": "Active listening and paraphrasing",
+   "text": "Listening is about half of all communication. Show that you are really listening: look at the person without staring, nod, ask questions and paraphrase what you heard in your own words ('If I understood you well, you mean…'). Do not interrupt or finish other people's sentences, allow short silences, and avoid distractions such as looking at your phone or watch.",
+   "keywords": [
+    "active listening",
+    "listen",
+    "paraphrase",
+    "interrupt",
+    "attention",
+    "aktivno slušanje",
+    "parafraziranje",
+    "prekidati",
+    "ascolto attivo",
+    "parafrasare"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K133",
+   "source": "S24",
+   "where": "slides 37 to 39",
+   "topic": "listening",
+   "kind": "general_rule",
+   "title": "Open and closed questions",
+   "text": "Closed questions ('Is it…?', 'Do you know…?') check facts but do not keep a conversation going. Open questions ('How?', 'What?', 'When?') invite the other person to talk and take the conversation deeper. Questions that start with 'Why?' can sound like an accusation, so it is often better to rephrase them, for example 'What led to…?'.",
+   "keywords": [
+    "open questions",
+    "closed questions",
+    "why question",
+    "asking questions",
+    "otvorena pitanja",
+    "zatvorena pitanja",
+    "domande aperte",
+    "domande chiuse"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K134",
+   "source": "S24",
+   "where": "slides 28, 29 and 31",
+   "topic": "communication",
+   "kind": "general_rule",
+   "title": "Polite requests and words that cause emotions",
+   "text": "Words can calm or provoke, so choose them carefully: 'Please wait just a little longer' works better than 'Don't be so impatient'. A request can be direct, or polite: showing friendliness ('Can I call you back in ten minutes?'), respecting the other person's time ('I don't want to disturb you, but I need your advice'), or indirect. In a work setting, polite forms usually get you further.",
+   "keywords": [
+    "polite",
+    "politeness",
+    "request",
+    "rude",
+    "emotions",
+    "uljudno",
+    "molba",
+    "pristojno",
+    "cortese",
+    "richiesta",
+    "educato"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K135",
+   "source": "S24",
+   "where": "slides 44 to 46",
+   "topic": "communication",
+   "kind": "general_rule",
+   "title": "Tone, pace and volume of your voice",
+   "text": "How you say something changes what it means. Say important information a little more slowly, but do not speak slowly all the time, because the listener gets tired. Speaking too loudly can sound aggressive, and speaking too quietly can sound unsure. Emotions in the voice are often understood even by listeners who do not know the language.",
+   "keywords": [
+    "tone of voice",
+    "pace",
+    "speed",
+    "volume",
+    "loud",
+    "quiet",
+    "intonation",
+    "ton glasa",
+    "brzina govora",
+    "glasnoća",
+    "tono di voce",
+    "velocità parlato",
+    "volume"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K136",
+   "source": "S25",
+   "where": "slides 12 to 14",
+   "topic": "nonverbal",
+   "kind": "general_rule",
+   "title": "What nonverbal communication is",
+   "text": "Nonverbal communication carries information, attitudes and emotions without words: facial expression, posture and movement, gestures, distance, eye contact, touch such as a handshake, and the voice itself. It can support your words or contradict them; if you say 'I agree' while shaking your head, people notice the mismatch. It is not always conscious or clear, so one signal alone proves nothing.",
+   "keywords": [
+    "nonverbal",
+    "body language",
+    "facial expression",
+    "posture",
+    "gestures",
+    "handshake",
+    "neverbalna komunikacija",
+    "govor tijela",
+    "linguaggio del corpo",
+    "comunicazione non verbale"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K137",
+   "source": "S25",
+   "where": "slides 10 and 11",
+   "topic": "nonverbal",
+   "kind": "depends_on_context",
+   "title": "Read signals in context",
+   "text": "The same face can be read as hunger, sadness or desire depending on what is shown around it (the Kuleshov effect). In everyday communication, too, we interpret nonverbal signals through the situation, the relationship and what we already know. Before deciding what a signal means, look at the context.",
+   "keywords": [
+    "context",
+    "interpret signals",
+    "kuleshov",
+    "misread",
+    "body language meaning",
+    "kontekst",
+    "tumačenje",
+    "contesto",
+    "interpretare"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K138",
+   "source": "S25",
+   "where": "slide 17",
+   "topic": "nonverbal",
+   "kind": "general_rule",
+   "title": "Using your hands when you speak",
+   "text": "Hand gestures help listeners follow an explanation and stress the important parts, for example when you describe size, direction or how things relate. Hands kept completely still make a talk less expressive, but too many gestures distract. Gestures are part of the message, not decoration.",
+   "keywords": [
+    "gestures",
+    "hands",
+    "presentation",
+    "speaking",
+    "geste",
+    "ruke",
+    "gesti",
+    "mani"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K139",
+   "source": "S25",
+   "where": "slide 18",
+   "topic": "nonverbal",
+   "kind": "depends_on_context",
+   "title": "Eye contact without staring",
+   "text": "Eye contact shows that you are listening and following. A constant, intense look, however, can feel uncomfortable or like a challenge, and it is natural to look away while you think or form an answer. In a job interview, regular but not constant eye contact comes across as engaged.",
+   "keywords": [
+    "eye contact",
+    "look away",
+    "staring",
+    "gaze",
+    "kontakt očima",
+    "pogled",
+    "contatto visivo",
+    "sguardo"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K140",
+   "source": "S25",
+   "where": "slide 16",
+   "topic": "nonverbal",
+   "kind": "general_rule",
+   "title": "A small mistake is not a disaster",
+   "text": "Someone who seems almost perfect can feel distant, and a small, harmless slip can make a person more likeable (the pratfall effect). If you drop a pen or mispronounce a word in a presentation or interview, a short smile and carrying on is usually enough. This is different from a mistake that shows a lack of knowledge.",
+   "keywords": [
+    "mistake",
+    "nervous",
+    "slip",
+    "pratfall",
+    "presentation",
+    "greška",
+    "pogreška",
+    "errore",
+    "sbaglio"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K141",
+   "source": "S26",
+   "where": "sections 1 and 2",
+   "topic": "professional",
+   "kind": "general_rule",
+   "title": "Why communication matters for your career",
+   "text": "Good ideas are worth little if you cannot express them clearly. In engineering or finance you often explain complex things to managers, clients and colleagues, and freelancers must 'sell' themselves for every new contract. The world has many good engineers and accountants, but far fewer good communicators, which is a chance to stand out.",
+   "keywords": [
+    "career",
+    "why communication matters",
+    "communication skills",
+    "freelancer",
+    "karijera",
+    "komunikacijske vještine",
+    "carriera",
+    "competenze comunicative"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K142",
+   "source": "S26",
+   "where": "section 2",
+   "topic": "professional",
+   "kind": "general_rule",
+   "title": "Professionalism and the 'you' attitude",
+   "text": "Professionalism means aiming for excellence, being reliable, working as a team player, showing good manners, keeping a positive attitude and making ethical decisions, and all of these depend on communication. An audience-centred message focuses on the reader or listener ('you') rather than on yourself ('I'): learn what matters to them and shape the message so it is meaningful to them.",
+   "keywords": [
+    "professionalism",
+    "you attitude",
+    "audience",
+    "etiquette",
+    "team player",
+    "profesionalnost",
+    "publika",
+    "bonton",
+    "professionalità",
+    "pubblico"
+   ],
+   "criteria": []
+  },
+  {
+   "id": "K143",
+   "source": "S26",
+   "where": "section 2, 'Apply your skills now'",
+   "topic": "professional",
+   "kind": "general_rule",
+   "title": "Writing to your professors",
+   "text": "Practise professional communication already at university. Do not start an email to a teacher with 'Hey professor': use a proper greeting (ask how they prefer to be addressed if you are not sure), full sentences and standard punctuation, without being stiff. Meet deadlines, because missing them at work can mean missing important chances.",
+   "keywords": [
+    "email professor",
+    "write to teacher",
+    "greeting",
+    "deadline",
+    "formal email",
+    "pisati profesoru",
+    "mail profesoru",
+    "scrivere professore",
+    "email docente"
    ],
    "criteria": []
   }

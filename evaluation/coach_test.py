@@ -1,6 +1,6 @@
 """Test Ask the coach the way a user meets it: does it answer from a right passage, or refuse?
 
-The questions are in evaluation/coach_questions.json: 60 in-scope questions in English, Croatian
+The questions are in evaluation/coach_questions.json: 70 in-scope questions in English, Croatian
 and Italian, each with the passages a good answer should come from, and 15 out-of-scope questions
 (weather, recipes, football, buses) that the coach should refuse.
 
