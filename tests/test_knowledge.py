@@ -147,12 +147,13 @@ def test_own_situation_gets_no_job_interview_advice():
 
 def test_coach_passages_do_not_change_what_the_judge_sees():
     kb = KnowledgeBase.load()
-    original = [p for p in kb.passages if p["id"] < "K80"]
+    num = lambda p: int(p["id"][1:])  # compare as numbers: "K100" comes after "K80"
+    original = [p for p in kb.passages if num(p) < 80]
     assert len(original) == 37
     for name, s in load_interviews().items():
         s = with_context(s, examples.EXAMPLE_CV, examples.EXAMPLE_JOB_AD)
         chosen = select_for_conversation(kb, s)
-        assert all(p["id"] < "K80" for p in chosen), name
+        assert all(num(p) < 80 for p in chosen), name
 
 
 def test_the_coach_knows_the_new_topics():
