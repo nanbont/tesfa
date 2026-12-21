@@ -57,12 +57,14 @@ JS = """
 export default function(component) {
   const { parentElement, setTriggerValue, data } = component;
   const lang = (data && data.lang) || 'en-US';
+  const words = (data && data.words) || {};
   const q = (s) => parentElement.querySelector(s);
   const mic = q('.mic'), live = q('.live'), bars = q('.bars'), time = q('.time'), msg = q('.msg'), heard = q('.heard');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, finalText = '', interim = '', recDone = Promise.resolve(), keep = false;
   if (!mic || mic.dataset.ready) return;
   mic.dataset.ready = '1';
+  if (words.hint) q('.hint').textContent = words.hint;
   for (let i = 0; i < 64; i++) bars.appendChild(document.createElement('i'));
   let ctx, stream, source, proc, analyser, chunks = [], started = 0, timer, raf;
 
@@ -133,7 +135,7 @@ export default function(component) {
   mic.onclick = async () => {
     msg.hidden = true;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch (e) { msg.textContent = 'Tesfa cannot use your microphone. Allow it in the browser, or type your answer.'; msg.hidden = false; return; }
+    catch (e) { msg.textContent = words.blocked || 'Tesfa cannot use your microphone. Allow it in the browser, or type your answer.'; msg.hidden = false; return; }
     ctx = new AudioContext(); source = ctx.createMediaStreamSource(stream);
     analyser = ctx.createAnalyser(); analyser.fftSize = 256; source.connect(analyser);
     proc = ctx.createScriptProcessor(4096, 1, 1); chunks = [];
@@ -169,9 +171,12 @@ export default function(component) {
 _recorder = st.components.v2.component("tesfa_recorder", html=HTML, css=CSS, js=JS)
 
 
-def record(key: str, lang: str = "en-US") -> tuple[bytes, float, str] | None:
-    """Show the recorder. Returns (wav bytes, seconds, words the browser heard) once, right after ✓."""
-    result = _recorder(key=key, data={"lang": lang}, on_audio_change=lambda: None)
+def record(key: str, lang: str = "en-US", words: dict | None = None) -> tuple[bytes, float, str] | None:
+    """Show the recorder. Returns (wav bytes, seconds, words the browser heard) once, right after ✓.
+
+    `words` holds the button text and the microphone message in the conversation's language.
+    """
+    result = _recorder(key=key, data={"lang": lang, "words": words or {}}, on_audio_change=lambda: None)
     audio = getattr(result, "audio", None)
     if not audio or not audio.get("b64"):
         return None

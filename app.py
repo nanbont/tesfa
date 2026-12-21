@@ -584,7 +584,7 @@ def page_practice():
         st.write("")
         secs = st.session_state.get("answer_secs", {})
         with st.container(height=430, key="transcript"):
-            st.markdown("<div class='t-eyebrow' style='margin:10px 4px'>{t(L, 'transcript')}</div>", unsafe_allow_html=True)
+            st.markdown(f"<div class='t-eyebrow' style='margin:10px 4px'>{t(L, 'transcript')}</div>", unsafe_allow_html=True)
             lines = ""
             for i, turn in reversed(list(enumerate(turns))):
                 who = name if turn["speaker"] == "partner" else t(L, "you")
@@ -610,7 +610,8 @@ def answer_box():
     turns = partner.transcript()
     answer, secs = None, 0.0
     if VOICE_IN:
-        rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}", lang=languages.get(s.get("language"))["speech"])
+        rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}", lang=languages.get(s.get("language"))["speech"],
+                     words={"hint": t(L, "press_to_answer"), "blocked": t(L, "mic_blocked")})
         if rec:
             wav, secs, heard = rec
             # With Whisper, the server writes every answer down, the same way in every browser.
