@@ -53,15 +53,19 @@ def build_custom(situation: str, other_person: str, goal: str, feeling: str, mod
     """Turn the user's description into a scenario the partner can play."""
     prompt = f"""A user wants to practise a real conversation. Design the practice scenario.
 
+The user wrote this in the first person: "I", "me" and "my" mean the USER.
 Situation: {situation}
 The other person: {other_person}
 The user's goal: {goal}
 How the user feels about it: {feeling or "not said"}
 
+An AI will play THE OTHER PERSON, not the user. The user starts the topic and wants the goal above.
+
 Return ONLY JSON:
 {{"title": "<short title>",
-  "partner": {{"name": "<a first name>", "gender": "male" or "female", "role": "<who they are, one line>", "mood": "<how they behave, realistic, one line>"}},
-  "questions": ["<4 things this person would realistically say or ask, in order, each one sentence>"]}}"""
+  "partner": {{"name": "<a first name>", "gender": "male" or "female", "role": "<who the OTHER person is, one line>", "mood": "<how they behave, realistic, one line>"}},
+  "user_role": "<who the user is in this conversation, one line, e.g. a student who missed a deadline>",
+  "questions": ["<4 things THE OTHER PERSON would realistically say or ask in reaction to the user, in order, each one sentence. Never the user's own request. The first one only greets the user or asks what they need.>"]}}"""
     data, _ = chat_json(model, [{"role": "user", "content": prompt}])
     partner = data.get("partner") or {}
     if not data.get("questions") or not all(partner.get(k) for k in ("name", "role", "mood")):
@@ -78,6 +82,7 @@ Return ONLY JSON:
         "partner": partner,
         "goal": goal,
         "situation": situation,
+        "user_role": str(data.get("user_role") or "the person who described the situation"),
         "questions": data["questions"][:6],
         "rubric": CUSTOM_RUBRIC,
         "language": language,

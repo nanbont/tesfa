@@ -214,15 +214,15 @@ INTERVIEW_TOPICS = {"interview", "classic_questions", "behavioural", "cv", "cour
 
 
 def _for_own_situation(kb: KnowledgeBase, scenario: dict, transcript: list[dict] | None, k: int) -> list[dict]:
-    """An own situation (asking a manager for fewer hours, talking to a professor) is not a job interview.
+    """An own situation (asking a manager for fewer hours, talking to a roommate) is not a job interview.
 
-    It gets the passages about reading the context, which fit every conversation, and only those
-    other passages that clearly fit it. Interview advice (such as the five-year question) is left out.
+    It gets only the passages that clearly fit it. Interview advice (such as the five-year question) is
+    left out. If nothing fits, it gets none, and the advice is shown as general advice without a source.
     """
-    text = " ".join(scenario.get("questions", []))
+    text = " ".join([scenario.get("situation", "")] + scenario.get("questions", []))
     if transcript:
         text += " " + " ".join(t["text"] for t in transcript)
-    chosen = [p for p in kb.passages if p["topic"] == "context"]
+    chosen = []
     for h in kb.search(text, k=k):
         if len(chosen) >= k:
             break

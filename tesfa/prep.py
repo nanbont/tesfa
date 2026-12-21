@@ -18,7 +18,13 @@ def build_prompt(scenario: dict, sources: str = "") -> str:
     if scenario.get("job_ad"):
         context += f"\nJOB AD:\n{scenario['job_ad']}\n"
     if scenario.get("situation"):
-        context += f"\nSITUATION:\n{scenario['situation']}\n"
+        if scenario.get("kind") == "custom":
+            p = scenario["partner"]
+            context += (f"\nSITUATION (written by the user; \"I\" means the USER):\n{scenario['situation']}\n"
+                        f"ROLES: the USER is {scenario.get('user_role', 'the person who wrote the situation')}. "
+                        f"The PARTNER is {p['name']}, {p['role']}.\n")
+        else:
+            context += f"\nSITUATION:\n{scenario['situation']}\n"
     partner = scenario["partner"]
     return f"""You help someone prepare for a real conversation: {scenario['title']}.
 The other person: {partner['name']}, {partner['role']}. {partner['mood']}

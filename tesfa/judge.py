@@ -66,7 +66,13 @@ def build_prompt(scenario: dict, transcript: list[dict], sources: str = "", vers
     if scenario.get("job_ad"):
         context += f"\nJOB AD:\n{scenario['job_ad']}\n"
     if scenario.get("situation"):
-        context += f"\nSITUATION:\n{scenario['situation']}\n"
+        if scenario.get("kind") == "custom":
+            p = scenario["partner"]
+            context += (f"\nSITUATION (written by the user; \"I\" means the USER):\n{scenario['situation']}\n"
+                        f"ROLES: the USER is {scenario.get('user_role', 'the person who wrote the situation')}. "
+                        f"The PARTNER is {p['name']}, {p['role']}.\n")
+        else:
+            context += f"\nSITUATION:\n{scenario['situation']}\n"
     convo = "\n".join(f"{'PARTNER' if t['speaker'] == 'partner' else 'USER'}: {t['text']}" for t in transcript)
     system = f"""You are a strict, fair communication coach. You score the USER only.
 Conversation: {scenario['title']}. The user's goal: {scenario['goal']}
