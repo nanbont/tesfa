@@ -7,6 +7,7 @@ practice is in one language from start to end. A missing text falls back to Engl
 
 TEXT = {
     "en": {
+        "tap_to_hear": "Tap to hear {name}",
         "press_to_answer": "Press to answer",
         "mic_blocked": "Tesfa cannot use your microphone. Allow it in the browser, or type your answer.",
         "steps": ["Your details", "Prep sheet", "Interview", "Report card"],
@@ -47,6 +48,7 @@ TEXT = {
         "rounds": "{n} practice round{s}, average score per round (out of 5)",
     },
     "hr": {
+        "tap_to_hear": "Dodirni i poslušaj ({name})",
         "press_to_answer": "Pritisni za odgovor",
         "mic_blocked": "Tesfa ne može koristiti tvoj mikrofon. Dopusti ga u pregledniku ili upiši odgovor.",
         "steps": ["Tvoji podaci", "Priprema", "Razgovor", "Izvještaj"],
@@ -86,6 +88,7 @@ TEXT = {
         "rounds": "Broj vježbi: {n}, prosječna ocjena po vježbi (od 5)",
     },
     "it": {
+        "tap_to_hear": "Tocca per ascoltare {name}",
         "press_to_answer": "Premi per rispondere",
         "mic_blocked": "Tesfa non può usare il tuo microfono. Consentilo nel browser o scrivi la risposta.",
         "steps": ["I tuoi dati", "Preparazione", "Colloquio", "Valutazione"],

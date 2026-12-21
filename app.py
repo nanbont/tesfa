@@ -21,6 +21,7 @@ except ImportError:
     pass
 
 from tesfa import coach, demo, examples, languages, vectors, voice
+from tesfa.player import is_phone, play_on_phone, unlock_on_tap
 from tesfa.ui_text import criterion, shown, steps, t
 from tesfa.avatars import avatar_svg
 from tesfa.browser_voice import say as browser_say
@@ -274,6 +275,7 @@ def header():
       </div>{pill}</div>""", unsafe_allow_html=True)
     if st.session_state.get("notice"):
         st.warning(st.session_state.pop("notice"), icon="⏳")
+    unlock_on_tap()  # phones: the first tap anywhere unlocks the partner's voice
 
 
 def page_head(eyebrow: str, title: str, sub: str = ""):
@@ -567,7 +569,12 @@ def page_practice():
         if sound:
             with st.container(key="tts"):
                 st.caption(t(L, "replay", name=name))
-                st.audio(sound, format=mime, autoplay=True)
+                if is_phone():
+                    # phones block a new player that starts by itself; this one was unlocked by an earlier tap
+                    play_on_phone(sound, mime, f"{id(partner)}_{len(turns)}", t(L, "tap_to_hear", name=name))
+                    st.audio(sound, format=mime)
+                else:
+                    st.audio(sound, format=mime, autoplay=True)
         st.write("")
         if partner.finished:
             st.success(t(L, "done_msg", name=name))

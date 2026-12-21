@@ -279,6 +279,9 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tup
         # A stuck connection usually works at once on a second try, so the partner keeps the same voice
         # for the whole conversation instead of switching to a backup.
         tries.append(("Neural voice attempt 2", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
+        # A third try: a backup voice sounds different, and on phones the browser's voice is often silent,
+        # so a few more seconds for the partner's own voice are the better choice.
+        tries.append(("Neural voice attempt 3", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
     for label, attempt in tries:
         try:
             audio, seconds = attempt()
