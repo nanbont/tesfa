@@ -264,13 +264,16 @@ def speak_azure(text: str, voice: str, timeout: float = 8.0) -> tuple[bytes, flo
     return audio, max(1.0, len(audio) * 8 / 48000)
 
 
-RETRY_PAUSE = 1.0  # seconds before the second neural voice try; twice as long before the third
+RETRY_PAUSE = 0.5  # seconds before the second neural voice try
 
 
-def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str, float | None]:
+def speak_timed(text: str, partner: dict | None = None, lang: str = "en",
+                any_voice: bool = False) -> tuple[bytes, str, float | None]:
     """The partner's reply as speech and its length in seconds (None if unknown).
 
     The neural voice is tried first. It needs no key and the same voice plays in every browser.
+    any_voice: on phones the browser's own voice is often silent, so a backup voice of the other
+    gender is better than no voice at all.
     """
     name = edge_voice(partner, lang)
     tries = []
@@ -282,15 +285,12 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tup
         # A stuck connection usually works at once on a second try, so the partner keeps the same voice
         # for the whole conversation instead of switching to a backup.
         tries.append(("Neural voice attempt 2", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
-        # A third try: a backup voice sounds different, and on phones the browser's voice is often silent,
-        # so a few more seconds for the partner's own voice are the better choice.
-        tries.append(("Neural voice attempt 3", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
     failed = 0
     for label, attempt in tries:
         if failed and label.startswith("Neural voice"):
             # The service closes the connection when it is busy (rate limiting). Trying again at once
-            # hits the same block, so each new try waits a little longer.
-            time.sleep(RETRY_PAUSE * failed)
+            # hits the same block, so the second try waits a moment (short, so the reply is not sluggish).
+            time.sleep(RETRY_PAUSE)
         try:
             audio, seconds = attempt()
             if failed:
@@ -299,7 +299,7 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en") -> tup
         except Exception as error:  # noqa: BLE001 - the other voices below are the backup
             failed += 1
             log.warning("%s failed (%s: %s)", label, type(error).__name__, str(error)[:200])
-    sound, mime = speak(text, partner, lang)
+    sound, mime = speak(text, partner, lang, any_voice)
     return sound, mime, None
 
 
@@ -307,17 +307,18 @@ GEMINI_VOICE_PAUSE = 600  # seconds without trying the Gemini voice after it fai
 _gemini_voice_off_until = 0.0
 
 
-def speak(text: str, partner: dict | None = None, lang: str = "en") -> tuple[bytes, str]:
+def speak(text: str, partner: dict | None = None, lang: str = "en", any_voice: bool = False) -> tuple[bytes, str]:
     """The partner's reply as speech, in their own voice when possible.
 
-    The backup voice (gTTS) sounds female. It is used only when it matches the partner;
-    for a male partner Tesfa stays silent rather than use the wrong voice (the caption is still shown).
+    The backup voice (gTTS) sounds female. On a computer it is used only when it matches the partner;
+    for a male partner the browser speaks with a male voice instead. On a phone (any_voice) the
+    browser's voice is often silent, so gTTS is used for everyone: a voice is better than silence.
     """
     partner = partner or {}
-    if os.getenv("TTS", "gemini") == "browser":  # always use the browser's voice (saves AI quota)
+    if os.getenv("TTS", "gemini") == "browser" and not any_voice:  # the browser's voice (saves AI quota)
         raise NoMatchingVoice("browser voice chosen")
     global _gemini_voice_off_until
-    male = str(partner.get("gender", "")).lower() == "male"
+    male = str(partner.get("gender", "")).lower() == "male" and not any_voice
     if os.getenv("GEMINI_API_KEY") and os.getenv("TTS", "gemini") == "gemini":
         if time.monotonic() < _gemini_voice_off_until:
             # it failed a moment ago (usually its free limit); trying again would only add a long wait

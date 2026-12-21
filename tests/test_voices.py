@@ -113,7 +113,7 @@ def test_neural_voice_first_then_the_old_voices(monkeypatch):
     monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (b"mp3", 2.5))
     assert voice.speak_timed("Hello", {"gender": "male"}) == (b"mp3", "audio/mpeg", 2.5)
     monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (_ for _ in ()).throw(TimeoutError()))
-    monkeypatch.setattr(voice, "speak", lambda text, p, lang: (b"wav", "audio/wav"))
+    monkeypatch.setattr(voice, "speak", lambda text, p, lang, any_voice=False: (b"wav", "audio/wav"))
     assert voice.speak_timed("Hello", {"gender": "female"}) == (b"wav", "audio/wav", None)
 
 
@@ -225,16 +225,36 @@ def test_on_iphone_the_recording_starts_inside_the_tap_without_browser_recogniti
     assert js.index("ctx = new (window.AudioContext") < js.index("getUserMedia")  # made in the tap, before waiting
 
 
-def test_the_neural_voice_waits_a_little_longer_before_each_new_try(monkeypatch):
+def test_the_neural_voice_waits_a_moment_before_its_second_try(monkeypatch):
     waits, calls = [], []
     monkeypatch.setattr(voice.time, "sleep", waits.append)
-    monkeypatch.setattr(voice, "RETRY_PAUSE", 1.0)
+    monkeypatch.setattr(voice, "RETRY_PAUSE", 0.5)
 
     def busy(text, v, timeout=5.0):
         calls.append(1)
-        if len(calls) < 3:
+        if len(calls) < 2:
             raise ConnectionError("closed before audio")
         return b"mp3", 2.0
     monkeypatch.setattr(voice, "speak_edge", busy)
     assert voice.speak_timed("Hello", {"gender": "male"}) == (b"mp3", "audio/mpeg", 2.0)
-    assert waits == [1.0, 2.0]
+    assert waits == [0.5] and len(calls) == 2  # one short wait, no third try
+
+
+def test_on_a_phone_a_backup_voice_is_better_than_silence(monkeypatch):
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (_ for _ in ()).throw(TimeoutError()))
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(voice, "speak_gtts", lambda text, lang="en": (b"mp3", "audio/mpeg"))
+    assert voice.speak_timed("Hello", {"gender": "male"}, any_voice=True)[0] == b"mp3"
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setenv("TTS", "gemini")
+    monkeypatch.setattr(voice, "speak_gemini", lambda text, v: (_ for _ in ()).throw(TimeoutError()))
+    with pytest.raises(voice.NoMatchingVoice):  # on a computer the browser speaks with a male voice instead
+        voice.speak_timed("Hello", {"gender": "male"})
+
+
+def test_safari_on_a_mac_gets_the_tap_player_but_chrome_on_a_mac_does_not():
+    from tesfa.player import MAC_SAFARI
+    assert MAC_SAFARI.search("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15")
+    assert not MAC_SAFARI.search("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+    assert not MAC_SAFARI.search("Mozilla/5.0 (Macintosh; Intel Mac OS X 14.5; rv:133.0) Gecko/20100101 Firefox/133.0")
+    assert not MAC_SAFARI.search("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 Chrome/131.0 Safari/537.36 Edg/131.0")
