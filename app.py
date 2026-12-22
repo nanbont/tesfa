@@ -285,7 +285,19 @@ def interface_switch():
     _, right = st.columns([5, 1])
     right.radio(U("ui_label"), codes, index=codes.index(ui()), key="ui_pick", horizontal=True,
                 format_func=start_text.SHORT.get, label_visibility="collapsed",
-                on_change=lambda: st.session_state.update(ui=st.session_state.ui_pick))
+                on_change=switch_interface)
+
+
+def switch_interface():
+    """A new interface language also becomes the language of every conversation picker.
+    The user can still choose another conversation language below it."""
+    new = st.session_state.ui_pick
+    st.session_state.ui = new
+    for key in CONVERSATION_PICKERS:
+        st.session_state[key] = new
+
+
+CONVERSATION_PICKERS = ("lang_interview", "lang_custom", "lang_coach")
 
 
 def header():
@@ -432,9 +444,10 @@ def page_setup_custom():
 def language_picker(key: str, label: str = "conv_lang") -> str:
     """The language of the conversation. It starts at the interface language and can be changed on its own."""
     codes = list(languages.LANGUAGES)
-    start = codes.index(ui()) if ui() in codes else 0
-    return st.radio(U(label), codes, key=key, horizontal=True, index=start,
-                    format_func=lambda c: f"{languages.get(c)['native']}" + ("" if c == "en" else f" ({languages.get(c)['name']})"))
+    if st.session_state.get(key) not in codes:
+        st.session_state[key] = ui() if ui() in codes else codes[0]
+    return st.radio(U(label), codes, key=key, horizontal=True,
+                    format_func=lambda c: languages.get(c)["native"])
 
 
 def start_prep(scenario: dict):
