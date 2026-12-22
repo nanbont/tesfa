@@ -26,5 +26,8 @@ def rule(code: str | None, what: str) -> str:
     if code == "hr":
         line += (" Use standard Croatian (hrvatski standardni jezik), not Serbian or Bosnian words:"
                  " for example tečaj not kurs, ured not kancelarija, osobni not lični, perfekcionist not perfekcionista."
+                 " Use the ijekavian forms of Croatian, never the ekavian forms of Serbian:"
+                 " gdje not gde, vrijeme not vreme, primjer not primer, savjet not savet, provjera not provera,"
+                 " točno not tačno, tvrtka not kompanija, opće not opšte, vidio not video, tko not ko, što not šta."
                  " Keep the grammatical gender of the speaker the same in every sentence.")
     return line

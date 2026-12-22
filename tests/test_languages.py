@@ -41,3 +41,11 @@ def test_croatian_prompts_ask_for_standard_croatian_and_one_gender():
     prompt = build_system_prompt(s)
     assert "standard Croatian" in prompt and "You are a woman" in prompt
     assert "standard Croatian" not in build_system_prompt(with_context(S, "cv", "ad", "it"))
+
+
+def test_croatian_prompts_ask_for_ijekavian_croatian_not_serbian():
+    from tesfa import languages
+    line = languages.rule("hr", "your answer")
+    for croatian, serbian in [("gdje", "gde"), ("vrijeme", "vreme"), ("točno", "tačno"), ("tvrtka", "kompanija")]:
+        assert f"{croatian} not {serbian}" in line
+    assert languages.rule("it", "your answer").count(" not ") == 0
