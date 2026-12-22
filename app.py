@@ -20,7 +20,7 @@ try:  # read keys from a local .env file if python-dotenv is installed
 except ImportError:
     pass
 
-from tesfa import coach, demo, examples, languages, vectors, voice
+from tesfa import coach, demo, examples, languages, start_text, vectors, voice
 from tesfa.player import is_phone, needs_tap_player, play_on_phone, unlock_on_tap
 from tesfa.ui_text import criterion, shown, steps, t
 from tesfa.avatars import avatar_svg
@@ -267,12 +267,38 @@ def safely(action, *args, message: str = BUSY):
         return False, None
 
 
+START_PAGES = ("home", "setup_interview", "setup_custom", "coach")
+
+
+def ui() -> str:
+    """The interface language of the start pages (English until the user picks another)."""
+    return st.session_state.get("ui", "en")
+
+
+def U(key: str, **values):
+    return start_text.s(ui(), key, **values)
+
+
+def interface_switch():
+    """EN | HR | IT at the top of the start pages. It changes only what the user reads."""
+    codes = start_text.INTERFACE
+    _, right = st.columns([5, 1])
+    right.radio(U("ui_label"), codes, index=codes.index(ui()), key="ui_pick", horizontal=True,
+                format_func=start_text.SHORT.get, label_visibility="collapsed",
+                on_change=lambda: st.session_state.update(ui=st.session_state.ui_pick))
+
+
 def header():
-    pill = ("<span class='t-pill'>Demo mode · no AI model connected</span>" if DEMO
-            else "<span class='t-pill live'>● Live AI model</span>")
+    start = st.session_state.get("page", "home") in START_PAGES
+    lang = ui() if start else (st.session_state.get("scenario") or {}).get("language", "en")
+    pill = (f"<span class='t-pill'>{start_text.s(lang, 'demo')}</span>" if DEMO
+            else f"<span class='t-pill live'>{start_text.s(lang, 'live')}</span>")
+    sub = start_text.s(lang, "sub")
     st.markdown(f"""<div class='t-head'><div class='t-logo'><div class='t-mark'>ተስፋ</div>
-      <div><div class='t-name'>Tesfa</div><div class='t-sub'>ተስፋ means hope · practise the conversation before it happens</div></div>
+      <div><div class='t-name'>Tesfa</div><div class='t-sub'>{esc(sub)}</div></div>
       </div>{pill}</div>""", unsafe_allow_html=True)
+    if start:
+        interface_switch()
     if st.session_state.get("notice"):
         st.warning(st.session_state.pop("notice"), icon="⏳")
     try:
@@ -302,71 +328,50 @@ def page_title(step: int, title: str, sub: str = "", lang: str | None = None):
                 unsafe_allow_html=True)
 
 
-# Results of the evaluation (evaluation/results), shown on the home page as proof.
-PROOF = [("0.85–0.89", "agreement with two human raters on interview scores (weighted kappa)"),
-         ("97%", "of questions find the right course passage, in English, Croatian and Italian"),
-         ("0.02", "average score difference for second-language speakers saying the same thing (out of 5)"),
-         ("~1 s", "for the interviewer's reply")]
-
-
 # ---------- pages ----------
 
 def page_home():
     left, right = st.columns([1.15, 1], gap="large")
     with left:
-        st.markdown("<div class='t-eyebrow'>AI interview coach · voice or text</div>"
-                    "<div class='t-hero'>Walk in <em>ready</em>.</div>"
-                    "<div class='t-hero2'>Practise the interview before it happens.</div>"
-                    "<div class='t-lead'>Paste your CV and the job ad. Tesfa prepares you, plays the interviewer out loud, "
-                    "and gives honest feedback that quotes your own words and shows which course slide or career guide "
-                    "each tip comes from.</div>"
-                    "<div class='t-trust'><span>🎙️ <b>Voice</b> both ways</span><span>🌍 <b>English, Croatian, Italian</b></span>"
-                    "<span>🔒 CV and audio <b>never saved</b></span></div>", unsafe_allow_html=True)
+        trust = "".join(f"<span>{x}</span>" for x in U("trust"))
+        st.markdown(f"<div class='t-eyebrow'>{esc(U('eyebrow'))}</div>"
+                    f"<div class='t-hero'>{U('hero')}</div>"
+                    f"<div class='t-hero2'>{esc(U('hero2'))}</div>"
+                    f"<div class='t-lead'>{esc(U('lead'))}</div>"
+                    f"<div class='t-trust'>{trust}</div>", unsafe_allow_html=True)
         st.write("")
         b1, b2, _ = st.columns([1.25, 1, 0.6])
-        b1.button("Start practising  →", type="primary", on_click=go, args=("setup_interview",), use_container_width=True)
-        b2.button("Ask the coach", on_click=go, args=("coach",), use_container_width=True, key="hero_coach")
+        b1.button(U("start"), type="primary", on_click=go, args=("setup_interview",), use_container_width=True)
+        b2.button(U("ask_coach"), on_click=go, args=("coach",), use_container_width=True, key="hero_coach")
     with right:
         demo_partner = {"name": "Petra", "avatar": "female", "gender": "female"}
+        chips = "".join(f"<span class='t-chip dark'>{esc(c)}</span>" for c in U("pv_chips"))
         st.markdown(f"""<div class='t-preview'>
-          <div class='bar'><span><span class='rec'>●</span> Interview · question 2 of 5</span><span>04:12</span></div>
+          <div class='bar'><span><span class='rec'>●</span> {esc(U('pv_bar'))}</span><span>04:12</span></div>
           <div class='tiles'>
-            <div class='tile speaking'>{avatar_svg(demo_partner, 92)}<div class='nm'>Petra</div><div class='rl'>HR manager</div></div>
-            <div class='tile'><div class='t-me' style='width:72px;height:72px;font-size:24px;margin:10px auto 0'>You</div>
-              <div class='nm'>You</div><div class='rl'>your turn next</div></div></div>
-          <div class='cap'>“Tell me about an achievement you are proud of.”</div>
-          <div class='chips'><span class='t-chip dark'>Specific details 3 → 5</span><span class='t-chip dark'>Honest and constructive 4/5</span>
-            <span class='t-chip dark'>📚 course slide 20</span></div></div>""", unsafe_allow_html=True)
+            <div class='tile speaking'>{avatar_svg(demo_partner, 92)}<div class='nm'>Petra</div><div class='rl'>{esc(U('pv_role'))}</div></div>
+            <div class='tile'><div class='t-me' style='width:72px;height:72px;font-size:24px;margin:10px auto 0'>{esc(U('pv_you'))}</div>
+              <div class='nm'>{esc(U('pv_you'))}</div><div class='rl'>{esc(U('pv_next'))}</div></div></div>
+          <div class='cap'>{esc(U('pv_quote'))}</div>
+          <div class='chips'>{chips}</div></div>""", unsafe_allow_html=True)
     st.write("")
-    stats = "".join(f"<div class='t-stat'><b>{n}</b><span>{esc(what)}</span></div>" for n, what in PROOF)
-    st.markdown(f"<div class='t-proof'>{stats}</div><div class='t-proofnote'>Measured on a fixed test set before release. "
-                "Method and raw results are in the project repository.</div>", unsafe_allow_html=True)
+    stats = "".join(f"<div class='t-stat'><b>{n}</b><span>{esc(what)}</span></div>" for n, what in U("proof"))
+    st.markdown(f"<div class='t-proof'>{stats}</div><div class='t-proofnote'>{esc(U('proof_note'))}</div>",
+                unsafe_allow_html=True)
     st.write("")
-    doors = [
-        ("🎯", "#E7ECFF", "Practise a job interview",
-         "Your CV and the job ad turn into a prep sheet and a spoken interview: HR screening, behavioural, "
-         "the five classic questions from the course, or a one-way AI interview.", "Prepare for an interview", "setup_interview", "primary"),
-        ("🗣️", "#E1F5EC", "Practise any conversation",
-         "Asking for a raise, a first day at work, a difficult client, a talk with your professor: describe it, "
-         "and Tesfa plays the other person.", "Create a scenario", "setup_custom", "secondary"),
-        ("📚", "#FFF1D6", "Ask the coach",
-         "“Can I say I am a perfectionist?” Answers come only from the course slides and official career guides, "
-         "with the source shown.", "Ask a question", "coach", "secondary"),
-    ]
-    for col, (ic, bg, title, text, label, page, kind) in zip(st.columns(3, gap="medium"), doors):
+    looks = [("🎯", "#E7ECFF", "setup_interview", "primary"), ("🗣️", "#E1F5EC", "setup_custom", "secondary"),
+             ("📚", "#FFF1D6", "coach", "secondary")]
+    for col, (ic, bg, page, kind), (title, text, label) in zip(st.columns(3, gap="medium"), looks, U("doors")):
         with col.container(key=f"door_{page}"):
-            st.markdown(f"<div class='ic' style='background:{bg}'>{ic}</div><h4>{title}</h4><p>{text}</p>", unsafe_allow_html=True)
+            st.markdown(f"<div class='ic' style='background:{bg}'>{ic}</div><h4>{esc(title)}</h4><p>{esc(text)}</p>",
+                        unsafe_allow_html=True)
             st.button(label, type=kind, use_container_width=True, on_click=go, args=(page,), key=f"go_{page}")
     st.write("")
-    st.markdown("""<div class='t-steps'>
-      <div class='t-step'><span class='n'>01</span><b>Read the context</b><span>Who is this person, where are you, what else is happening?</span></div>
-      <div class='t-step'><span class='n'>02</span><b>Prepare</b><span>Likely questions and what to say, from your CV and the job ad.</span></div>
-      <div class='t-step'><span class='n'>03</span><b>Practise out loud</b><span>The other person speaks, follows up and stays in role.</span></div>
-      <div class='t-step'><span class='n'>04</span><b>Improve</b><span>A report card with your own words quoted. Try again and compare.</span></div>
-    </div>""", unsafe_allow_html=True)
-    progress_strip()
-    st.markdown("<div class='t-foot'>Advice from the course slides, Europass, EURES and MIT Career Advising</div>",
-                unsafe_allow_html=True)
+    four = "".join(f"<div class='t-step'><span class='n'>0{i}</span><b>{esc(b)}</b><span>{esc(x)}</span></div>"
+                   for i, (b, x) in enumerate(U("steps4"), 1))
+    st.markdown(f"<div class='t-steps'>{four}</div>", unsafe_allow_html=True)
+    progress_strip(ui())
+    st.markdown(f"<div class='t-foot'>{esc(U('foot'))}</div>", unsafe_allow_html=True)
 
 
 def progress_strip(lang: str | None = None):
@@ -383,40 +388,40 @@ def progress_strip(lang: str | None = None):
 
 
 def page_setup_interview():
-    page_title(1, "Prepare for a job interview", "Your CV and the job ad are used only in this session. They are never saved.")
-    if st.button("Fill in an example (Lena, junior web developer)"):
+    page_title(1, U("int_title"), U("int_sub"), ui())
+    if st.button(U("int_example")):
         st.session_state.cv_text = examples.EXAMPLE_CV
         st.session_state.ad_text = examples.EXAMPLE_JOB_AD
     left, right = st.columns(2, gap="large")
-    cv = left.text_area("Your CV (paste the text)", key="cv_text", height=260)
-    ad = right.text_area("The job ad", key="ad_text", height=260)
-    st.markdown("**Which interview do you want to practise?**")
-    labels = {s["id"]: f"{s['title']} · about {s['minutes']} min" for s in INTERVIEWS.values()}
+    cv = left.text_area(U("cv"), key="cv_text", height=260)
+    ad = right.text_area(U("ad"), key="ad_text", height=260)
+    st.markdown(f"**{U('which')}**")
+    labels = {s["id"]: f"{shown({**s, 'language': ui()})[0]} · {U('about', m=s['minutes'])}" for s in INTERVIEWS.values()}
     choice = st.radio("Interview type", list(labels), format_func=labels.get, horizontal=True, label_visibility="collapsed")
-    st.caption(INTERVIEWS[choice]["description"])
+    st.caption(U("desc").get(choice, INTERVIEWS[choice]["description"]))
     lang = language_picker("lang_interview")
     c1, c2 = st.columns([1, 3])
-    c1.button("← Back", on_click=go, args=("home",), use_container_width=True)
-    if c2.button("Prepare me", type="primary", use_container_width=True, disabled=not (cv.strip() and ad.strip())):
+    c1.button(U("back"), on_click=go, args=("home",), use_container_width=True)
+    if c2.button(U("prepare_me"), type="primary", use_container_width=True, disabled=not (cv.strip() and ad.strip())):
         ok, _ = safely(start_prep, with_context(INTERVIEWS[choice], cv, ad, lang))
         st.rerun()
 
 
 def page_setup_custom():
-    page_title(1, "Create your own scenario", "Describe a real conversation you want to practise.")
-    if st.button("Fill in an example (asking a professor for more time)"):
+    page_title(1, U("cus_title"), U("cus_sub"), ui())
+    if st.button(U("cus_example")):
         for k, v in examples.EXAMPLE_SITUATION.items():
             st.session_state[f"c_{k}"] = v
-    situation = st.text_area("What is the situation?", key="c_situation", height=100)
+    situation = st.text_area(U("situation"), key="c_situation", height=100)
     l, r = st.columns(2, gap="large")
-    other = l.text_input("Who will you talk to?", key="c_other_person")
-    goal = r.text_input("What do you want to achieve?", key="c_goal")
-    feeling = st.text_input("How do you feel about it? (optional)", key="c_feeling")
+    other = l.text_input(U("other"), key="c_other_person")
+    goal = r.text_input(U("goal"), key="c_goal")
+    feeling = st.text_input(U("feeling"), key="c_feeling")
     lang = language_picker("lang_custom")
     c1, c2 = st.columns([1, 3])
-    c1.button("← Back", on_click=go, args=("home",), use_container_width=True)
-    if c2.button("Prepare me", type="primary", use_container_width=True, disabled=not (situation.strip() and goal.strip())):
-        with st.spinner("Building your scenario..."):
+    c1.button(U("back"), on_click=go, args=("home",), use_container_width=True)
+    if c2.button(U("prepare_me"), type="primary", use_container_width=True, disabled=not (situation.strip() and goal.strip())):
+        with st.spinner(U("building")):
             ok, scenario = safely(lambda: build_custom(situation, other, goal, feeling,
                                   model(LONG_CFG, [demo.custom_reply(situation, other, goal)]), lang))
         if ok:
@@ -424,16 +429,18 @@ def page_setup_custom():
         st.rerun()
 
 
-def language_picker(key: str) -> str:
+def language_picker(key: str, label: str = "conv_lang") -> str:
+    """The language of the conversation. It starts at the interface language and can be changed on its own."""
     codes = list(languages.LANGUAGES)
-    return st.radio("Language of the conversation", codes, key=key, horizontal=True,
+    start = codes.index(ui()) if ui() in codes else 0
+    return st.radio(U(label), codes, key=key, horizontal=True, index=start,
                     format_func=lambda c: f"{languages.get(c)['native']}" + ("" if c == "en" else f" ({languages.get(c)['name']})"))
 
 
 def start_prep(scenario: dict):
     if not within_daily_limit():
         return
-    with st.spinner("Preparing your prep sheet..."):
+    with st.spinner(U("preparing")):
         sheet = make_prep_sheet(scenario, model(LONG_CFG, [demo.prep_reply(scenario)]), KB)
     go("prep", scenario=scenario, sheet=sheet, attempts=[])
 
@@ -760,47 +767,43 @@ def page_feedback():
     progress_strip(L)
 
 
-COACH_EXAMPLES = ["How do I answer “Where do you see yourself in five years?”", "Can I say I am a perfectionist?",
-                  "What does STAR mean?", "How long should a video CV be?", "What should I ask at the end of an interview?"]
-
-
 def page_coach():
-    page_head("Ask the coach", "Questions about interviews and CVs",
-              f"Answers come from {len(KB.passages)} passages written from our course slides and official career guides "
-              f"(Europass, EURES, MIT Career Advising). The source is always shown.")
-    cols = st.columns(len(COACH_EXAMPLES))
-    for col, q in zip(cols, COACH_EXAMPLES):
+    page_head(U("ask_coach"), U("coach_title"), U("coach_sub", n=len(KB.passages)))
+    examples_ = U("examples")
+    for col, q in zip(st.columns(len(examples_)), examples_):
         if col.button(q, use_container_width=True):
             st.session_state.coach_q = q
-    lang = language_picker("lang_coach")
-    q = st.chat_input("Ask about interviews, CVs, LinkedIn or application letters...") or st.session_state.pop("coach_q", None)
+    lang = language_picker("lang_coach", "coach_lang")
+    q = st.chat_input(U("ask_here")) or st.session_state.pop("coach_q", None)
     if q and within_daily_limit():
-        with st.spinner("Looking in the guide..."):
+        with st.spinner(U("looking")):
             ok, a = safely(coach.answer, q, KB, None if DEMO else model(PARTNER_CFG, None), lang)
         if ok:
             st.session_state.coach_last = (q, a)
     if st.session_state.get("coach_last"):
         q, a = st.session_state.coach_last
-        st.markdown(f"<div class='t-cap u'>You asked</div><p class='t-line'>{esc(q)}</p>", unsafe_allow_html=True)
+        st.markdown(f"<div class='t-cap u'>{esc(U('you_asked'))}</div><p class='t-line'>{esc(q)}</p>", unsafe_allow_html=True)
         if a["mode"] == "sources":
-            st.markdown("<span class='t-tag green'>From the course and official guides</span>", unsafe_allow_html=True)
+            st.markdown(f"<span class='t-tag green'>{esc(U('from_sources'))}</span>", unsafe_allow_html=True)
             st.markdown(KB.readable(a["text"]))
             for p in a["passages"]:
                 with st.expander(f"📚 {p['id']} · {p['title']} — {KB.source_label(p)}"):
+                    if ui() != "en":
+                        st.caption(U("original"))
                     st.write(p["text"])
                     url = KB.sources[p["source"]]["url"]
                     if url:
-                        st.markdown(f"[Open the source]({url})")
+                        st.markdown(f"[{U('open_source')}]({url})")
         elif a["mode"] == "out_of_scope":
-            st.markdown("<span class='t-tag grey'>Outside Tesfa's topics</span>", unsafe_allow_html=True)
+            st.markdown(f"<span class='t-tag grey'>{esc(U('outside'))}</span>", unsafe_allow_html=True)
             st.markdown(a["text"])
         elif a["mode"] == "general":
-            st.markdown("<span class='t-tag amber'>General advice from the AI · not from the course sources</span>", unsafe_allow_html=True)
+            st.markdown(f"<span class='t-tag amber'>{esc(U('general'))}</span>", unsafe_allow_html=True)
             st.markdown(a["text"])
         else:
-            st.info(f"{a['text']} Try one of the example questions above, or practise an interview.")
+            st.info(f"{a['text']} {U('try_examples')}")
     st.write("")
-    st.button("← Back", on_click=go, args=("home",))
+    st.button(U("back"), on_click=go, args=("home",))
 
 
 st.session_state.setdefault("page", "home")

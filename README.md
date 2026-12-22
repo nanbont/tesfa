@@ -658,7 +658,7 @@ python -m pytest
 - Speech-to-text keeps the words but not the tone of voice.
 - Voice mode depends on the browser: on an iPhone the first tap unlocks the sound and rarely one more tap is needed; Brave can block the browser's own backup voice. Typing works everywhere.
 - When the free neural voice service is busy, a backup voice speaks some lines, so the voice can change within a conversation.
-- The Croatian of the models still has small grammar mistakes (gender, plural). The start pages and the source cards stay in English.
+- The Croatian of the models still has small grammar mistakes (gender, plural). The source cards under a coach answer show the original passage text in English.
 - Tesfa is practice feedback, not a hiring decision.
 
 ## License

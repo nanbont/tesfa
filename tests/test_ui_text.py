@@ -37,3 +37,23 @@ def test_a_missing_or_broken_label_never_stops_the_page():
     assert ui_text.t("hr", "no_such_label") == ""
     assert ui_text.t("hr", "tap_to_hear") .startswith("Dodirni")
     assert ui_text.t("en", "tap_to_hear", wrong=1) == "Tap to hear {name}"
+
+
+def test_every_start_page_text_exists_in_croatian_and_italian_with_the_same_shape():
+    from tesfa import start_text
+    en = start_text.START["en"]
+    for lang in ("hr", "it"):
+        own = start_text.START[lang]
+        assert set(own) == set(en), (lang, set(en) ^ set(own))
+        for key, english in en.items():
+            assert type(own[key]) is type(english), (lang, key)
+            if isinstance(english, str):
+                assert _fields(own[key]) == _fields(english), (lang, key)
+                assert not re.search(r"\b(the|your|and|you)\b", own[key]), (lang, key)
+            elif isinstance(english, list):
+                assert len(own[key]) == len(english), (lang, key)
+            elif isinstance(english, dict):
+                assert set(own[key]) == set(english), (lang, key)
+    assert set(en["desc"]) == set(load_interviews())
+    assert start_text.s("hr", "coach_sub", n=103).startswith("Odgovori dolaze iz 103 ")
+    assert start_text.s("it", "no_such_text") == ""

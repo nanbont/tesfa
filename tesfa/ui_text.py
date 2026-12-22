@@ -1,8 +1,8 @@
 """The words on the screen during a conversation, in the language of the conversation.
 
-The start pages stay in English, because that is where the language is chosen. From the
-prep sheet to the report card, the labels follow the conversation, so a Croatian or Italian
-practice is in one language from start to end. A missing text falls back to English.
+The start pages follow the interface language (start_text.py). From the prep sheet to the
+report card, the labels follow the conversation, so a Croatian or Italian practice is in one
+language from start to end. A missing text falls back to English.
 """
 
 TEXT = {
