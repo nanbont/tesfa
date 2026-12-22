@@ -32,10 +32,11 @@ class FakeEmbedder:
             v = [0.0] * DIMS
             low = text.lower()
             for word, dim in MEANINGS.items():
-                if word in low:
-                    v[dim] += 1.0
+                v[dim] += low.count(word)
             if not any(v):
                 v[DIMS - 1] = 1.0  # "no known meaning"
+            else:
+                v[DIMS - 1] = len(low) / 400  # a long text with one trigger word is less about it than a short one
             out.append(v)
         return out
 
