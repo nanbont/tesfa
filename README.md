@@ -24,30 +24,27 @@ Tesfa is a voice and text chatbot for practising job interviews and other workpl
 2. [Results](#2-results)
 3. [How it works](#3-how-it-works)
 4. [The knowledge base](#4-the-knowledge-base)
-5. [How it was tested](#5-how-it-was-tested)
-6. [Run it yourself](#6-run-it-yourself)
-7. [Reproduce the results](#7-reproduce-the-results)
-8. [Project structure](#8-project-structure)
-9. [Limitations](#9-limitations)
+5. [Run it yourself](#5-run-it-yourself)
+6. [Reproduce the results](#6-reproduce-the-results)
+7. [Project structure](#7-project-structure)
+8. [Limitations](#8-limitations)
 
 ## 1. What Tesfa does
 
-| Part | What happens |
-|---|---|
-| **Practise a job interview** | Four interview types: an HR screening call (Marco), a behavioural interview (Ana), the five classic questions from the course (Petra) and a one-way AI interview with no human reactions. The questions and follow-ups use your CV and the job ad. |
-| **Practise any conversation** | Describe a situation (asking a professor for more time, splitting costs with a roommate, an unhappy client), who you talk to and your goal. Tesfa builds the scenario and plays the other person. |
-| **Prep sheet** | Before you talk: who is this person, where are you, what else is happening; likely questions, what to say, what to avoid, and the passages the advice comes from. |
-| **Voice both ways** | Answer with the microphone or by typing. Your speech is written down by Whisper; the interviewer speaks with a natural voice and a caption. Works on computers and phones. |
-| **Report card** | A score from 1 to 5 on four criteria, a quote from you for every score, one tip per criterion with its source, phrases for next time, and a comparison with your last attempt. Grammar, accent and fluency are not scored. |
-| **Ask the coach** | Short questions about interviews, CVs, letters, emails, negotiation, teamwork or presentations, answered only from the knowledge base, with the source shown. Off-topic questions are refused. |
-| **Three languages** | The interface, the conversation, the prep sheet, the report card and the coach in English, Croatian or Italian. |
+- **Practise a job interview:** an HR screening call, a behavioural interview, the five classic questions from the course, or a one-way AI interview, built from your CV and the job ad.
+- **Practise any conversation:** describe the situation, the person and your goal; Tesfa plays the other person.
+- **Prep sheet:** who is this person, where are you, what else is happening; likely questions and what to say, with sources.
+- **Voice both ways:** answer with the microphone or by typing, on computers and phones.
+- **Report card:** four criteria scored 1 to 5, your own words quoted, one tip with its source per criterion, and a comparison with your last attempt. Grammar, accent and fluency are not scored.
+- **Ask the coach:** answers only from the knowledge base, with the source shown; off-topic questions are refused.
+- **Three languages:** English, Croatian and Italian.
 
 <p align="center"><img src="docs/images/recording.png" width="49%"> <img src="docs/images/report.png" width="49%"></p>
 <p align="center"><em>The interview room while answering by voice, and a report card that caught a claim missing from the CV.</em></p>
 
 ## 2. Results
 
-Every main result is measured on test data that was committed before the test was run, and given with a 95% confidence interval.
+Every main result is measured on test data that was committed before the test was run, and given with a 95% confidence interval. The test sets, human ratings, every judge call and the computed tables are in [`evaluation/`](evaluation); section 6 shows how to rerun them.
 
 | Question | Result | 95% interval |
 |---|---|---|
@@ -98,24 +95,7 @@ The judge and the prep sheet of the four interview types search only the origina
 
 <p align="center"><img src="docs/images/coach-en.png" width="80%"></p>
 
-## 5. How it was tested
-
-| Level | Data | Measure | Repeat with |
-|---|---|---|---|
-| Automatic tests | 127 tests in nine files, no API key | pass or fail | `python -m pytest` |
-| Test interviews | full interviews, own scenarios and coach questions with real models | problems found and fixed | the online version |
-| Retrieval (search alone) | 30 questions in three languages with expected passages | correct passage in the first three | `python evaluation/retrieval.py` |
-| Coach (as in the app) | 80 questions in three languages, 15 off-topic | correct source; refused | `python evaluation/coach_test.py` |
-| Judge | 24 answers, two human raters, 12 fairness pairs | weighted kappa, ranking, consistency, difference | `python evaluation/run_judge.py` |
-| Intervals | saved results | Wilson and bootstrap 95% intervals | `python evaluation/confidence.py` |
-| Students | 8 testers, anonymous form | ratings 1 to 5, problems reported | [tester form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform) |
-
-The plan, the rubric and the frozen test set are in [`evaluation/`](evaluation); every judge call and every computed table is in [`evaluation/results/`](evaluation/results).
-
-<p align="center"><img src="docs/images/phone.png" width="85%"></p>
-<p align="center"><em>A behavioural interview on an iPhone in Chrome: Ana speaks by herself, the answer is recorded, and the report card follows.</em></p>
-
-## 6. Run it yourself
+## 5. Run it yourself
 
 ```bash
 git clone https://github.com/nanbont/tesfa.git
@@ -127,7 +107,7 @@ streamlit run app.py
 
 Without keys, Tesfa starts in **demo mode** with scripted replies, so the whole interface can be seen. Chrome or Edge is recommended for voice; typing works in every browser.
 
-## 7. Reproduce the results
+## 6. Reproduce the results
 
 ```bash
 python -m pytest                       # 127 tests, no key
@@ -138,7 +118,9 @@ python evaluation/retrieval.py         # the retrieval test, needs a Gemini key
 python evaluation/run_judge.py         # judge the frozen test set again, needs a Nebius key
 ```
 
-## 8. Project structure
+Eight students not involved in the project also tested the online version with an anonymous [form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform).
+
+## 7. Project structure
 
 | Path | Content |
 |---|---|
@@ -154,7 +136,7 @@ python evaluation/run_judge.py         # judge the frozen test set again, needs 
 | `tests/` | 127 automatic tests |
 | `docs/` | The project documentation and the images of this page |
 
-## 9. Limitations
+## 8. Limitations
 
 - The judge is more generous than the human raters, and the fairness test of its final version is too small to rule out a small advantage for fluent answers.
 - The tests use answers and questions I wrote, two raters who are not recruiters and eight testers from my own network, so the results are descriptive.
