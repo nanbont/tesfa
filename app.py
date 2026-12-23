@@ -202,7 +202,7 @@ details.t-more p {margin-top:6px !important;}
 [class*="st-key-area_"]:hover {box-shadow:0 12px 26px -18px rgba(14,21,38,.35); transform:translateY(-2px);}
 [class*="st-key-area_"][class*="_on"] {border-color:var(--blue) !important; box-shadow:0 0 0 2px #E7ECFF;}
 [class*="st-key-area_"] .ic {width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:8px;}
-[class*="st-key-area_"] h5 {margin:0 0 4px; font-size:15.5px; line-height:1.25; min-height:40px;}
+[class*="st-key-area_"] h5 {margin:0 0 4px; font-size:15.5px; line-height:1.25; min-height:48px;}
 [class*="st-key-area_"] p {color:#4F586E; margin:0 0 8px; font-size:12.8px; line-height:1.45; min-height:92px;}
 [class*="st-key-area_"] .stButton p {color:inherit; margin:0; min-height:0; font-size:13px; line-height:inherit;}
 .st-key-coach_answer {background:#fff; border-radius:18px !important;}
