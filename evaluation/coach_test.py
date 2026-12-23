@@ -32,8 +32,9 @@ except ImportError:
 from tesfa import coach, vectors  # noqa: E402
 from tesfa.knowledge import KB_PATH, KnowledgeBase  # noqa: E402
 
-QUESTIONS = json.loads((ROOT / "evaluation" / "coach_questions.json").read_text(encoding="utf-8"))
-OUT = ROOT / "evaluation" / "results" / "coach_test.md"
+QFILE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "evaluation" / "coach_questions.json"
+QUESTIONS = json.loads(QFILE.read_text(encoding="utf-8"))
+OUT = ROOT / "evaluation" / "results" / (f"{QFILE.stem}.md" if len(sys.argv) > 1 else "coach_test.md")
 LANGS = ["en", "hr", "it"]
 
 
