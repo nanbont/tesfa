@@ -169,3 +169,13 @@ def test_own_situation_gets_no_unrelated_source():
          "questions": ["Hey, what's up?", "How much would it cost?", "Where would we keep it?"],
          "rubric": [{"id": "fits_person", "name": "Fits"}], "job_ad": ""}
     assert all(p["topic"] != "context" for p in select_for_conversation(kb, s, k=4))
+
+
+def test_every_topic_of_the_knowledge_base_has_one_area_on_the_coach_page():
+    from tesfa import guide
+    kb = KnowledgeBase.load()
+    topics = {p["topic"] for p in kb.passages}
+    listed = [t for a in guide.AREAS for t in a["topics"]]
+    assert len(listed) == len(set(listed))
+    assert topics == set(listed)
+    assert sum(len(guide.passages_in(kb, a["id"])) for a in guide.AREAS) == len(kb.passages)

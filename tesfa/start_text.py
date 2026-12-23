@@ -204,6 +204,62 @@ START = {
 }
 
 
+START["en"].update({
+    "stats": ["📚 <b>{n}</b> passages", "🏛️ <b>{s}</b> sources", "🎓 <b>{c}</b> from the course slides", "🌍 English · Hrvatski · Italiano"],
+    "tab_ask": "💬 Ask a question", "tab_guide": "📖 Read the guide",
+    "areas": {"interviews": ["Interviews and CV", "What employers check, the classic questions, STAR, the CV and LinkedIn."],
+              "situations": ["Interview situations", "Online and phone interviews, the first minutes, assessment centres, after the interview."],
+              "applications": ["Applications and messages", "Cover letters, emails, LinkedIn profiles, references and job offers."],
+              "networking": ["Networking", "Informational interviews, keeping in touch and the elevator pitch."],
+              "communication": ["Communication skills", "From the course: verbal and nonverbal communication, negotiation, teamwork, etiquette, presentations."]},
+    "area_q": {"interviews": ["How do I answer “Tell me about yourself”?", "Can I say I am a perfectionist?", "What does STAR mean?"],
+               "situations": ["How do I prepare for a video interview?", "What should I ask at the end of an interview?", "Should I send a thank-you note?"],
+               "applications": ["How do I write a job application letter?", "How should I write an email to a recruiter?", "Who should I ask for a recommendation?"],
+               "networking": ["What is an informational interview?", "How do I introduce myself in 30 seconds?", "How do I keep in touch after an event?"],
+               "communication": ["What is a BATNA?", "How do I calm my nerves before a presentation?", "What does my body language say in an interview?"]},
+    "passages_n": "{n} passages", "examples_for": "Example questions",
+    "guide_intro": "Each card is one passage, written from the source named under it. The label says whether the advice is a general rule or depends on the context.",
+    "earlier": "Earlier questions in this session ({n})", "can_help": "Tesfa can help with these areas:",
+    "other_used": "Other passages used ({n})", "source": "Source",
+})
+START["hr"].update({
+    "stats": ["📚 <b>{n}</b> odlomaka", "🏛️ <b>{s}</b> izvora", "🎓 <b>{c}</b> iz slajdova kolegija", "🌍 English · Hrvatski · Italiano"],
+    "tab_ask": "💬 Postavi pitanje", "tab_guide": "📖 Čitaj vodič",
+    "areas": {"interviews": ["Razgovori za posao i životopis", "Što poslodavci provjeravaju, klasična pitanja, STAR, životopis i LinkedIn."],
+              "situations": ["Situacije na razgovoru", "Razgovori preko videa i telefona, prve minute, centri za procjenu, nakon razgovora."],
+              "applications": ["Prijave i poruke", "Motivacijska pisma, e-mailovi, LinkedIn profil, preporuke i ponude za posao."],
+              "networking": ["Umrežavanje", "Informativni razgovori, održavanje kontakata i kratko predstavljanje."],
+              "communication": ["Komunikacijske vještine", "Iz kolegija: verbalna i neverbalna komunikacija, pregovaranje, timski rad, bonton, prezentacije."]},
+    "area_q": {"interviews": ["Kako odgovoriti na „Recite mi nešto o sebi”?", "Smijem li reći da sam perfekcionist?", "Što znači STAR?"],
+               "situations": ["Kako se pripremiti za razgovor preko videa?", "Što pitati na kraju razgovora?", "Trebam li poslati zahvalu nakon razgovora?"],
+               "applications": ["Kako napisati zamolbu za posao?", "Kako napisati e-mail regruteru?", "Koga zamoliti za preporuku?"],
+               "networking": ["Što je informativni razgovor?", "Kako se predstaviti u 30 sekundi?", "Kako ostati u kontaktu nakon događaja?"],
+               "communication": ["Što je BATNA?", "Kako smiriti tremu prije prezentacije?", "Što govori moj govor tijela na razgovoru?"]},
+    "passages_n": "{n} odlomaka", "examples_for": "Primjeri pitanja",
+    "guide_intro": "Svaka kartica je jedan odlomak, napisan prema izvoru navedenom ispod. Oznaka kaže je li savjet opće pravilo ili ovisi o kontekstu.",
+    "earlier": "Ranija pitanja u ovoj sesiji ({n})", "can_help": "Tesfa može pomoći u ovim područjima:",
+    "other_used": "Ostali korišteni odlomci ({n})", "source": "Izvor",
+})
+START["it"].update({
+    "stats": ["📚 <b>{n}</b> brani", "🏛️ <b>{s}</b> fonti", "🎓 <b>{c}</b> dalle slide del corso", "🌍 English · Hrvatski · Italiano"],
+    "tab_ask": "💬 Fai una domanda", "tab_guide": "📖 Leggi la guida",
+    "areas": {"interviews": ["Colloqui e CV", "Cosa verificano i datori di lavoro, le domande classiche, STAR, il CV e LinkedIn."],
+              "situations": ["Situazioni di colloquio", "Colloqui video e telefonici, i primi minuti, assessment center, dopo il colloquio."],
+              "applications": ["Candidature e messaggi", "Lettere di presentazione, e-mail, profilo LinkedIn, referenze e offerte di lavoro."],
+              "networking": ["Networking", "Colloqui informativi, mantenere i contatti e l'elevator pitch."],
+              "communication": ["Competenze comunicative", "Dal corso: comunicazione verbale e non verbale, negoziazione, lavoro di squadra, galateo, presentazioni."]},
+    "area_q": {"interviews": ["Come rispondo a «Mi parli di sé»?", "Posso dire che sono perfezionista?", "Cosa significa STAR?"],
+               "situations": ["Come mi preparo a un colloquio video?", "Cosa chiedo alla fine del colloquio?", "Devo mandare un ringraziamento dopo il colloquio?"],
+               "applications": ["Come scrivo una lettera di candidatura?", "Come scrivo un'e-mail a un recruiter?", "A chi chiedo una lettera di referenze?"],
+               "networking": ["Cos'è un colloquio informativo?", "Come mi presento in 30 secondi?", "Come resto in contatto dopo un evento?"],
+               "communication": ["Cos'è la BATNA?", "Come gestisco l'ansia prima di una presentazione?", "Cosa dice il mio linguaggio del corpo al colloquio?"]},
+    "passages_n": "{n} brani", "examples_for": "Esempi di domande",
+    "guide_intro": "Ogni scheda è un brano, scritto a partire dalla fonte indicata sotto. L'etichetta dice se il consiglio è una regola generale o dipende dal contesto.",
+    "earlier": "Domande precedenti in questa sessione ({n})", "can_help": "Tesfa può aiutarti in queste aree:",
+    "other_used": "Altri brani usati ({n})", "source": "Fonte",
+})
+
+
 def s(lang: str | None, key: str, **values):
     """A start-page text in the interface language. A missing text falls back to English and never raises."""
     text = START.get(lang or "en", {}).get(key) or START["en"].get(key, "")

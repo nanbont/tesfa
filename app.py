@@ -20,7 +20,7 @@ try:  # read keys from a local .env file if python-dotenv is installed
 except ImportError:
     pass
 
-from tesfa import coach, demo, examples, languages, start_text, vectors, voice
+from tesfa import coach, demo, examples, guide, languages, start_text, vectors, voice
 from tesfa.player import is_phone, needs_tap_player, play_on_phone, unlock_on_tap
 from tesfa.ui_text import criterion, shown, steps, t
 from tesfa.avatars import avatar_svg
@@ -198,6 +198,17 @@ details.t-more p {margin-top:6px !important;}
 [class*="st-key-door_"] .ic {width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:12px;}
 [class*="st-key-door_"] h4 {margin:0 0 6px; font-size:20px;} [class*="st-key-door_"] p {color:#4F586E; margin:0 0 14px; font-size:14.5px; line-height:1.55; min-height:92px;}
 [class*="st-key-door_"] .stButton p {color:inherit; margin:0; min-height:0; font-size:inherit; line-height:inherit;}
+[class*="st-key-area_"] {background:#fff; border:1px solid var(--line) !important; border-radius:18px; padding:16px 14px 12px !important; height:100%; transition:.2s;}
+[class*="st-key-area_"]:hover {box-shadow:0 12px 26px -18px rgba(14,21,38,.35); transform:translateY(-2px);}
+[class*="st-key-area_"][class*="_on"] {border-color:var(--blue) !important; box-shadow:0 0 0 2px #E7ECFF;}
+[class*="st-key-area_"] .ic {width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:8px;}
+[class*="st-key-area_"] h5 {margin:0 0 4px; font-size:15.5px; line-height:1.25; min-height:40px;}
+[class*="st-key-area_"] p {color:#4F586E; margin:0 0 8px; font-size:12.8px; line-height:1.45; min-height:92px;}
+[class*="st-key-area_"] .stButton p {color:inherit; margin:0; min-height:0; font-size:13px; line-height:inherit;}
+.st-key-coach_answer {background:#fff; border-radius:18px !important;}
+.t-passage {background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin:8px 0;}
+.t-passage h5 {margin:6px 0 4px; font-size:15px;} .t-passage p {color:#3A4560; font-size:14px; line-height:1.55; margin:0 0 4px;}
+.t-passage .t-src a {color:var(--blue); text-decoration:none; font-weight:600;}
 .t-stepper {display:flex; gap:8px; align-items:center; margin:0 0 12px; flex-wrap:wrap;}
 .t-stepper span {font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:999px; background:#EEF0F5; color:#8A92A6;}
 .t-stepper span.done {background:#E1F5EC; color:var(--green);} .t-stepper span.now {background:var(--blue); color:#fff;}
@@ -780,41 +791,111 @@ def page_feedback():
     progress_strip(L)
 
 
+def coach_area_cards():
+    """The five areas of the knowledge base as cards; a card opens its example questions."""
+    names = U("areas")
+    for col, a in zip(st.columns(len(guide.AREAS), gap="small"), guide.AREAS):
+        n = len(guide.passages_in(KB, a["id"]))
+        chosen = st.session_state.get("coach_area") == a["id"]
+        with col.container(key=f"area_{a['id']}{'_on' if chosen else ''}"):
+            st.markdown(f"<div class='ic' style='background:{a['bg']}'>{a['icon']}</div><h5>{esc(names[a['id']][0])}</h5>"
+                        f"<p>{esc(names[a['id']][1])}</p><span class='t-tag grey'>{esc(U('passages_n', n=n))}</span>",
+                        unsafe_allow_html=True)
+            st.button(U("examples_for"), key=f"open_{a['id']}", use_container_width=True,
+                      type="primary" if chosen else "secondary",
+                      on_click=lambda i=a["id"]: st.session_state.update(coach_area=None if st.session_state.get("coach_area") == i else i))
+    chosen = st.session_state.get("coach_area")
+    if chosen:
+        a = guide.area(chosen)
+        st.markdown(f"<div class='t-cap u'>{a['icon']} {esc(U('areas')[chosen][0])}</div>", unsafe_allow_html=True)
+        for col, q in zip(st.columns(3), U("area_q")[chosen]):
+            if col.button(q, use_container_width=True, key=f"q_{chosen}_{q}"):
+                st.session_state.coach_q = q
+
+
+def coach_answer_card(q: str, a: dict):
+    st.markdown(f"<div class='t-cap u'>{esc(U('you_asked'))}</div><p class='t-line'>{esc(q)}</p>", unsafe_allow_html=True)
+    with st.container(border=True, key="coach_answer"):
+        if a["mode"] == "sources":
+            st.markdown(f"<span class='t-tag green'>✓ {esc(U('from_sources'))}</span>", unsafe_allow_html=True)
+            st.markdown(KB.readable(a["text"]))
+            used = a["passages"]
+            for p in used[:1]:
+                passage_card(p, open_text=True)
+            if len(used) > 1:
+                with st.expander(U("other_used", n=len(used) - 1)):
+                    for p in used[1:]:
+                        passage_card(p, open_text=True)
+        else:
+            tag = {"out_of_scope": ("grey", U("outside")), "general": ("amber", U("general"))}.get(a["mode"])
+            if tag:
+                st.markdown(f"<span class='t-tag {tag[0]}'>{esc(tag[1])}</span>", unsafe_allow_html=True)
+                st.markdown(a["text"])
+            else:
+                st.info(a["text"])
+            if a["mode"] != "general":
+                st.markdown(f"**{U('can_help')}**")
+                for col, ar in zip(st.columns(len(guide.AREAS)), guide.AREAS):
+                    col.button(f"{ar['icon']} {U('areas')[ar['id']][0]}", key=f"help_{ar['id']}", use_container_width=True,
+                               on_click=lambda i=ar["id"]: st.session_state.update(coach_area=i))
+
+
+def passage_card(p: dict, open_text: bool = False):
+    """One passage of the knowledge base: label, title, text and the exact place in its source."""
+    src = KB.sources[p["source"]]
+    lab = (f"<span class='t-rule'>{t(ui(), 'general_rule')}</span>" if p["kind"] == "general_rule"
+           else f"<span class='t-ctx'>{t(ui(), 'depends')}</span>")
+    link = f" · <a href='{src['url']}' target='_blank'>{esc(U('open_source'))} ↗</a>" if src.get("url") else ""
+    body = f"<p>{esc(p['text'])}</p>" if open_text else ""
+    st.markdown(f"<div class='t-passage'>{lab}<h5>{esc(p['title'])}</h5>{body}"
+                f"<div class='t-src'>📚 {esc(KB.source_label(p))}{link}</div></div>", unsafe_allow_html=True)
+
+
+def coach_guide_tab():
+    names = U("areas")
+    ids = [a["id"] for a in guide.AREAS]
+    pick = st.radio(U("tab_guide"), ids, horizontal=True, key="guide_area", label_visibility="collapsed",
+                    format_func=lambda i: f"{guide.area(i)['icon']} {names[i][0]} ({len(guide.passages_in(KB, i))})")
+    st.caption(U("guide_intro") + (" " + U("original") if ui() != "en" else ""))
+    left, right = st.columns(2, gap="medium")
+    for k, p in enumerate(guide.passages_in(KB, pick)):
+        with (left if k % 2 == 0 else right):
+            passage_card(p, open_text=True)
+
+
 def page_coach():
     page_head(U("ask_coach"), U("coach_title"), U("coach_sub", n=len(KB.passages)))
-    examples_ = U("examples")
-    for col, q in zip(st.columns(len(examples_)), examples_):
-        if col.button(q, use_container_width=True):
-            st.session_state.coach_q = q
-    lang = language_picker("lang_coach", "coach_lang")
-    q = st.chat_input(U("ask_here")) or st.session_state.pop("coach_q", None)
-    if q and within_daily_limit():
-        with st.spinner(U("looking")):
-            ok, a = safely(coach.answer, q, KB, None if DEMO else model(PARTNER_CFG, None), lang)
-        if ok:
-            st.session_state.coach_last = (q, a)
-    if st.session_state.get("coach_last"):
-        q, a = st.session_state.coach_last
-        st.markdown(f"<div class='t-cap u'>{esc(U('you_asked'))}</div><p class='t-line'>{esc(q)}</p>", unsafe_allow_html=True)
-        if a["mode"] == "sources":
-            st.markdown(f"<span class='t-tag green'>{esc(U('from_sources'))}</span>", unsafe_allow_html=True)
-            st.markdown(KB.readable(a["text"]))
-            for p in a["passages"]:
-                with st.expander(f"📚 {p['id']} · {p['title']} — {KB.source_label(p)}"):
-                    if ui() != "en":
-                        st.caption(U("original"))
-                    st.write(p["text"])
-                    url = KB.sources[p["source"]]["url"]
-                    if url:
-                        st.markdown(f"[{U('open_source')}]({url})")
-        elif a["mode"] == "out_of_scope":
-            st.markdown(f"<span class='t-tag grey'>{esc(U('outside'))}</span>", unsafe_allow_html=True)
-            st.markdown(a["text"])
-        elif a["mode"] == "general":
-            st.markdown(f"<span class='t-tag amber'>{esc(U('general'))}</span>", unsafe_allow_html=True)
-            st.markdown(a["text"])
-        else:
-            st.info(f"{a['text']} {U('try_examples')}")
+    course = sum(1 for p in KB.passages if KB.sources[p["source"]].get("type") == "course")
+    chips = "".join(f"<span>{x.format(n=len(KB.passages), s=len(KB.sources), c=course)}</span>" for x in U("stats"))
+    st.markdown(f"<div class='t-trust' style='margin-top:0'>{chips}</div>", unsafe_allow_html=True)
+    st.write("")
+    ask, read = st.tabs([U("tab_ask"), U("tab_guide")])
+    with ask:
+        coach_area_cards()
+        lang = language_picker("lang_coach", "coach_lang")
+        history = st.session_state.setdefault("coach_history", [])
+        q = st.session_state.pop("coach_q", None)
+        if q and within_daily_limit():
+            with st.spinner(U("looking")):
+                ok, a = safely(coach.answer, q, KB, None if DEMO else model(PARTNER_CFG, None), lang)
+            if ok:
+                history.append((q, a))
+                st.session_state.coach_show = len(history) - 1
+        if history:
+            show = min(st.session_state.get("coach_show", len(history) - 1), len(history) - 1)
+            coach_answer_card(*history[show])
+            if len(history) > 1:
+                with st.expander(U("earlier", n=len(history) - 1)):
+                    for k in range(len(history) - 1, -1, -1):
+                        if k != show:
+                            st.button(f"↺ {history[k][0]}", key=f"hist_{k}", use_container_width=True,
+                                      on_click=lambda k=k: st.session_state.update(coach_show=k))
+    with read:
+        coach_guide_tab()
+    typed = st.chat_input(U("ask_here"))
+    if typed:
+        st.session_state.coach_q = typed
+        st.rerun()
     st.write("")
     st.button(U("back"), on_click=go, args=("home",))
 
