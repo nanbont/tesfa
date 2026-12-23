@@ -1,10 +1,12 @@
 """Languages a conversation can be practised in.
 
-The start pages stay in English, where the language is chosen. The conversation itself
+The interface language is chosen on the start pages (start_text.py). The conversation itself
 (the partner, the prep sheet, the feedback and the coach's answers) and the labels from the
 prep sheet to the report card (tesfa/ui_text.py) use the chosen language. Croatian
 is there for students in Rijeka; Italian is an exploratory extra.
 """
+
+import re
 
 LANGUAGES = {
     "en": {"name": "English", "native": "English", "speech": "en-US", "tts": "en"},
@@ -31,3 +33,20 @@ def rule(code: str | None, what: str) -> str:
                  " točno not tačno, tvrtka not kompanija, opće not opšte, vidio not video, tko not ko, što not šta."
                  " Keep the grammatical gender of the speaker the same in every sentence.")
     return line
+
+
+PLAIN = ("Write the way a person talks to a student: short, plain sentences. Do not use long dashes (— or –) between"
+         " parts of a sentence; use a full stop or a comma. Avoid buzzwords such as crucial, leverage, showcase, ensure,"
+         " delve, seamless or robust.")
+
+
+def plain(text: str) -> str:
+    """Model text without long dashes, which make the answers sound machine-written. Number ranges such as 40–60 stay."""
+    if not isinstance(text, str):
+        return text
+    text = re.sub(r"\s*—\s*", ", ", text)
+    text = re.sub(r"\s+–\s+", ", ", text)
+    text = re.sub(r"([.!?:;]),\s*", r"\1 ", text)
+    text = re.sub(r",\s*([,.!?;:])", r"\1", text)
+    return re.sub(r"^,\s*", "", text.strip())
+

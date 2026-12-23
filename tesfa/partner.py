@@ -39,7 +39,8 @@ def build_system_prompt(scenario: dict) -> str:
     extra = ""
     if lang == "hr":
         extra = ("- Use standard Croatian (hrvatski standardni jezik), not Serbian or Bosnian words"
-                 " (tečaj not kurs, ured not kancelarija, osobni not lični).\n")
+                 " (tečaj not kurs, ured not kancelarija, osobni not lični), and the ijekavian forms, never the ekavian ones"
+                 " (gdje not gde, vrijeme not vreme, primjer not primer, točno not tačno, tvrtka not kompanija).\n")
     if scenario.get("kind") == "custom":
         extra += (f"- If the user says the roles are mixed up, check who you are ({p['name']}, {p['role']}) and continue in that role.\n"
                   "- Use the same names, amounts and currency as the user.\n")
@@ -55,6 +56,7 @@ Main points to cover, in this order:
 Rules:
 - Stay in your role for the whole conversation. You are not a coach.
 - One point at a time. Keep each turn short, like real speech (1-3 sentences).
+- Talk like a real person, in plain words. Do not use long dashes (— or –) or buzzwords.
 - {follow} Ask at most {MAX_FOLLOW_UPS} follow-ups in the whole conversation.
 - {tailor}
 - Never give feedback, scores or tips during the conversation.
@@ -208,6 +210,7 @@ class Partner:
                 self.finished = True
         if self.answers_given() >= 2 * len(self.scenario["questions"]) + 2:
             self.finished = True  # safety stop if a model never ends
+        text = languages.plain(text)
         self.messages.append({"role": "assistant", "content": text})
         return text
 
