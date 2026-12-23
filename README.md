@@ -6,7 +6,7 @@
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-103%20passages%20·%2030%20sources-orange) ![Languages](https://img.shields.io/badge/languages-English%20·%20Hrvatski%20·%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-127%20passing-brightgreen) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-red) ![Knowledge base](https://img.shields.io/badge/knowledge%20base-103%20passages%20·%2030%20sources-orange) ![Languages](https://img.shields.io/badge/languages-English%20·%20Hrvatski%20·%20Italiano-green) ![Tests](https://img.shields.io/badge/tests-128%20passing-brightgreen) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ### 🌐 [Try it online: tesfa-interview.streamlit.app](https://tesfa-interview.streamlit.app) · 📄 [Project documentation (PDF)](docs/Tesfa_Project_Documentation.pdf)
 
@@ -110,7 +110,7 @@ Without keys, Tesfa starts in **demo mode** with scripted replies, so the whole 
 ## 6. Reproduce the results
 
 ```bash
-python -m pytest                       # 127 tests, no key
+python -m pytest                       # 128 tests, no key
 python evaluation/confidence.py        # all 95% intervals from the saved results, no key
 python evaluation/compare_judges.py    # judge v1 against judge v2, no key
 python evaluation/coach_test.py        # the coach test, needs a Gemini key
@@ -133,7 +133,7 @@ Eight students not involved in the project also tested the online version with a
 | `knowledge/kb.json` | 103 passages from 30 sources |
 | `scenarios/*.json` | The four interview types: interviewer, questions and rubric |
 | `evaluation/` | Plan, frozen test sets, human ratings, scripts and results |
-| `tests/` | 127 automatic tests |
+| `tests/` | 128 automatic tests |
 | `docs/` | The project documentation and the images of this page |
 
 ## 8. Limitations
