@@ -49,3 +49,18 @@ def test_croatian_prompts_ask_for_ijekavian_croatian_not_serbian():
     for croatian, serbian in [("gdje", "gde"), ("vrijeme", "vreme"), ("točno", "tačno"), ("tvrtka", "kompanija")]:
         assert f"{croatian} not {serbian}" in line
     assert languages.rule("it", "your answer").count(" not ") == 0
+
+
+def test_model_text_loses_long_dashes_but_keeps_number_ranges():
+    from tesfa.languages import plain
+    assert plain("Perfect, we're all set—thanks!") == "Perfect, we're all set, thanks!"
+    assert plain("Rent is 40–60 euro — not more.") == "Rent is 40–60 euro, not more."
+    assert plain("Really?—Yes.") == "Really? Yes."
+    assert plain("") == ""
+
+
+def test_croatian_partner_is_told_to_use_croatian_forms():
+    from tesfa.partner import build_system_prompt
+    from tesfa.scenarios import load_interviews
+    sc = dict(load_interviews()["hr_screening"], language="hr")
+    assert "gdje not gde" in build_system_prompt(sc)

@@ -93,6 +93,7 @@ Return ONLY JSON:
 
 - One entry per rubric id. "quote" must be copied word for word from the user.
 - {languages.rule(scenario.get("language"), "the tips and the phrases") or "Write the tips and phrases in English."} Quotes stay exactly as the user said them.
+- {languages.PLAIN}
 - label "general_rule" when the tip holds almost everywhere; "depends_on_context" when it depends on the person, culture, company or situation."""
     return [{"role": "system", "content": system}, {"role": "user", "content": f"Transcript:\n{convo}"}]
 
@@ -150,7 +151,7 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
         found = bool(quote) and _norm(quote) in said
         if not found:
             problems.append(f"{c['id']}: quote not found in transcript")
-        tip = str(s.get("tip", "")).strip()
+        tip = languages.plain(str(s.get("tip", "")).strip())
         source = str(s.get("source", "")).strip().strip("[]")
         if source and allowed_sources is not None and source not in allowed_sources:
             problems.append(f"{c['id']}: unknown source {source}")
@@ -167,7 +168,7 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
                        "label": s.get("label") if s.get("label") in LABELS else "general_rule",
                        "tip": tip, "source": source, "score_tip_agree": agrees,
                        "fluency_tip": bool(FLUENCY_TIP.search(tip))})
-    return {"scores": scores, "phrases": [str(p) for p in result.get("phrases", [])][:3], "problems": problems}
+    return {"scores": scores, "phrases": [languages.plain(str(p)) for p in result.get("phrases", [])][:3], "problems": problems}
 
 
 def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: KnowledgeBase | None = None,

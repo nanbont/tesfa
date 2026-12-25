@@ -41,6 +41,7 @@ Return ONLY JSON:
 
 Base everything on the information given. Do not invent facts about the user.
 {languages.rule(scenario.get("language"), "every text value (keep the JSON keys in English)")}
+{languages.PLAIN}
 Where they fit, follow these COACHING SOURCES (course slides and official career guides):
 {sources or "(none)"}"""
 
@@ -51,11 +52,11 @@ def make_prep_sheet(scenario: dict, model: ChatModel, kb: KnowledgeBase | None =
     data, _ = chat_json(model, [{"role": "user", "content": build_prompt(scenario, sources)}])
     ctx = data.get("context", {})
     return {
-        "context": {k: str(ctx.get(k, "")) for k in ("who", "where", "what_else")},
-        "likely_questions": [str(x) for x in data.get("likely_questions", [])][:6],
-        "talking_points": [str(x) for x in data.get("talking_points", [])][:5],
-        "watch_out": [str(x) for x in data.get("watch_out", [])][:4],
-        "prepare_with": [str(x) for x in data.get("prepare_with", [])][:4],
+        "context": {k: languages.plain(str(ctx.get(k, ""))) for k in ("who", "where", "what_else")},
+        "likely_questions": [languages.plain(str(x)) for x in data.get("likely_questions", [])][:6],
+        "talking_points": [languages.plain(str(x)) for x in data.get("talking_points", [])][:5],
+        "watch_out": [languages.plain(str(x)) for x in data.get("watch_out", [])][:4],
+        "prepare_with": [languages.plain(str(x)) for x in data.get("prepare_with", [])][:4],
         # shown as they are, so the user can see exactly where the advice comes from
         "guides": [{"id": p["id"], "title": p["title"], "text": p["text"], "kind": p["kind"],
                     "source": kb.source_label(p)} for p in passages[:3]] if kb else [],

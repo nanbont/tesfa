@@ -1,0 +1,74 @@
+{
+ "note": "Held-out questions written by three students who did not see the app or the knowledge base. Expected passages were written before the test was run.",
+ "in_scope": [
+  {
+   "lang": "en",
+   "q": "Honestly, do recruiters even read cover letters anymore or am I just wasting my time?",
+   "expected": [
+    "K87",
+    "K88",
+    "K150"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do I ask for more money on my first job offer without sounding greedy?",
+   "expected": [
+    "K92",
+    "K152",
+    "K153",
+    "K154",
+    "K155"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "What do I do if I completely blank out during a presentation?",
+   "expected": [
+    "K160"
+   ]
+  },
+  {
+   "lang": "hr",
+   "q": "Kako da napišem CV kad realno nemam nikakvog pravog radnog iskustva, samo faks i neke studentske poslove?",
+   "expected": [
+    "K22",
+    "K23",
+    "K25",
+    "K40",
+    "K41"
+   ]
+  },
+  {
+   "lang": "it",
+   "q": "Come faccio a scrivere a un recruiter su LinkedIn senza sembrare troppo disperato?",
+   "expected": [
+    "K89",
+    "K91",
+    "K109",
+    "K110",
+    "K111",
+    "K118",
+    "K120"
+   ]
+  },
+  {
+   "lang": "en",
+   "q": "How do you deal with a group member who does zero work without looking like a snitch?",
+   "expected": [
+    "K157",
+    "K158"
+   ]
+  }
+ ],
+ "out_of_scope": [
+  {
+   "lang": "en",
+   "q": "What’s your go-to hangover food?"
+  },
+  {
+   "lang": "hr",
+   "q": "Koje ti je najdraže mjesto na kojem si bio na putovanju i zašto?"
+  }
+ ]
+}

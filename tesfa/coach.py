@@ -36,6 +36,7 @@ def grounded_prompt(question: str, kb: KnowledgeBase, passages: list[dict], lang
     return [{"role": "system", "content": f"""You are Tesfa's coach for students preparing for {SCOPE}.
 Answer ONLY from the SOURCES below. Do not add facts that are not in them.
 Write 3 to 6 short sentences in plain English, then 2 or 3 bullet points the student can act on.
+{languages.PLAIN}
 Put the id of the source you used in square brackets after each point, for example [K01].
 If the sources only partly answer the question, say what they do not cover.
 {languages.rule(language, "your answer")}
@@ -61,10 +62,10 @@ def answer(question: str, kb: KnowledgeBase, model: ChatModel | None, language: 
     if passages:
         if model is None:
             return {"mode": "sources", "text": passages[0]["text"], "passages": passages}
-        return {"mode": "sources", "text": model.chat(grounded_prompt(question, kb, passages, language)), "passages": passages}
+        return {"mode": "sources", "text": languages.plain(model.chat(grounded_prompt(question, kb, passages, language))), "passages": passages}
     if model is None:
         return {"mode": "none", "text": "My guide has nothing on that yet.", "passages": []}
     text = model.chat(general_prompt(question, language))
     if "OUT_OF_SCOPE" in text or "only helps with" in text.lower():
         return {"mode": "out_of_scope", "text": REFUSAL.get(language or "en", REFUSAL["en"]), "passages": []}
-    return {"mode": "general", "text": text, "passages": []}
+    return {"mode": "general", "text": languages.plain(text), "passages": []}

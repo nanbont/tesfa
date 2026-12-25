@@ -32,7 +32,8 @@ except ImportError:
 from tesfa import coach, vectors  # noqa: E402
 from tesfa.knowledge import KB_PATH, KnowledgeBase  # noqa: E402
 
-QUESTIONS = json.loads((ROOT / "evaluation" / "coach_questions.json").read_text(encoding="utf-8"))
+DEFAULT = ROOT / "evaluation" / "coach_questions.json"
+QUESTIONS = json.loads(DEFAULT.read_text(encoding="utf-8"))
 OUT = ROOT / "evaluation" / "results" / "coach_test.md"
 LANGS = ["en", "hr", "it"]
 
@@ -60,6 +61,11 @@ def pct(part, whole) -> str:
 
 
 def main():
+    global QUESTIONS, OUT
+    if __name__ == "__main__" and len(sys.argv) > 1:
+        qfile = Path(sys.argv[1])
+        QUESTIONS = json.loads(qfile.read_text(encoding="utf-8"))
+        OUT = ROOT / "evaluation" / "results" / f"{qfile.stem}.md"
     rows = []
     for label, before in (("before (51 passages)", True), ("after (all passages)", False)):
         kb = knowledge(before)
