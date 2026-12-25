@@ -179,3 +179,12 @@ def test_every_topic_of_the_knowledge_base_has_one_area_on_the_coach_page():
     assert len(listed) == len(set(listed))
     assert topics == set(listed)
     assert sum(len(guide.passages_in(kb, a["id"])) for a in guide.AREAS) == len(kb.passages)
+
+
+def test_accented_small_words_are_ignored_in_keyword_search():
+    from tesfa.knowledge import STOPWORDS, tokenize
+    assert {"zasto", "sto", "perche", "piu"} <= STOPWORDS
+    assert tokenize("Zašto? Perché? Što?") == []
+    kb = KnowledgeBase.load()
+    assert kb.keyword_search("Koje ti je najdraže mjesto na kojem si bio na putovanju i zašto?", k=3) == [] or \
+        all(h.score < 4.0 for h in kb.keyword_search("Koje ti je najdraže mjesto na kojem si bio na putovanju i zašto?", k=3))
