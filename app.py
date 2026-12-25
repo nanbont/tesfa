@@ -840,6 +840,8 @@ def coach_answer_card(q: str, a: dict):
                 for col, ar in zip(st.columns(len(guide.AREAS)), guide.AREAS):
                     col.button(f"{ar['icon']} {U('areas')[ar['id']][0]}", key=f"help_{ar['id']}", use_container_width=True,
                                on_click=lambda i=ar["id"]: st.session_state.update(coach_area=i))
+            if a["mode"] in ("general", "none"):  # no course source for this: point to people who can help
+                st.caption(U("person"))
 
 
 def passage_card(p: dict, open_text: bool = False):
