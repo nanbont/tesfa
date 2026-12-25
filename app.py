@@ -248,14 +248,12 @@ def within_daily_limit() -> bool:
     today = time.strftime("%Y-%m-%d")
     usage = _usage()
     if usage.get(today, 0) >= DAILY_LIMIT:
-        st.session_state.notice = ("Tesfa has reached today's limit for the free online version. "
-                                   "Please come back tomorrow, or run it on your own computer with your own key.")
+        st.session_state.notice = t(note_lang(), "limit")
         return False
     usage[today] = usage.get(today, 0) + 1
     return True
 
 
-BUSY = "The AI is busy right now. Nothing you wrote is lost. Please try again in a moment."
 log = logging.getLogger("tesfa")
 if not log.handlers:  # show model timings in the terminal, e.g. "gemini:gemini-3.8-flash answered in 2.31 s"
     _h = logging.StreamHandler()
@@ -264,17 +262,22 @@ if not log.handlers:  # show model timings in the terminal, e.g. "gemini:gemini-
     log.setLevel(logging.INFO)
 
 
-QUOTA = ("Tesfa has used up its free AI quota for now (too many requests). Nothing you wrote is lost. "
-         "Please wait a minute and try again. If it keeps happening, the daily quota is used up and it resets tomorrow.")
+def note_lang() -> str:
+    """Notes follow the conversation's language during a practice and the interface language elsewhere."""
+    s = st.session_state.get("scenario")
+    if st.session_state.get("page") not in START_PAGES and s:
+        return s.get("language") or "en"
+    return st.session_state.get("ui", "en")
 
 
-def safely(action, *args, message: str = BUSY):
+def safely(action, *args, message: str | None = None):
     """Run a step that needs the AI model. If it fails, show a friendly note instead of an error page."""
     try:
         return True, action(*args)
     except Exception as error:  # noqa: BLE001 - the user must never see a crash page
         log.exception("Model step failed")  # full details stay in the terminal for the developer
-        st.session_state.notice = QUOTA if ("RateLimitError" in str(error) or "429" in str(error)) and message == BUSY else message
+        quota = "RateLimitError" in str(error) or "429" in str(error)
+        st.session_state.notice = message or t(note_lang(), "quota" if quota else "busy")
         return False, None
 
 
@@ -420,7 +423,7 @@ def page_setup_interview():
     ad = right.text_area(U("ad"), key="ad_text", height=260)
     st.markdown(f"**{U('which')}**")
     labels = {s["id"]: f"{shown({**s, 'language': ui()})[0]} · {U('about', m=s['minutes'])}" for s in INTERVIEWS.values()}
-    choice = st.radio("Interview type", list(labels), format_func=labels.get, horizontal=True, label_visibility="collapsed")
+    choice = st.radio(U("which"), list(labels), format_func=labels.get, horizontal=True, label_visibility="collapsed", key="interview_type")
     st.caption(U("desc").get(choice, INTERVIEWS[choice]["description"]))
     lang = language_picker("lang_interview")
     c1, c2 = st.columns([1, 3])
@@ -504,7 +507,7 @@ def page_prep():
             col.markdown(guide_card(g, L), unsafe_allow_html=True)
     st.write("")
     c1, c2 = st.columns([1, 3])
-    c1.button(t(L, "change"), on_click=go, args=("home",), use_container_width=True)
+    c1.button(t(L, "change"), on_click=go, args=("setup_custom" if s.get("kind") == "custom" else "setup_interview",), use_container_width=True)
     c2.button(t(L, "enter_long", name=name), type="primary", use_container_width=True, on_click=start_practice)
 
 
@@ -680,13 +683,13 @@ def answer_box():
                 st.session_state.mic_round += 1
                 st.rerun()
     else:
-        st.caption("Voice answers need a model key. In demo mode, type your answer below.")
+        st.caption(t(L, "no_voice_in"))
     pending = st.session_state.get("pending")
     if pending and not answer:
         st.info(t(L, "not_sent", answer=pending))
         if st.button(t(L, "send_again"), type="primary"):
             answer = pending
-    typed = st.chat_input(t(L, "type_here"))
+    typed = (st.chat_input(t(L, "type_here")) or "").strip()
     if typed and not answer:
         answer = typed
     if answer:
@@ -705,8 +708,7 @@ def finish():
     s, partner = st.session_state.scenario, st.session_state.partner
     transcript = partner.transcript()
     ok, fb = safely(lambda: judge(s, transcript, model(JUDGE_CFG, [demo.judge_reply(s, transcript)]), KB),
-                    message="The feedback could not be prepared right now. Your conversation is saved here. "
-                            "Please press the feedback button again in a moment.")
+                    message=t(s.get("language"), "fb_fail"))
     if not ok:
         return  # stay on the practice page with the conversation intact
     st.session_state.attempts.append(fb)
@@ -892,7 +894,7 @@ def page_coach():
                                       on_click=lambda k=k: st.session_state.update(coach_show=k))
     with read:
         coach_guide_tab()
-    typed = st.chat_input(U("ask_here"))
+    typed = (st.chat_input(U("ask_here")) or "").strip()
     if typed:
         st.session_state.coach_q = typed
         st.rerun()
@@ -901,6 +903,9 @@ def page_coach():
 
 
 st.session_state.setdefault("page", "home")
+for _k in ("cv_text", "ad_text", "interview_type", "c_situation", "c_other_person", "c_goal", "c_feeling"):
+    if _k in st.session_state:  # Streamlit forgets a widget's value while its page is not shown; keep what the user typed
+        st.session_state[_k] = st.session_state[_k]
 header()
 {"home": page_home, "setup_interview": page_setup_interview, "setup_custom": page_setup_custom,
  "prep": page_prep, "practice": page_practice, "feedback": page_feedback, "coach": page_coach}[st.session_state.page]()

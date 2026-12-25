@@ -10,7 +10,7 @@ In demo mode (no model), step 2 shows the passage itself and step 3 says
 honestly that the guide has no answer.
 """
 
-from . import languages
+from . import languages, ui_text
 from .knowledge import KnowledgeBase, is_relevant
 from .llm import ChatModel
 
@@ -39,6 +39,7 @@ Write 3 to 6 short sentences in plain English, then 2 or 3 bullet points the stu
 {languages.PLAIN}
 Put the id of the source you used in square brackets after each point, for example [K01].
 If the sources only partly answer the question, say what they do not cover.
+If the question is clearly not about {SCOPE} at all (for example the weather, sport or a recipe), reply with exactly one word: OUT_OF_SCOPE
 {languages.rule(language, "your answer")}
 
 SOURCES:
@@ -62,9 +63,12 @@ def answer(question: str, kb: KnowledgeBase, model: ChatModel | None, language: 
     if passages:
         if model is None:
             return {"mode": "sources", "text": passages[0]["text"], "passages": passages}
-        return {"mode": "sources", "text": languages.plain(model.chat(grounded_prompt(question, kb, passages, language))), "passages": passages}
+        text = model.chat(grounded_prompt(question, kb, passages, language))
+        if "OUT_OF_SCOPE" in text:  # a common word matched a passage, but the question is about something else
+            return {"mode": "out_of_scope", "text": REFUSAL.get(language or "en", REFUSAL["en"]), "passages": []}
+        return {"mode": "sources", "text": languages.plain(text), "passages": passages}
     if model is None:
-        return {"mode": "none", "text": "My guide has nothing on that yet.", "passages": []}
+        return {"mode": "none", "text": ui_text.t(language, "nothing_yet"), "passages": []}
     text = model.chat(general_prompt(question, language))
     if "OUT_OF_SCOPE" in text or "only helps with" in text.lower():
         return {"mode": "out_of_scope", "text": REFUSAL.get(language or "en", REFUSAL["en"]), "passages": []}

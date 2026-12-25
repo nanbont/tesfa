@@ -174,3 +174,59 @@ def test_transcription_gives_up_fast_when_gemini_is_slow():
     from tesfa.voice import voice_config
     cfg = voice_config()
     assert cfg.attempts == 1 and cfg.timeout <= 12
+
+
+def test_a_report_with_no_readable_criterion_is_treated_as_a_busy_model():
+    import pytest
+    from tesfa.judge import judge
+    from tesfa.llm import ChatModel, ModelConfig, ModelUnavailable
+    from tesfa.scenarios import load_interviews
+    s = load_interviews()["behavioural"]
+    transcript = [{"speaker": "partner", "text": "Tell me about a project."}, {"speaker": "user", "text": "I built an app."}]
+    bad = ChatModel(ModelConfig("mock", "mock-model"), mock_replies=['{"scores": [{"criterion": "Clear example", "score": 4}]}'])
+    with pytest.raises(ModelUnavailable):
+        judge(s, transcript, bad)
+
+
+def test_scores_written_as_text_are_read_correctly():
+    from tesfa.judge import validate
+    from tesfa.scenarios import load_interviews
+    s = load_interviews()["hr_screening"]
+    ids = [c["id"] for c in s["rubric"]]
+    result = {"scores": [{"criterion": ids[0], "score": "4/5", "quote": "hello"}, {"criterion": ids[1], "score": 3.5, "quote": "hello"}],
+              "phrases": "Say what you did."}
+    checked = validate(result, s, [{"speaker": "user", "text": "hello"}])
+    assert [x["score"] for x in checked["scores"]] == [4, 4]
+    assert checked["phrases"] == ["Say what you did."]  # one string is one phrase, not a list of letters
+
+
+def test_a_prep_sheet_with_one_string_instead_of_a_list_is_kept_whole():
+    import pytest
+    from tesfa.llm import ChatModel, ModelConfig, ModelUnavailable
+    from tesfa.prep import make_prep_sheet
+    from tesfa.scenarios import load_interviews, with_context
+    s = with_context(load_interviews()["hr_screening"], "cv", "ad")
+    m = ChatModel(ModelConfig("mock", "mock-model"), mock_replies=['{"likely_questions": "Tell me about yourself."}'])
+    assert make_prep_sheet(s, m)["likely_questions"] == ["Tell me about yourself."]
+    empty = ChatModel(ModelConfig("mock", "mock-model"), mock_replies=["{}"])
+    with pytest.raises(ModelUnavailable):
+        make_prep_sheet(s, empty)
+
+
+def test_the_one_way_interview_counts_no_follow_ups():
+    from tesfa.partner import Partner
+    from tesfa.scenarios import load_interviews, with_context
+
+    class Seen:
+        def __init__(self):
+            self.notes = []
+
+        def chat(self, messages):
+            self.notes.append([m["content"] for m in messages if m["role"] == "system"][1:])
+            return "Next question."
+    s = with_context(load_interviews()["one_way_ai"], "cv", "ad")
+    model = Seen()
+    p = Partner(s, model)
+    p.start()
+    p.answer("I study computer science.")
+    assert f"{len(s['questions']) - 1} more question(s)" in model.notes[-1][0]

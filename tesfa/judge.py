@@ -19,7 +19,7 @@ import re
 
 from . import languages
 from .knowledge import KnowledgeBase, select_for_conversation
-from .llm import ChatModel, chat_json
+from .llm import ChatModel, ModelUnavailable, chat_json
 
 LABELS = {"general_rule", "depends_on_context"}
 
@@ -140,10 +140,8 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
         if s is None:
             problems.append(f"missing criterion {c['id']}")
             continue
-        try:
-            score = int(s.get("score", 0))
-        except (TypeError, ValueError):
-            score = 0
+        m = re.search(r"\d+(?:\.\d+)?", str(s.get("score", "")))  # also reads "4/5" or "3.5"
+        score = round(float(m.group())) if m else 0
         if not 1 <= score <= 5:
             problems.append(f"{c['id']}: score {score} out of range")
             score = max(1, min(5, score))
@@ -168,7 +166,7 @@ def validate(result: dict, scenario: dict, transcript: list[dict], allowed_sourc
                        "label": s.get("label") if s.get("label") in LABELS else "general_rule",
                        "tip": tip, "source": source, "score_tip_agree": agrees,
                        "fluency_tip": bool(FLUENCY_TIP.search(tip))})
-    return {"scores": scores, "phrases": [languages.plain(str(p)) for p in result.get("phrases", [])][:3], "problems": problems}
+    return {"scores": scores, "phrases": [languages.plain(str(p)) for p in languages.as_list(result.get("phrases")) if p][:3], "problems": problems}
 
 
 def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: KnowledgeBase | None = None,
@@ -180,6 +178,8 @@ def judge(scenario: dict, transcript: list[dict], model: ChatModel, kb: Knowledg
     sources = kb.as_prompt(passages) if kb else ""
     data, raw = chat_json(model, build_prompt(scenario, transcript, sources, version))
     result = validate(data, scenario, transcript, {p["id"] for p in passages} if kb else None)
+    if not result["scores"]:  # no criterion could be read: treat it like a busy model, so the user can try again
+        raise ModelUnavailable("The judge returned no scores for this rubric.")
     result["sources"] = {p["id"]: kb.source_label(p) for p in passages} if kb else {}
     result["raw"] = raw
     return result

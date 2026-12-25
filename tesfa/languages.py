@@ -50,3 +50,10 @@ def plain(text: str) -> str:
     text = re.sub(r",\s*([,.!?;:])", r"\1", text)
     return re.sub(r"^,\s*", "", text.strip())
 
+
+
+def as_list(value) -> list:
+    """A model sometimes returns one string where a list is expected; never split it into letters."""
+    if isinstance(value, list):
+        return [v for v in value if v is not None]
+    return [value] if value else []

@@ -8,7 +8,7 @@ different contexts, so good communication starts by reading the context.
 
 from . import languages
 from .knowledge import KnowledgeBase, select_for_conversation
-from .llm import ChatModel, chat_json
+from .llm import ChatModel, ModelUnavailable, chat_json
 
 
 def build_prompt(scenario: dict, sources: str = "") -> str:
@@ -50,13 +50,15 @@ def make_prep_sheet(scenario: dict, model: ChatModel, kb: KnowledgeBase | None =
     passages = select_for_conversation(kb, scenario, k=4)[:4] if kb else []
     sources = kb.as_prompt(passages) if kb else ""
     data, _ = chat_json(model, [{"role": "user", "content": build_prompt(scenario, sources)}])
-    ctx = data.get("context", {})
+    if not data.get("likely_questions"):
+        raise ModelUnavailable("The prep sheet came back empty.")
+    ctx = data.get("context") if isinstance(data.get("context"), dict) else {}
     return {
         "context": {k: languages.plain(str(ctx.get(k, ""))) for k in ("who", "where", "what_else")},
-        "likely_questions": [languages.plain(str(x)) for x in data.get("likely_questions", [])][:6],
-        "talking_points": [languages.plain(str(x)) for x in data.get("talking_points", [])][:5],
-        "watch_out": [languages.plain(str(x)) for x in data.get("watch_out", [])][:4],
-        "prepare_with": [languages.plain(str(x)) for x in data.get("prepare_with", [])][:4],
+        "likely_questions": [languages.plain(str(x)) for x in languages.as_list(data.get("likely_questions"))][:6],
+        "talking_points": [languages.plain(str(x)) for x in languages.as_list(data.get("talking_points"))][:5],
+        "watch_out": [languages.plain(str(x)) for x in languages.as_list(data.get("watch_out"))][:4],
+        "prepare_with": [languages.plain(str(x)) for x in languages.as_list(data.get("prepare_with"))][:4],
         # shown as they are, so the user can see exactly where the advice comes from
         "guides": [{"id": p["id"], "title": p["title"], "text": p["text"], "kind": p["kind"],
                     "source": kb.source_label(p)} for p in passages[:3]] if kb else [],
