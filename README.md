@@ -9,8 +9,8 @@ with feedback that quotes your own words and names its source.
 
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
-[![Live app](https://img.shields.io/badge/▶%20live%20app-open-E8590C?style=for-the-badge&logo=streamlit&logoColor=white)](https://tesfa-interview.streamlit.app)
-[![Documentation](https://img.shields.io/badge/📄%20documentation-PDF-1B365D?style=for-the-badge)](docs/Tesfa_Project_Documentation.pdf)
+[![Live app](https://img.shields.io/badge/Try%20it%20online-tesfa--interview.streamlit.app-1B365D?style=for-the-badge)](https://tesfa-interview.streamlit.app)
+[![Documentation](https://img.shields.io/badge/Documentation-PDF-C9A227?style=for-the-badge)](docs/Tesfa_Project_Documentation.pdf)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
@@ -23,39 +23,40 @@ with feedback that quotes your own words and names its source.
 
 <table>
   <tr>
-    <td align="center" width="25%"><h2>0.90 · 0.84</h2>agreement of the AI judge<br>with <b>two human raters</b> (kappa)</td>
-    <td align="center" width="25%"><h2>98%</h2>coach answers from a<br><b>correct source</b>, in 3 languages</td>
-    <td align="center" width="25%"><h2>6/6</h2>held-out student questions<br><b>answered from the right passage</b></td>
-    <td align="center" width="25%"><h2>4.5/5</h2>usefulness from<br><b>8 outside testers</b></td>
+    <td align="center" width="33%"><b>፩ · Prepare</b><br><sub>A prep sheet from your CV and the job ad</sub><br><br><img src="docs/images/prep.png" alt="Prep sheet"></td>
+    <td align="center" width="33%"><b>፪ · Practise</b><br><sub>Speak with the interviewer, or anyone you need to talk to</sub><br><br><img src="docs/images/recording.png" alt="Interview room"></td>
+    <td align="center" width="33%"><b>፫ · Get feedback</b><br><sub>Your own words quoted, every tip with its source</sub><br><br><img src="docs/images/report.png" alt="Report card"></td>
   </tr>
 </table>
 
-<sub>Every number has its test data and a 95% interval in <a href="#-results">Results</a>, including the less good ones.</sub>
+**0.90 · 0.84** judge agreement with two human raters &nbsp;│&nbsp; **98%** coach answers from a correct source &nbsp;│&nbsp; **6/6** held-out questions &nbsp;│&nbsp; **4.5/5** usefulness from 8 testers
 
-<br>
-
-<img src="docs/images/home.png" alt="The home page of Tesfa" width="860">
+<sub>Every number has its test data and a 95% interval in <a href="#results">Results</a>, including the less good ones.</sub>
 
 </div>
 
 ---
 
-## 📑 Contents
+## Contents
 
-- [Why I built this](#-why-i-built-this)
-- [Try these](#-try-these)
-- [What Tesfa does](#-what-tesfa-does)
-- [Results](#-results)
-- [How it works](#%EF%B8%8F-how-it-works)
-- [The knowledge base](#-the-knowledge-base)
-- [Run it yourself](#-run-it-yourself)
-- [Reproduce the results](#-reproduce-the-results)
-- [Project structure](#%EF%B8%8F-project-structure)
-- [Limitations](#%EF%B8%8F-limitations)
+፩ · [Why I built this](#why)  
+፪ · [Try these](#try)  
+፫ · [What Tesfa does](#what)  
+፬ · [Results](#results)  
+፭ · [How it works](#how)  
+፮ · [The knowledge base](#kb)  
+፯ · [Run it yourself](#run)  
+፰ · [Reproduce the results](#reproduce)  
+፱ · [Project structure](#structure)  
+፲ · [Limitations](#limits)  
+
+<sub>The numbers are Ge'ez numerals (፩ = 1, ፲ = 10), from the same script as Tesfa's name.</sub>
 
 ---
 
-## 💡 Why I built this
+<a id="why"></a>
+
+## ፩ · Why I built this
 
 During my Erasmus semester in Rijeka I applied for internships and had several interviews, one of them with an AI interviewer. The hard part was not knowing what to say. It was saying it well, in English, my second language, without a chance to practise the same situation first.
 
@@ -63,40 +64,41 @@ Our course teaches the rules of a good interview. Tesfa lets you **practise them
 
 | | |
 |---|---|
-| 🎯 **Users** | Students and junior candidates preparing for an interview or a difficult conversation at work |
-| 🗣️ **Practice** | Four interview types from your CV and the job ad, or any situation you describe |
-| 📚 **Knowledge** | 103 passages written by hand from the course slides and official career guides |
-| 🧑‍⚖️ **Feedback** | A separate AI judge, tested against two human raters |
-| 🌍 **Languages** | English, Croatian and Italian, by voice or by typing |
+| **Users** | Students and junior candidates preparing for an interview or a difficult conversation at work |
+| **Practice** | Four interview types from your CV and the job ad, or any situation you describe |
+| **Knowledge** | 103 passages written by hand from the course slides and official career guides |
+| **Feedback** | A separate AI judge, tested against two human raters |
+| **Languages** | English, Croatian and Italian, by voice or by typing |
 
 ---
 
-## 💬 Try these
+<a id="try"></a>
+
+## ፪ · Try these
 
 Open the [live app](https://tesfa-interview.streamlit.app) and try:
 
 | | What to do | What Tesfa does |
 |---|---|---|
-| 🎤 | **Prepare for an interview** → *Fill in the example* → HR screening → answer by voice | A prep sheet for the example CV and job ad, a spoken interview, then a report card that quotes your words and names the source of each tip |
-| 🤝 | **Practise any conversation** → "Share the cost of a coffee maker with my roommate" | Tesfa plays the roommate and stays in that role; the report card follows your goal |
-| ✅ | **Ask the coach** → "What is a BATNA?" | An answer from the negotiation slides of the course, with the passages and slide numbers |
-| 🇭🇷 | **Ask the coach** in Croatian → "Kako napisati molbu za posao?" | A Croatian answer from the course slides on business messages |
-| 🙅 | **Ask the coach** → "How do I make tiramisu?" | Refused politely, with the five areas Tesfa can help with |
+| | **Prepare for an interview** → *Fill in the example* → HR screening → answer by voice | A prep sheet for the example CV and job ad, a spoken interview, then a report card that quotes your words and names the source of each tip |
+| Conversation | **Practise any conversation** → "Share the cost of a coffee maker with my roommate" | Tesfa plays the roommate and stays in that role; the report card follows your goal |
+| Coach | **Ask the coach** → "What is a BATNA?" | An answer from the negotiation slides of the course, with the passages and slide numbers |
+| Coach, HR | **Ask the coach** in Croatian → "Kako napisati molbu za posao?" | A Croatian answer from the course slides on business messages |
+| Off-topic | **Ask the coach** → "How do I make tiramisu?" | Refused politely, with the five areas Tesfa can help with |
 
 ---
 
-## ✨ What Tesfa does
+<a id="what"></a>
+
+## ፫ · What Tesfa does
+
+Besides the three steps at the top, you can practise any conversation, ask the coach, and use Tesfa on a phone.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="docs/images/prep.png" alt="Prep sheet"><br><b>1. Prep sheet.</b> Who is this person, where are you, what else is happening; likely questions and what to say, with sources.</td>
-    <td width="33%" valign="top"><img src="docs/images/recording.png" alt="Interview room"><br><b>2. Interview room.</b> The interviewer speaks and follows up on vague answers. You answer by voice or by typing.</td>
-    <td width="33%" valign="top"><img src="docs/images/report.png" alt="Report card"><br><b>3. Report card.</b> Four criteria scored 1 to 5, your own words quoted, one tip with its source each. Try again and compare.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/images/scenario.png" alt="Custom scenario"><br><b>4. Any conversation.</b> Describe the situation, the other person and your goal; Tesfa plays that person.</td>
-    <td valign="top"><img src="docs/images/coach-en.png" alt="Ask the coach"><br><b>5. Ask the coach.</b> Answers only from the course slides and career guides, and shows the passages it used.</td>
-    <td valign="top"><img src="docs/images/phone.png" alt="On a phone"><br><b>6. On a phone.</b> The same practice works in mobile browsers.</td>
+    <td width="33%" valign="top"><img src="docs/images/scenario.png" alt="Custom scenario"><br><b>Any conversation.</b> Describe the situation, the other person and your goal; Tesfa plays that person.</td>
+    <td width="33%" valign="top"><img src="docs/images/coach-en.png" alt="Ask the coach"><br><b>Ask the coach.</b> Answers only from the course slides and career guides, and shows the passages it used.</td>
+    <td width="33%" valign="top"><img src="docs/images/phone.png" alt="On a phone"><br><b>On a phone.</b> The same practice works in mobile browsers.</td>
   </tr>
 </table>
 
@@ -106,7 +108,9 @@ Open the [live app](https://tesfa-interview.streamlit.app) and try:
 
 ---
 
-## 📊 Results
+<a id="results"></a>
+
+## ፬ · Results
 
 Every main result is measured on test data committed before the test was run. The test sets, the human ratings, every judge call and the tables are in [`evaluation/`](evaluation).
 
@@ -126,18 +130,20 @@ Every main result is measured on test data committed before the test was run. Th
 
 ---
 
-## ⚙️ How it works
+<a id="how"></a>
+
+## ፭ · How it works
 
 <p align="center"><img src="docs/images/diagram-mods.png" width="90%"></p>
 <p align="center"><sub>Only <code>app.py</code> talks to the user. Every model call goes through <code>llm.py</code>, and every passage through the search in <code>knowledge.py</code>.</sub></p>
 
 | Role | Model or service |
 |---|---|
-| 🗣️ The interviewer or other person | Qwen3-30B on Nebius Token Factory |
-| 🧑‍⚖️ The judge | DeepSeek V4.1 on Nebius, temperature 0, a different model family from the interviewer |
-| 🎤 Speech to text | Whisper on Groq, with words from the CV and the job ad as hints |
-| 🔊 The interviewer's voice | Microsoft neural voices through edge-tts; Gemini, gTTS and the browser as backups |
-| 🔎 Semantic search | Gemini embeddings in ChromaDB; BM25 keyword search fills the remaining places |
+| The interviewer or other person | Qwen3-30B on Nebius Token Factory |
+| The judge | DeepSeek V4.1 on Nebius, temperature 0, a different model family from the interviewer |
+| Speech to text | Whisper on Groq, with words from the CV and the job ad as hints |
+| The interviewer's voice | Microsoft neural voices through edge-tts; Gemini, gTTS and the browser as backups |
+| Semantic search | Gemini embeddings in ChromaDB; BM25 keyword search fills the remaining places |
 
 **Three design decisions**
 
@@ -147,18 +153,20 @@ Every main result is measured on test data committed before the test was run. Th
 
 ---
 
-## 📚 The knowledge base
+<a id="kb"></a>
+
+## ፮ · The knowledge base
 
 [`knowledge/kb.json`](knowledge/kb.json) holds **103 passages written by hand from 30 sources**. Each passage keeps one idea, its exact place in the source (for example *slides 24 to 27*), a label (*general rule* or *depends on context*), keywords in three languages, and the rubric criteria it supports.
 
 | Sources | Passages |
 |---|---|
-| 🎓 The slides and material of this course (10 sources) | 53 |
-| 🏛️ MIT Career Advising (9 guides) | 19 |
-| 🇪🇺 EURES and Europass (5 guides) | 16 |
-| 🇬🇧 UK National Careers Service (3 guides) | 9 |
-| 📖 Purdue OWL and the University of Oxford | 4 |
-| ✍️ My critical review for this course | 2 |
+| The slides and material of this course (10 sources) | 53 |
+| MIT Career Advising (9 guides) | 19 |
+| EURES and Europass (5 guides) | 16 |
+| UK National Careers Service (3 guides) | 9 |
+| Purdue OWL and the University of Oxford | 4 |
+| My critical review for this course | 2 |
 
 The judge sees only the original interview topics, exactly the passages it was evaluated with; the coach and custom scenarios use all of them.
 
@@ -166,7 +174,9 @@ The judge sees only the original interview topics, exactly the passages it was e
 
 ---
 
-## 🚀 Run it yourself
+<a id="run"></a>
+
+## ፯ · Run it yourself
 
 ```bash
 git clone https://github.com/nanbont/tesfa.git
@@ -180,7 +190,9 @@ Without keys, Tesfa starts in **demo mode** with scripted English replies, so th
 
 ---
 
-## 🔁 Reproduce the results
+<a id="reproduce"></a>
+
+## ፰ · Reproduce the results
 
 ```bash
 python -m pytest                       # 138 tests, no key
@@ -193,7 +205,9 @@ python evaluation/run_judge.py         # judge the frozen test set again, needs 
 
 ---
 
-## 🗂️ Project structure
+<a id="structure"></a>
+
+## ፱ · Project structure
 
 | Path | Content |
 |---|---|
@@ -211,7 +225,9 @@ python evaluation/run_judge.py         # judge the frozen test set again, needs 
 
 ---
 
-## ⚠️ Limitations
+<a id="limits"></a>
+
+## ፲ · Limitations
 
 - The judge scores higher than the human raters, and the fairness test of its final version is too small to rule out a small advantage for fluent answers.
 - The test answers and most questions were written by me, the two raters are not recruiters, and the eight testers come from my own network, so the results are descriptive.
