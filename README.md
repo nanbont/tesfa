@@ -14,7 +14,31 @@
 
 Tesfa is a voice and text chatbot for practising job interviews and other workplace conversations. You paste your CV and the job ad, Tesfa prepares you with a prep sheet, an interviewer asks you questions out loud and follows up on your answers, and at the end a report card scores you on a fixed rubric and quotes your own words. Every tip names the slide of our course, or the official career guide, it comes from. Then you try again and see what changed.
 
+<table>
+  <tr>
+    <td align="center" width="25%"><h2>0.90 · 0.84</h2>agreement of the AI judge<br>with <b>two human raters</b> (kappa)</td>
+    <td align="center" width="25%"><h2>98%</h2>coach answers from a<br><b>correct source</b>, in 3 languages</td>
+    <td align="center" width="25%"><h2>6/6</h2>held-out student questions<br><b>answered from the right passage</b></td>
+    <td align="center" width="25%"><h2>4.5/5</h2>usefulness from<br><b>8 outside testers</b></td>
+  </tr>
+</table>
+
+<sub>All numbers come with their test data and 95% intervals in <a href="#2-results">Results</a>, including the less good ones.</sub>
+
 ![The home page](docs/images/home.png)
+
+## Try these
+
+Open the [live app](https://tesfa-interview.streamlit.app) and try:
+
+| What to do | What Tesfa does |
+|---|---|
+| **Prepare for an interview** → *Fill in the example* → HR screening → answer by voice | A prep sheet for the example CV and job ad, a spoken interview, then a report card that quotes your own words and names the course slide behind each tip |
+| **Practise any conversation** → "Share the cost of a coffee maker with my roommate" | Tesfa plays the roommate and stays in that role; the report card follows your goal |
+| **Ask the coach** → "What is a BATNA?" | An answer from the negotiation slides of the course, with the passages and slide numbers |
+| **Ask the coach** in Croatian → "Kako napisati molbu za posao?" | A Croatian answer from the course slides on business messages |
+| **Ask the coach** → "How do I make tiramisu?" | Refused politely; Tesfa shows the five areas it can help with |
+
 
 > Seminar project for *Business Communication and Communication Technologies* (doc. dr. sc. Kristian Stančin), Faculty of Informatics and Digital Technologies (FIDIT), University of Rijeka, 2026/2027. Author: Nanbon Tadele Alemu, Erasmus student from the University of Messina. The full documentation, with every phase, test and figure, is in [`docs/`](docs/Tesfa_Project_Documentation.pdf).
 
@@ -39,7 +63,18 @@ Tesfa is a voice and text chatbot for practising job interviews and other workpl
 - **Ask the coach:** answers only from the knowledge base, with the source shown; off-topic questions are refused.
 - **Three languages:** English, Croatian and Italian.
 
-<p align="center"><img src="docs/images/recording.png" width="49%"> <img src="docs/images/report.png" width="49%"></p>
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/prep.png" alt="Prep sheet"><br><b>1. Prep sheet.</b> Who, where, what else is happening, likely questions and sources.</td>
+    <td width="33%"><img src="docs/images/recording.png" alt="Interview room"><br><b>2. Interview room.</b> Answer by voice or by typing; the interviewer speaks.</td>
+    <td width="33%"><img src="docs/images/report.png" alt="Report card"><br><b>3. Report card.</b> Four criteria, your own words quoted, a tip with its source.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/scenario.png" alt="Custom scenario"><br><b>4. Any conversation.</b> Describe the situation, the person and your goal.</td>
+    <td><img src="docs/images/coach-en.png" alt="Ask the coach"><br><b>5. Ask the coach.</b> Answers only from the course slides and career guides.</td>
+    <td><img src="docs/images/phone.png" alt="On a phone"><br><b>6. On a phone.</b> The same practice works in mobile browsers.</td>
+  </tr>
+</table>
 <p align="center"><em>The interview room while answering by voice, and a report card that caught a claim missing from the CV.</em></p>
 
 ## 2. Results
@@ -52,9 +87,10 @@ Every main result is measured on test data that was committed before the test wa
 | Does it rank better answers higher? | **37 of 37** pairs of answers in the designed order | 91–100% |
 | Is it consistent? | **82%** of scores identical when the same answer is judged three times | 73–89% |
 | Is it fair to second-language speakers? | difference fluent minus second-language: **+0.17** on a 1 to 5 scale (judge v1: −0.02); no tip about grammar or fluency | −0.02 to +0.38, not decided |
-| Does meaning search find the right passage? | **97%** of 30 questions in three languages, against 43% for keyword search | 83–99% vs 27–61% |
+| Does semantic search find the right passage? | **97%** of 30 questions in three languages, against 43% for keyword search | 83–99% vs 27–61% |
 | Does the coach answer from a correct source? | **78 of 80** questions in three languages (23 of 80 before the last 52 passages) | 91–99% |
 | Does it refuse what it should not answer? | **15 of 15** off-topic questions refused | 80–100% |
+| Does the coach work on questions I did not write? | **6 of 6** held-out questions from three students answered from a right passage, **2 of 2** off-topic refused (after fixing a bug this test found) | 61–100% |
 | Do people find it useful? | 8 testers not involved in the project: usefulness **4.5**, ease of use **4.6** out of 5 | descriptive |
 
 The judge is more generous than the human raters (mean 3.03 against 2.68 and 2.44). This and the open fairness point are discussed in the documentation, section 5.15.
@@ -93,7 +129,7 @@ Three design decisions shape the code:
 
 The judge and the prep sheet of the four interview types search only the original interview topics, so the judge sees exactly the passages it was evaluated with; the coach and own scenarios use all of them.
 
-<p align="center"><img src="docs/images/coach-en.png" width="80%"></p>
+<p align="center"><img src="docs/images/coach-hr.png" width="80%"></p>
 
 ## 5. Run it yourself
 
