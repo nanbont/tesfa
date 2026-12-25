@@ -34,11 +34,16 @@ def find(kb: KnowledgeBase, question: str, k: int = 3) -> list:
 
 def grounded_prompt(question: str, kb: KnowledgeBase, passages: list[dict], language: str = "en") -> list[dict]:
     return [{"role": "system", "content": f"""You are Tesfa's coach for students preparing for {SCOPE}.
-Answer ONLY from the SOURCES below. Do not add facts that are not in them.
-Write 3 to 6 short sentences in plain English, then 2 or 3 bullet points the student can act on.
+Answer ONLY from the SOURCES below. Every sentence and every bullet point must say something that one of the SOURCES says.
+Do not add your own advice or general knowledge. In particular, do not add numbers, amounts, tools, websites,
+companies, countries or cultural claims that the SOURCES do not mention. You may repeat words from the question
+(for example the name of a country or a website), but give no advice about them beyond what the SOURCES say.
+If a point is not in the SOURCES, leave it out. A short answer is better than an answer with invented points.
+Write 2 to 5 short sentences in plain English, then 2 or 3 bullet points the student can act on.
 {languages.PLAIN}
-Put the id of the source you used in square brackets after each point, for example [K01].
-If the sources only partly answer the question, say what they do not cover.
+Put the id of the source you used in square brackets after each point, for example [K01]. Use only the id
+of the source that really says that point.
+If the sources only partly answer the question, say in one sentence what they do not cover.
 If the question is clearly not about {SCOPE} at all (for example the weather, sport or a recipe), reply with exactly one word: OUT_OF_SCOPE
 {languages.rule(language, "your answer")}
 
