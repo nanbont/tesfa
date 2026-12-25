@@ -64,3 +64,17 @@ def test_croatian_partner_is_told_to_use_croatian_forms():
     from tesfa.scenarios import load_interviews
     sc = dict(load_interviews()["hr_screening"], language="hr")
     assert "gdje not gde" in build_system_prompt(sc)
+
+
+def test_off_topic_question_that_matches_a_word_is_still_refused():
+    from tesfa.llm import ChatModel, ModelConfig
+    kb = KnowledgeBase.load()
+    m = ChatModel(ModelConfig("mock", "mock-model"), mock_replies=["OUT_OF_SCOPE"])
+    a = coach.answer("Who won the football world cup in the final negotiation round?", kb, m, "en")
+    assert a["mode"] == "out_of_scope" and a["passages"] == []
+
+
+def test_the_coach_says_it_has_nothing_in_the_chosen_language():
+    kb = KnowledgeBase.load()
+    a = coach.answer("xyzzy qwerty", kb, None, "it")
+    assert a["mode"] == "none" and a["text"] == "La mia guida per ora non ha niente su questo."

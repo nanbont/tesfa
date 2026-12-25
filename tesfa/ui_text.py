@@ -158,6 +158,39 @@ INTERVIEWS = {
 }
 
 
+# Notes shown when something cannot be done right now (also used on the start pages).
+for _lang, _texts in {
+    "en": {"busy": "The AI is busy right now. Nothing you wrote is lost. Please try again in a moment.",
+           "quota": "Tesfa has used up its free AI quota for now (too many requests). Nothing you wrote is lost. "
+                    "Please wait a minute and try again. If it keeps happening, the daily quota is used up and it resets tomorrow.",
+           "limit": "Tesfa has reached today's limit for the free online version. "
+                    "Please come back tomorrow, or run it on your own computer with your own key.",
+           "fb_fail": "The feedback could not be prepared right now. Your conversation is saved here. "
+                      "Please press the feedback button again in a moment.",
+           "no_voice_in": "Voice answers are not available right now. Type your answer below.",
+           "nothing_yet": "My guide has nothing on that yet."},
+    "hr": {"busy": "AI je trenutno zauzet. Ništa što si napisao nije izgubljeno. Pokušaj ponovno za trenutak.",
+           "quota": "Tesfa je zasad potrošila besplatnu AI kvotu (previše zahtjeva). Ništa što si napisao nije izgubljeno. "
+                    "Pričekaj minutu i pokušaj ponovno. Ako se to ponavlja, dnevna kvota je potrošena i obnavlja se sutra.",
+           "limit": "Tesfa je dosegla današnje ograničenje besplatne online verzije. "
+                    "Vrati se sutra ili je pokreni na svom računalu sa svojim ključem.",
+           "fb_fail": "Povratna informacija trenutno se ne može pripremiti. Tvoj razgovor je spremljen ovdje. "
+                      "Za trenutak ponovno pritisni gumb za povratnu informaciju.",
+           "no_voice_in": "Glasovni odgovori trenutno nisu dostupni. Upiši odgovor ispod.",
+           "nothing_yet": "Moj vodič zasad nema ništa o tome."},
+    "it": {"busy": "L'AI è occupata in questo momento. Niente di quello che hai scritto è perso. Riprova tra un momento.",
+           "quota": "Tesfa ha esaurito per ora la quota AI gratuita (troppe richieste). Niente di quello che hai scritto è perso. "
+                    "Aspetta un minuto e riprova. Se succede ancora, la quota giornaliera è esaurita e si rinnova domani.",
+           "limit": "Tesfa ha raggiunto il limite di oggi della versione online gratuita. "
+                    "Torna domani, oppure avviala sul tuo computer con la tua chiave.",
+           "fb_fail": "Il feedback non può essere preparato in questo momento. La tua conversazione è salvata qui. "
+                      "Premi di nuovo il pulsante del feedback tra un momento.",
+           "no_voice_in": "Le risposte vocali non sono disponibili in questo momento. Scrivi la risposta qui sotto.",
+           "nothing_yet": "La mia guida per ora non ha niente su questo."},
+}.items():
+    TEXT[_lang].update(_texts)
+
+
 def t(lang: str | None, key: str, **values) -> str:
     """A screen text in the conversation's language, with its {placeholders} filled in."""
     text = TEXT.get(lang or "en", {}).get(key) or TEXT["en"].get(key, "")

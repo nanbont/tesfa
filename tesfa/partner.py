@@ -144,7 +144,8 @@ class Partner:
         if self.finished:
             raise RuntimeError("The conversation has already ended.")
         self.messages.append({"role": "user", "content": text})
-        left = len(self.scenario["questions"]) + MAX_FOLLOW_UPS - self.answers_given()
+        follow_ups = MAX_FOLLOW_UPS if self.scenario.get("follow_ups", True) else 0
+        left = len(self.scenario["questions"]) + follow_ups - self.answers_given()
         closing = left <= 0
         # A short note before every reply, so the partner knows how many questions are left and
         # does not spend them on follow-ups before every main point is asked. It is removed afterwards.
