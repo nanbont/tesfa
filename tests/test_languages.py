@@ -78,3 +78,10 @@ def test_the_coach_says_it_has_nothing_in_the_chosen_language():
     kb = KnowledgeBase.load()
     a = coach.answer("xyzzy qwerty", kb, None, "it")
     assert a["mode"] == "none" and a["text"] == "La mia guida per ora non ha niente su questo."
+
+
+def test_the_coach_is_told_not_to_add_points_that_are_not_in_the_sources():
+    kb = KnowledgeBase.load()
+    passages = [h.passage for h in coach.find(kb, "technical coding interview")]
+    prompt = coach.grounded_prompt("How do I prepare for a coding interview on LeetCode?", kb, passages, "en")[0]["content"]
+    assert "do not add numbers" in prompt and "leave it out" in prompt and "really says that point" in prompt
