@@ -23,13 +23,13 @@ with feedback that quotes your own words and names its source.
 
 <table>
   <tr>
-    <td align="center" width="33%"><b>፩ · Prepare</b><br><sub>A prep sheet from your CV and the job ad</sub><br><br><img src="docs/images/prep.png" alt="Prep sheet"></td>
-    <td align="center" width="33%"><b>፪ · Practise</b><br><sub>Speak with the interviewer, or anyone you need to talk to</sub><br><br><img src="docs/images/recording.png" alt="Interview room"></td>
-    <td align="center" width="33%"><b>፫ · Get feedback</b><br><sub>Your own words quoted, every tip with its source</sub><br><br><img src="docs/images/report.png" alt="Report card"></td>
+    <td align="center" width="33%"><b>፩ · 📝 Prepare</b><br><sub>A prep sheet from your CV and the job ad</sub><br><br><img src="docs/images/prep.png" alt="Prep sheet"></td>
+    <td align="center" width="33%"><b>፪ · 🎤 Practise</b><br><sub>Speak with the interviewer, or anyone you need to talk to</sub><br><br><img src="docs/images/recording.png" alt="Interview room"></td>
+    <td align="center" width="33%"><b>፫ · 📋 Get feedback</b><br><sub>Your own words quoted, every tip with its source</sub><br><br><img src="docs/images/report.png" alt="Report card"></td>
   </tr>
 </table>
 
-**0.90 · 0.84** judge agreement with two human raters &nbsp;│&nbsp; **98%** coach answers from a correct source &nbsp;│&nbsp; **6/6** held-out questions &nbsp;│&nbsp; **4.5/5** usefulness from 8 testers
+🧑‍⚖️ **0.90 · 0.84** judge agreement with two human raters &nbsp;│&nbsp; ✅ **98%** coach answers from a correct source &nbsp;│&nbsp; 🎯 **6/6** held-out questions &nbsp;│&nbsp; ⭐ **4.5/5** usefulness from 8 testers
 
 <sub>Every number has its test data and a 95% interval in <a href="#results">Results</a>, including the less good ones.</sub>
 
@@ -39,16 +39,16 @@ with feedback that quotes your own words and names its source.
 
 ## Contents
 
-፩ · [Why I built this](#why)  
-፪ · [Try these](#try)  
-፫ · [What Tesfa does](#what)  
-፬ · [Results](#results)  
-፭ · [How it works](#how)  
-፮ · [The knowledge base](#kb)  
-፯ · [Run it yourself](#run)  
-፰ · [Reproduce the results](#reproduce)  
-፱ · [Project structure](#structure)  
-፲ · [Limitations](#limits)  
+፩ · 💡 [Why I built this](#why)  
+፪ · 💬 [Try these](#try)  
+፫ · ✨ [What Tesfa does](#what)  
+፬ · 📊 [Results](#results)  
+፭ · ⚙️ [How it works](#how)  
+፮ · 📚 [The knowledge base](#kb)  
+፯ · 🚀 [Run it yourself](#run)  
+፰ · 🔁 [Reproduce the results](#reproduce)  
+፱ · 🗂️ [Project structure](#structure)  
+፲ · ⚠️ [Limitations](#limits)  
 
 <sub>The numbers are Ge'ez numerals (፩ = 1, ፲ = 10), from the same script as Tesfa's name.</sub>
 
@@ -56,7 +56,7 @@ with feedback that quotes your own words and names its source.
 
 <a id="why"></a>
 
-## ፩ · Why I built this
+## ፩ · 💡 Why I built this
 
 During my Erasmus semester in Rijeka I applied for internships and had several interviews, one of them with an AI interviewer. The hard part was not knowing what to say. It was saying it well, in English, my second language, without a chance to practise the same situation first.
 
@@ -64,33 +64,33 @@ Our course teaches the rules of a good interview. Tesfa lets you **practise them
 
 | | |
 |---|---|
-| **Users** | Students and junior candidates preparing for an interview or a difficult conversation at work |
-| **Practice** | Four interview types from your CV and the job ad, or any situation you describe |
-| **Knowledge** | 103 passages written by hand from the course slides and official career guides |
-| **Feedback** | A separate AI judge, tested against two human raters |
-| **Languages** | English, Croatian and Italian, by voice or by typing |
+| 🎯 **Users** | Students and junior candidates preparing for an interview or a difficult conversation at work |
+| 🗣️ **Practice** | Four interview types from your CV and the job ad, or any situation you describe |
+| 📚 **Knowledge** | 103 passages written by hand from the course slides and official career guides |
+| 🧑‍⚖️ **Feedback** | A separate AI judge, tested against two human raters |
+| 🌍 **Languages** | English, Croatian and Italian, by voice or by typing |
 
 ---
 
 <a id="try"></a>
 
-## ፪ · Try these
+## ፪ · 💬 Try these
 
 Open the [live app](https://tesfa-interview.streamlit.app) and try:
 
 | | What to do | What Tesfa does |
 |---|---|---|
-| | **Prepare for an interview** → *Fill in the example* → HR screening → answer by voice | A prep sheet for the example CV and job ad, a spoken interview, then a report card that quotes your words and names the source of each tip |
-| Conversation | **Practise any conversation** → "Share the cost of a coffee maker with my roommate" | Tesfa plays the roommate and stays in that role; the report card follows your goal |
-| Coach | **Ask the coach** → "What is a BATNA?" | An answer from the negotiation slides of the course, with the passages and slide numbers |
-| Coach, HR | **Ask the coach** in Croatian → "Kako napisati molbu za posao?" | A Croatian answer from the course slides on business messages |
-| Off-topic | **Ask the coach** → "How do I make tiramisu?" | Refused politely, with the five areas Tesfa can help with |
+| 🎤 | **Prepare for an interview** → *Fill in the example* → HR screening → answer by voice | A prep sheet for the example CV and job ad, a spoken interview, then a report card that quotes your words and names the source of each tip |
+| 🤝 | **Practise any conversation** → "Share the cost of a coffee maker with my roommate" | Tesfa plays the roommate and stays in that role; the report card follows your goal |
+| ✅ | **Ask the coach** → "What is a BATNA?" | An answer from the negotiation slides of the course, with the passages and slide numbers |
+| 🇭🇷 | **Ask the coach** in Croatian → "Kako napisati molbu za posao?" | A Croatian answer from the course slides on business messages |
+| 🙅 | **Ask the coach** → "How do I make tiramisu?" | Refused politely, with the five areas Tesfa can help with |
 
 ---
 
 <a id="what"></a>
 
-## ፫ · What Tesfa does
+## ፫ · ✨ What Tesfa does
 
 Besides the three steps at the top, you can practise any conversation, ask the coach, and use Tesfa on a phone.
 
@@ -110,7 +110,7 @@ Besides the three steps at the top, you can practise any conversation, ask the c
 
 <a id="results"></a>
 
-## ፬ · Results
+## ፬ · 📊 Results
 
 Every main result is measured on test data committed before the test was run. The test sets, the human ratings, every judge call and the tables are in [`evaluation/`](evaluation).
 
@@ -132,18 +132,18 @@ Every main result is measured on test data committed before the test was run. Th
 
 <a id="how"></a>
 
-## ፭ · How it works
+## ፭ · ⚙️ How it works
 
 <p align="center"><img src="docs/images/diagram-mods.png" width="90%"></p>
 <p align="center"><sub>Only <code>app.py</code> talks to the user. Every model call goes through <code>llm.py</code>, and every passage through the search in <code>knowledge.py</code>.</sub></p>
 
 | Role | Model or service |
 |---|---|
-| The interviewer or other person | Qwen3-30B on Nebius Token Factory |
-| The judge | DeepSeek V4.1 on Nebius, temperature 0, a different model family from the interviewer |
-| Speech to text | Whisper on Groq, with words from the CV and the job ad as hints |
-| The interviewer's voice | Microsoft neural voices through edge-tts; Gemini, gTTS and the browser as backups |
-| Semantic search | Gemini embeddings in ChromaDB; BM25 keyword search fills the remaining places |
+| 🗣️ The interviewer or other person | Qwen3-30B on Nebius Token Factory |
+| 🧑‍⚖️ The judge | DeepSeek V4.1 on Nebius, temperature 0, a different model family from the interviewer |
+| 🎤 Speech to text | Whisper on Groq, with words from the CV and the job ad as hints |
+| 🔊 The interviewer's voice | Microsoft neural voices through edge-tts; Gemini, gTTS and the browser as backups |
+| 🔎 Semantic search | Gemini embeddings in ChromaDB; BM25 keyword search fills the remaining places |
 
 **Three design decisions**
 
@@ -155,18 +155,18 @@ Every main result is measured on test data committed before the test was run. Th
 
 <a id="kb"></a>
 
-## ፮ · The knowledge base
+## ፮ · 📚 The knowledge base
 
 [`knowledge/kb.json`](knowledge/kb.json) holds **103 passages written by hand from 30 sources**. Each passage keeps one idea, its exact place in the source (for example *slides 24 to 27*), a label (*general rule* or *depends on context*), keywords in three languages, and the rubric criteria it supports.
 
 | Sources | Passages |
 |---|---|
-| The slides and material of this course (10 sources) | 53 |
-| MIT Career Advising (9 guides) | 19 |
-| EURES and Europass (5 guides) | 16 |
-| UK National Careers Service (3 guides) | 9 |
-| Purdue OWL and the University of Oxford | 4 |
-| My critical review for this course | 2 |
+| 🎓 The slides and material of this course (10 sources) | 53 |
+| 🏛️ MIT Career Advising (9 guides) | 19 |
+| 🇪🇺 EURES and Europass (5 guides) | 16 |
+| 🇬🇧 UK National Careers Service (3 guides) | 9 |
+| 📖 Purdue OWL and the University of Oxford | 4 |
+| ✍️ My critical review for this course | 2 |
 
 The judge sees only the original interview topics, exactly the passages it was evaluated with; the coach and custom scenarios use all of them.
 
@@ -176,7 +176,7 @@ The judge sees only the original interview topics, exactly the passages it was e
 
 <a id="run"></a>
 
-## ፯ · Run it yourself
+## ፯ · 🚀 Run it yourself
 
 ```bash
 git clone https://github.com/nanbont/tesfa.git
@@ -192,7 +192,7 @@ Without keys, Tesfa starts in **demo mode** with scripted English replies, so th
 
 <a id="reproduce"></a>
 
-## ፰ · Reproduce the results
+## ፰ · 🔁 Reproduce the results
 
 ```bash
 python -m pytest                       # 138 tests, no key
@@ -207,7 +207,7 @@ python evaluation/run_judge.py         # judge the frozen test set again, needs 
 
 <a id="structure"></a>
 
-## ፱ · Project structure
+## ፱ · 🗂️ Project structure
 
 | Path | Content |
 |---|---|
@@ -227,7 +227,7 @@ python evaluation/run_judge.py         # judge the frozen test set again, needs 
 
 <a id="limits"></a>
 
-## ፲ · Limitations
+## ፲ · ⚠️ Limitations
 
 - The judge scores higher than the human raters, and the fairness test of its final version is too small to rule out a small advantage for fluent answers.
 - The test answers and most questions were written by me, the two raters are not recruiters, and the eight testers come from my own network, so the results are descriptive.
