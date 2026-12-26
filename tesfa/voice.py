@@ -8,10 +8,10 @@ path as every other model call.
 
 Text to speech: each partner has their own voice (for example Marco sounds
 male, Ana female), in the language of the conversation. Microsoft's neural
-voices (through edge-tts) are used first. If they fail and an Azure Speech key is set,
-the same voices come from Azure Speech, the official Microsoft service, so the partner
-keeps the same voice. Then Gemini's speech model, then gTTS. If no voice fits, the
-visitor's browser speaks.
+voices come first: from Azure Speech, the official service, when a key is set, and
+otherwise (or if Azure fails) from the free edge-tts service, so the partner keeps the
+same voice. Then Gemini's speech model, then gTTS. If no voice fits, the visitor's
+browser speaks.
 """
 
 import asyncio
@@ -263,7 +263,7 @@ def azure_ready() -> bool:
     return bool(os.getenv("AZURE_SPEECH_KEY") and os.getenv("AZURE_SPEECH_REGION"))
 
 
-def speak_azure(text: str, voice: str, timeout: float = 8.0) -> tuple[bytes, float]:
+def speak_azure(text: str, voice: str, timeout: float = 6.0) -> tuple[bytes, float]:
     """The same Microsoft neural voice through Azure Speech (official service, free plan: 0.5 M characters a month)."""
     region = os.environ["AZURE_SPEECH_REGION"].strip()
     ssml = (f"<speak version='1.0' xml:lang='{voice[:5]}'><voice name='{voice}'>"
@@ -287,23 +287,26 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en",
                 any_voice: bool = False) -> tuple[bytes, str, float | None]:
     """The partner's reply as speech and its length in seconds (None if unknown).
 
-    The neural voice is tried first. It needs no key and the same voice plays in every browser.
+    With an Azure Speech key, the official Microsoft service speaks first: it is fast and reliable,
+    and the free plan covers far more than the app needs. The same neural voice through the free
+    edge-tts service is the backup, so the partner keeps the same voice either way. Without a key,
+    edge-tts is tried twice.
     any_voice: on phones the browser's own voice is often silent, so a backup voice of the other
     gender is better than no voice at all.
     """
     name = edge_voice(partner, lang)
     tries = []
-    if os.getenv("EDGE_TTS", "on") == "on":
-        tries.append(("Neural voice attempt 1", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
     if azure_ready():
         tries.append(("Azure voice", lambda: speak_azure(text, name)))
+    if os.getenv("EDGE_TTS", "on") == "on":
+        tries.append(("Neural voice attempt 1", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
     if os.getenv("EDGE_TTS", "on") == "on":
         # A stuck connection usually works at once on a second try, so the partner keeps the same voice
         # for the whole conversation instead of switching to a backup.
         tries.append(("Neural voice attempt 2", lambda: speak_edge(text, name, timeout=edge_timeout(text, second=True))))
     failed = 0
     for label, attempt in tries:
-        if failed and label.startswith("Neural voice"):
+        if failed and label == "Neural voice attempt 2":
             # The service closes the connection when it is busy (rate limiting). Trying again at once
             # hits the same block, so the second try waits a moment (short, so the reply is not sluggish).
             time.sleep(RETRY_PAUSE)

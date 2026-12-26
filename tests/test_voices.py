@@ -267,3 +267,23 @@ def test_an_english_answer_in_other_letters_is_not_sent():
     assert voice.looks_garbled("Yes, one time, herr, Thú learn SQL, Thú rætti hverju for reminder sin lón?", "en")
     assert not voice.looks_garbled("I cleaned data for Primorje-Gorski Kotar County in a café.", "en")
     assert not voice.looks_garbled("Radio sam na recepciji u Opatiji, gdje sam čekirao goste.", "hr")
+
+
+def test_azure_speaks_first_when_a_key_is_set(monkeypatch):
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "k")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "germanywestcentral")
+    edge_calls = []
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: edge_calls.append(1))
+    monkeypatch.setattr(voice, "speak_azure", lambda text, v: (b"mp3", 2.0))
+    assert voice.speak_timed("Hello", {"gender": "male"}) == (b"mp3", "audio/mpeg", 2.0)
+    assert not edge_calls  # the free service is only the backup
+
+
+def test_free_neural_voice_is_the_backup_when_azure_fails(monkeypatch):
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "k")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "germanywestcentral")
+    monkeypatch.setattr(voice, "speak_azure", lambda text, v: (_ for _ in ()).throw(TimeoutError()))
+    used = []
+    monkeypatch.setattr(voice, "speak_edge", lambda text, v, timeout=5.0: (used.append(v), (b"mp3", 2.0))[1])
+    assert voice.speak_timed("Hello", {"gender": "male"}, "it")[0] == b"mp3"
+    assert used == ["it-IT-DiegoNeural"]
