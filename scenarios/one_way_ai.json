@@ -3,7 +3,7 @@
   "kind": "interview",
   "title": "One-way AI interview",
   "tag": "AI interviewer",
-  "minutes": "4–10",
+  "minutes": "5–10",
   "description": "No human on the other side and no reactions. Each question comes once, and you answer it in one go.",
   "partner": {
     "name": "Screening system",
@@ -18,6 +18,7 @@
     "Please introduce yourself and summarise your most relevant experience for this role.",
     "Describe a project you are proud of and your role in it.",
     "Tell us about a time you had to solve a difficult problem.",
+    "Tell us about a time you worked in a team.",
     "Why should we choose you for this position?"
   ],
   "rubric": [
@@ -65,12 +66,14 @@
       "Molimo predstavite se i ukratko opišite svoje najvažnije iskustvo za ovu poziciju.",
       "Opišite projekt koji smatrate važnim i svoju ulogu u njemu.",
       "Opišite situaciju u kojoj ste morali riješiti težak problem.",
+      "Opišite situaciju u kojoj ste radili u timu.",
       "Zašto bismo odabrali Vas za ovu poziciju?"
     ],
     "it": [
       "Si presenti e riassuma l'esperienza più rilevante per questo ruolo.",
       "Descriva un progetto che considera importante e il suo ruolo nel progetto.",
       "Ci parli di una volta in cui ha dovuto risolvere un problema difficile.",
+      "Ci parli di una volta in cui ha lavorato in squadra.",
       "Perché dovremmo scegliere Lei per questa posizione?"
     ]
   }
