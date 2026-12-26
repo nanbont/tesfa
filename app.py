@@ -537,7 +537,7 @@ def start_practice():
         partner = Partner(s, model(PARTNER_CFG, demo.partner_replies(s)))
         partner.start()
         go("practice", partner=partner, spoken=0, last_audio=None, pending=None, started=time.time(),
-           mic_round=0, answer_secs={})
+           mic_round=0, answer_secs={}, rec_pending=None)
     safely(begin)
 
 
@@ -705,13 +705,24 @@ def answer_box():
     if s.get("answer_seconds"):
         answer_timer(len(turns), int(s["answer_seconds"]), L)
     if VOICE_IN:
-        rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}", lang=languages.get(s.get("language"))["speech"],
+        key = f"rec_{len(turns)}_{st.session_state.mic_round}"
+        rec = record(key=key, lang=languages.get(s.get("language"))["speech"],
                      words={"hint": t(L, "press_to_answer"), "blocked": t(L, "mic_blocked")})
+        # The recorder hands over a recording only once. If the run is interrupted while it is being
+        # written down (a dropped connection, a second click), it would be lost and the room would wait
+        # forever. So it is kept in the session until it has been sent, and the next run picks it up.
+        kept = st.session_state.get("rec_pending")
+        if rec:
+            kept = st.session_state.rec_pending = {"key": key, "rec": rec}
+        elif kept and kept.get("key") == key:
+            rec = kept["rec"]
         if rec:
             wav, secs, heard = rec
             # With Whisper, the server writes every answer down, the same way in every browser.
             # Without it, the browser's own words are used when they look complete.
-            if not voice.whisper_ready() and browser_words_complete(heard, secs):
+            if "text" in kept:
+                ok, text = kept["text"]  # written down already, before an interrupted run
+            elif not voice.whisper_ready() and browser_words_complete(heard, secs):
                 ok, text = True, heard
                 log.info("voice in (%.1f s of audio) written by the browser", secs)
             else:
@@ -726,11 +737,13 @@ def answer_box():
                     ok, text = True, ""
                 if not (ok and text) and len(heard.split()) >= 2:
                     ok, text = True, heard  # the model failed, but the browser heard something: use it
+                kept["text"] = (ok, text)
             if ok and text:
                 answer = text
             else:
                 if ok:
                     st.session_state.notice = t(L, "no_words")
+                st.session_state.rec_pending = None
                 st.session_state.mic_round += 1
                 st.rerun()
     else:
@@ -744,6 +757,9 @@ def answer_box():
     if typed and not answer:
         answer = typed
     if answer:
+        # Kept as "not sent yet" until the partner has replied, so an interrupted run shows "send again"
+        # instead of losing the answer. The recording itself is no longer needed.
+        st.session_state.update(pending=answer, rec_pending=None)
         with st.spinner(t(L, "thinking", name=name)):
             ok, _ = safely(partner.answer, answer)
         if ok:
