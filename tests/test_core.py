@@ -264,3 +264,26 @@ def test_the_prep_sheet_and_the_partner_are_told_not_to_invent_facts():
     prep = prep_prompt(s, "")
     assert "ONLY facts that are written in the CV" in prep and "(add your own example)" in prep
     assert "do not invent numbers or facts" in system_prompt(s)
+
+
+def test_the_one_way_interview_asks_every_question_and_never_a_follow_up():
+    from tesfa.partner import Partner
+    from tesfa.scenarios import load_interviews, with_context
+
+    class FollowsUp:
+        """A model that keeps asking a follow-up instead of the next question."""
+        def chat(self, messages):
+            if any("one-way interview" in m["content"] for m in messages if m["role"] == "system"):
+                return "Interesting. Can you tell me more about the tools you used?"
+            if any("close the conversation" in m["content"].lower() for m in messages if m["role"] == "system"):
+                return "Thank you for your answers. [END]"
+            return "Hello. Please introduce yourself and summarise your most relevant experience for this role."
+
+    s = with_context(load_interviews()["one_way_ai"], "cv", "ad")
+    p = Partner(s, FollowsUp())
+    asked = [p.start()]
+    for _ in range(len(s["questions"])):
+        asked.append(p.answer("My answer."))
+    for q in s["questions"][1:]:
+        assert any(q in line for line in asked)
+    assert p.finished and "tell me more" not in " ".join(asked).lower()
