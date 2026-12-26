@@ -12,6 +12,22 @@ CLOSE_NOTE = (f"(Note from the system, not from the user: time is up. Do not ask
               f"Thank the user and close the conversation in one sentence, then write {END_TOKEN}.)")
 
 
+ORDINALS = {
+    "en": ["First question", "Second question", "Third question", "Fourth question", "Fifth question", "Sixth question"],
+    "hr": ["Prvo pitanje", "Drugo pitanje", "Treće pitanje", "Četvrto pitanje", "Peto pitanje", "Šesto pitanje"],
+    "it": ["Prima domanda", "Seconda domanda", "Terza domanda", "Quarta domanda", "Quinta domanda", "Sesta domanda"],
+}
+LAST_QUESTION = {"en": "Last question", "hr": "Zadnje pitanje", "it": "Ultima domanda"}
+
+
+def question_label(k: int, n: int, lang: str = "en") -> str:
+    """How a one-way interview introduces question k (0-based) of n, the way it is said aloud."""
+    if k == n - 1 and n > 1:
+        return LAST_QUESTION.get(lang, LAST_QUESTION["en"])
+    words = ORDINALS.get(lang, ORDINALS["en"])
+    return words[k] if k < len(words) else f"{k + 1}."
+
+
 def build_system_prompt(scenario: dict) -> str:
     p = scenario["partner"]
     points = "\n".join(f"{i}. {q}" for i, q in enumerate(scenario["questions"], 1))
@@ -134,9 +150,10 @@ class Partner:
                        "and let them say why they came. Do not raise their topic yourself.)")
         elif not self.scenario.get("follow_ups", True):
             n = len(self.scenario["questions"])
+            label = question_label(0, n, self.scenario.get("language", "en"))
             opening = (f"(The user has joined. This is a one-way interview with {n} questions. Greet them in one short "
-                       f"sentence, say that there are {n} questions, and ask question 1 of {n}: "
-                       f"\"{self.scenario['questions'][0]}\")")
+                       f"sentence, say that there are {n} questions, then say \"{label}:\" followed by exactly this "
+                       f"question: \"{self.scenario['questions'][0]}\")")
         else:
             opening = "(The user has joined. Greet them briefly and start.)"
         self.messages.append({"role": "user", "content": opening})
@@ -161,8 +178,8 @@ class Partner:
             k, n = self.answers_given(), len(self.scenario["questions"])
             nxt = self.scenario["questions"][k]
             note = ("(Note from the system, not from the user: this is a one-way interview. Do not react to the answer "
-                    f"and do not thank the user. Say only \"Question {k + 1} of {n}:\" (in the language of the "
-                    f"conversation) followed by exactly this question: \"{nxt}\")")
+                    f"and do not thank the user. Say only \"{question_label(k, n, self.scenario.get('language', 'en'))}:\" "
+                    f"followed by exactly this question, in the language of the conversation: \"{nxt}\")")
         else:
             note = None
         note = note or (CLOSE_NOTE if closing else (
@@ -183,7 +200,7 @@ class Partner:
             nxt = self.scenario["questions"][self.answers_given()]
             if difflib.SequenceMatcher(None, _last_sentence(reply), _last_sentence(nxt)).ratio() < 0.6:
                 # The model asked something else (for example a follow-up): use the next question as written.
-                reply = f"Question {self.answers_given() + 1} of {len(self.scenario['questions'])}: {nxt}"
+                reply = f"{question_label(self.answers_given(), len(self.scenario['questions']))}: {nxt}"
                 self.messages[-1]["content"] = reply
         if closing:
             if not self.finished:

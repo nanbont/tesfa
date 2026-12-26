@@ -287,3 +287,9 @@ def test_the_one_way_interview_asks_every_question_and_never_a_follow_up():
     for q in s["questions"][1:]:
         assert any(q in line for line in asked)
     assert p.finished and "tell me more" not in " ".join(asked).lower()
+
+
+def test_one_way_questions_are_introduced_as_spoken_words():
+    from tesfa.partner import question_label
+    assert [question_label(k, 4) for k in range(4)] == ["First question", "Second question", "Third question", "Last question"]
+    assert question_label(1, 4, "hr") == "Drugo pitanje" and question_label(3, 4, "it") == "Ultima domanda"
