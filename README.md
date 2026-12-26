@@ -203,6 +203,8 @@ python evaluation/retrieval.py         # the retrieval test, needs a Gemini key
 python evaluation/run_judge.py         # judge the frozen test set again, needs a Nebius key
 ```
 
+The eight outside testers answered an anonymous [feedback form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform); their answers are summarised in section 5.15.10 of the documentation.
+
 ---
 
 <a id="structure"></a>
