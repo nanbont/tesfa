@@ -293,3 +293,19 @@ def test_one_way_questions_are_introduced_as_spoken_words():
     from tesfa.partner import question_label
     assert [question_label(k, 4) for k in range(4)] == ["First question", "Second question", "Third question", "Last question"]
     assert question_label(1, 4, "hr") == "Drugo pitanje" and question_label(3, 4, "it") == "Ultima domanda"
+
+
+def test_the_other_person_is_not_told_how_the_user_feels():
+    from tesfa.llm import ChatModel, ModelConfig
+    from tesfa.scenarios import build_custom
+    seen = []
+
+    class Spy(ChatModel):
+        def chat(self, messages, **kw):
+            seen.append(messages[0]["content"])
+            return super().chat(messages, **kw)
+    reply = ('{"title": "Coffee maker", "partner": {"name": "Alex", "gender": "male", "role": "roommate", "mood": "calm"},'
+             ' "user_role": "roommate", "questions": ["Hey, what is up?", "How much is it?", "Who cleans it?", "Deal?"]}')
+    build_custom("Coffee maker cost", "my roommate Alex", "split it equally", "a bit worried",
+                 Spy(ModelConfig("mock", "mock-model"), mock_replies=[reply]))
+    assert "never let them mention or guess it" in seen[0]

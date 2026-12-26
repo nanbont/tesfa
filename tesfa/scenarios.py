@@ -61,6 +61,8 @@ The user's goal: {goal}
 How the user feels about it: {feeling or "not said"}
 
 An AI will play THE OTHER PERSON, not the user. The user starts the topic and wants the goal above.
+The user's feeling is private: the other person does not know it, so never let them mention or guess it
+("you seem worried", "you seemed to have something on your mind"). Use it only to choose a fair level of difficulty.
 {languages.rule(language, "the title, the role, the mood, the user_role and the questions")}
 
 Return ONLY JSON:
