@@ -400,15 +400,18 @@ def page_home():
     st.markdown(f"<div class='t-foot'>{esc(U('foot'))}</div>", unsafe_allow_html=True)
 
 
-def progress_strip(lang: str | None = None):
-    """Attempts in this browser session: a small bar chart of average scores."""
-    hist = st.session_state.get("history", [])
+def progress_strip(lang: str | None = None, title: str | None = None):
+    """Attempts in this browser session: a small bar chart of average scores.
+    On a report card only the attempts of the same practice are shown, because each interview
+    type has its own rubric and their scores should not be compared with each other."""
+    hist = [h for h in st.session_state.get("history", []) if title is None or h["title"] == title]
     if not hist:
         return
     st.write("")
     bars = "".join(f"<div class='{'last' if i == len(hist) - 1 else ''}' style='height:{h['avg'] / 5 * 100:.0f}%'>"
                    f"<span>{h['avg']:.1f}</span></div>" for i, h in enumerate(hist[-8:]))
-    st.markdown(f"<div class='t-card'><div class='t-eyebrow'>{t(lang, 'progress')}</div>"
+    eyebrow = t(lang, 'progress') + (f" · {esc(shown({**st.session_state.scenario, 'language': lang})[0])}" if title else "")
+    st.markdown(f"<div class='t-card'><div class='t-eyebrow'>{eyebrow}</div>"
                 f"<p style='margin-top:4px'>{t(lang, 'rounds', n=len(hist), s='s' if len(hist) > 1 else '')}</p>"
                 f"<div class='t-mini' style='margin-top:26px'>{bars}</div></div>", unsafe_allow_html=True)
 
@@ -798,7 +801,7 @@ def page_feedback():
     c1.button(t(L, "try_again"), type="primary", use_container_width=True, on_click=start_practice)
     c2.button(t(L, "back_prep"), use_container_width=True, on_click=go, args=("prep",))
     c3.button(t(L, "new_practice"), use_container_width=True, on_click=go, args=("home",))
-    progress_strip(L)
+    progress_strip(L, s["title"])
 
 
 def coach_area_cards():

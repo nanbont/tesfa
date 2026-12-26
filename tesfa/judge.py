@@ -89,7 +89,7 @@ Return ONLY JSON:
 {{"scores": [{{"criterion": "<rubric id>", "score": <1-5>, "quote": "<words copied exactly from a USER turn>",
               "label": "general_rule" or "depends_on_context", "tip": "<one concrete, short improvement>",
               "source": "<id of the coaching source the tip is based on, or empty>"}}],
-  "phrases": ["<up to 3 short phrases the user could say next time>"]}}
+  "phrases": ["<up to 3 short phrases the user could say next time, built only from facts the user said or that are in the CV; add no new results or actions>"]}}
 
 - One entry per rubric id. "quote" must be copied word for word from the user.
 - {languages.rule(scenario.get("language"), "the tips and the phrases") or "Write the tips and phrases in English."} Quotes stay exactly as the user said them.
