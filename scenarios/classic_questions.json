@@ -25,25 +25,59 @@
       "id": "goal_of_question",
       "name": "Meets the goal of the question",
       "description": "1: misses what the question checks (for example 'I am a perfectionist' as a weakness). 3: answers the words of the question but not what it checks. 5: clearly answers what the question checks: goals, handling something big, initiative that was carried out, an honest weakness, what the company gains.",
-      "sources": ["K08", "K09", "K10", "K11", "K12"]
+      "sources": [
+        "K08",
+        "K09",
+        "K10",
+        "K11",
+        "K12"
+      ]
     },
     {
       "id": "specific_details",
       "name": "Specific details",
       "description": "1: only general claims ('I am creative'). 3: one specific detail (a name, tool, number or concrete action). 5: several specific details that make the answer checkable.",
-      "sources": ["K09", "K29", "K50"]
+      "sources": [
+        "K09",
+        "K29",
+        "K50"
+      ]
     },
     {
       "id": "differentiation",
       "name": "Shows what makes you different",
       "description": "1: nothing that sets you apart from other candidates. 3: one reason, without evidence. 5: clear reasons, each supported by evidence from your experience.",
-      "sources": ["K05", "K12", "K29"]
+      "sources": [
+        "K05",
+        "K12",
+        "K29"
+      ]
     },
     {
       "id": "honest_framing",
       "name": "Honest and constructive",
       "description": "1: clichés, or claims that sound untrue or contradict the CV. 3: honest but not framed toward growth. 5: honest and believable, weaknesses and goals framed as growth.",
-      "sources": ["K11", "K20", "K61"]
+      "sources": [
+        "K11",
+        "K20",
+        "K61"
+      ]
     }
-  ]
+  ],
+  "questions_local": {
+    "hr": [
+      "Gdje se vidite za pet godina?",
+      "Recite mi nešto o postignuću na koje ste ponosni.",
+      "Opišite situaciju u kojoj ste morali razmišljati izvan okvira.",
+      "Što bi Vaš bivši šef ili nastavnik rekao da Vam je slabost?",
+      "Zašto bismo odabrali baš Vas, a ne druge kandidate?"
+    ],
+    "it": [
+      "Dove si vede tra cinque anni?",
+      "Mi parli di un risultato che considera importante.",
+      "Mi parli di una volta in cui ha dovuto pensare fuori dagli schemi.",
+      "Che cosa direbbe un suo ex responsabile o insegnante sul suo punto debole?",
+      "Perché dovremmo scegliere Lei e non gli altri candidati?"
+    ]
+  }
 }

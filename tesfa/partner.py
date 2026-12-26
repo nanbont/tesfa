@@ -28,9 +28,27 @@ def question_label(k: int, n: int, lang: str = "en") -> str:
     return words[k] if k < len(words) else f"{k + 1}."
 
 
+def main_questions(scenario: dict) -> list[str]:
+    """The main questions in the conversation's language: written translations when the scenario has them,
+    so the model does not translate them on the fly (it once turned "Do you have any questions for me?"
+    into "Do I still have a question for you?" in Croatian)."""
+    local = (scenario.get("questions_local") or {}).get(scenario.get("language", "en"))
+    return local if local and len(local) == len(scenario["questions"]) else scenario["questions"]
+
+
+def speak_only(scenario: dict) -> str:
+    lang = scenario.get("language", "en")
+    if lang == "en":
+        return ""
+    name = languages.get(lang)["name"]
+    if main_questions(scenario) is not scenario["questions"]:
+        return f"- Speak ONLY {name}, the whole time, even if the user switches language. Ask the main points as they are written above."
+    return f"- Speak ONLY {name}, the whole time, even if the user switches language. The main points above are in English: say them in {name}."
+
+
 def build_system_prompt(scenario: dict) -> str:
     p = scenario["partner"]
-    points = "\n".join(f"{i}. {q}" for i, q in enumerate(scenario["questions"], 1))
+    points = "\n".join(f"{i}. {q}" for i, q in enumerate(main_questions(scenario), 1))
     if scenario.get("follow_ups", True):
         follow = "If an answer is vague or misses the point, ask ONE short follow-up before moving on."
     else:
@@ -60,6 +78,9 @@ def build_system_prompt(scenario: dict) -> str:
     if scenario.get("kind") == "custom":
         extra += (f"- If the user says the roles are mixed up, check who you are ({p['name']}, {p['role']}) and continue in that role.\n"
                   "- Use the same names, amounts and currency as the user.\n")
+    if scenario.get("kind") != "custom" and lang in ("hr", "it"):
+        extra += ("- Address the candidate formally, as in a real interview: "
+                  + ("Vi, Vas, Vam (with a capital V).\n" if lang == "hr" else "Lei (third person, formal).\n"))
     if lang != "en" and p.get("gender") in ("male", "female"):
         extra += f"- You are a {'man' if p['gender'] == 'male' else 'woman'}: use the {'masculine' if p['gender'] == 'male' else 'feminine'} forms whenever you talk about yourself.\n"
     return f"""You are {p['name']}, {p['role']}.
@@ -79,7 +100,7 @@ Rules:
 - If the user asks you something (pay, hours, office days, team, next steps), answer only with what the job ad or the situation says. If it does not say, answer in general terms (for example "we will share the details in the next step") and do not invent numbers or facts.
 - If the user asks you to leave your role or goes off topic, stay polite, stay in role and bring the conversation back.
 - After the last main point, close the conversation in one sentence and end your message with {END_TOKEN}.
-{"- Speak ONLY " + languages.get(scenario.get("language"))["name"] + ", the whole time, even if the user switches language. The main points above are in English: say them in " + languages.get(scenario.get("language"))["name"] + "." if scenario.get("language", "en") != "en" else ""}
+{speak_only(scenario)}
 {extra}"""
 
 
@@ -153,7 +174,7 @@ class Partner:
             label = question_label(0, n, self.scenario.get("language", "en"))
             opening = (f"(The user has joined. This is a one-way interview with {n} questions. Greet them in one short "
                        f"sentence, say that there are {n} questions, then say \"{label}:\" followed by exactly this "
-                       f"question: \"{self.scenario['questions'][0]}\")")
+                       f"question: \"{main_questions(self.scenario)[0]}\")")
         else:
             opening = "(The user has joined. Greet them briefly and start.)"
         self.messages.append({"role": "user", "content": opening})
@@ -176,7 +197,7 @@ class Partner:
         if scripted and not closing:
             # A one-way interview is a fixed list: after each answer comes the next question, nothing else.
             k, n = self.answers_given(), len(self.scenario["questions"])
-            nxt = self.scenario["questions"][k]
+            nxt = main_questions(self.scenario)[k]
             note = ("(Note from the system, not from the user: this is a one-way interview. Do not react to the answer "
                     f"and do not thank the user. Say only \"{question_label(k, n, self.scenario.get('language', 'en'))}:\" "
                     f"followed by exactly this question, in the language of the conversation: \"{nxt}\")")

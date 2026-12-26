@@ -59,5 +59,21 @@
         "K51"
       ]
     }
-  ]
+  ],
+  "questions_local": {
+    "hr": [
+      "Recite mi nešto o sebi.",
+      "Zašto želite ovaj posao?",
+      "Kakvo iskustvo imate s glavnim vještinama iz oglasa?",
+      "Što tražite u svojoj sljedećoj poziciji?",
+      "Imate li kakvih pitanja za mene?"
+    ],
+    "it": [
+      "Mi parli di sé.",
+      "Perché vuole questo lavoro?",
+      "Che esperienza ha con le competenze principali richieste nell'annuncio?",
+      "Che cosa cerca nel suo prossimo ruolo?",
+      "Ha qualche domanda per me?"
+    ]
+  }
 }

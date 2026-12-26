@@ -31,6 +31,8 @@ def rule(code: str | None, what: str) -> str:
                  " Use the ijekavian forms of Croatian, never the ekavian forms of Serbian:"
                  " gdje not gde, vrijeme not vreme, primjer not primer, savjet not savet, provjera not provera,"
                  " točno not tačno, tvrtka not kompanija, opće not opšte, vidio not video, tko not ko, što not šta."
+                 " Also plaća not plata, tisuća not hiljada, tjedan not sedmica, kava not kafa, sveučilište not univerzitet,"
+                 " direktan not direktni after the verb biti (\"on je direktan\"), and \"20 sati tjedno\" not \"20 na tjedan\"."
                  " Keep the grammatical gender of the speaker the same in every sentence.")
     return line
 

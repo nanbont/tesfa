@@ -57,5 +57,19 @@
         "K41"
       ]
     }
-  ]
+  ],
+  "questions_local": {
+    "hr": [
+      "Opišite situaciju u kojoj ste morali brzo naučiti nešto novo da biste završili projekt.",
+      "Opišite situaciju u kojoj projekt nije išao po planu. Što ste učinili?",
+      "Opišite situaciju u kojoj se niste slagali s članom tima.",
+      "Recite mi nešto na što ste ponosni u studiju ili na poslu."
+    ],
+    "it": [
+      "Mi parli di una volta in cui ha dovuto imparare qualcosa di nuovo in fretta per finire un progetto.",
+      "Mi parli di una volta in cui un progetto non è andato come previsto. Che cosa ha fatto?",
+      "Mi parli di una volta in cui non era d'accordo con un compagno di gruppo.",
+      "Mi parli di un risultato nei suoi studi o nel suo lavoro che considera importante."
+    ]
+  }
 }
