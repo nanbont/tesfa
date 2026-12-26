@@ -24,3 +24,18 @@ The threshold of 0.62 sits between the two groups.
 - Meaning search with ChromaDB found a correct passage in the top 3 for 29 of 30 questions.
 - Merging both rankings equally (RRF) was worse, because keyword matches pulled weaker passages up. So Tesfa ranks by meaning first and uses keyword matches only to fill free places, or alone if the embedding model is unavailable.
 - An earlier run with a threshold of 0.65 gave 93% for meaning search: one correct passage had a similarity of 0.64 and was cut off. The threshold was then set to 0.62, still above the highest off-topic value (0.58).
+
+## Final run on 103 passages (26 December 2026)
+
+The same 30 questions, run again on the final knowledge base of 103 passages (30 sources).
+
+| Method | All hit@3 | All MRR | English | Croatian | Italian |
+|---|---|---|---|---|---|
+| Keyword (BM25) | 37% | 0.29 | 50% | 56% | 0% |
+| Meaning (ChromaDB) | 93% | 0.82 | 92% | 100% | 89% |
+| Fusion of both (RRF) | 77% | 0.67 | 75% | 89% | 67% |
+| **Tesfa (meaning first, keyword fill)** | **93%** | **0.82** | **92%** | **100%** | **89%** |
+
+Similarity of the best passage: min 0.65, median 0.73, max 0.82. Off-topic questions: 0.49, 0.51, 0.59, still below the threshold of 0.62.
+
+With three times more passages, more of them compete for the first places, so one more English question lost its correct passage from the top 3 and the correct passage is less often first (MRR 0.82). Meaning search is still far ahead of keyword search (93% against 37%), and equal fusion is still worse than meaning first.

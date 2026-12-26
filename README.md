@@ -29,7 +29,7 @@ with feedback that quotes your own words and names its source.
   </tr>
 </table>
 
-🧑‍⚖️ **0.90 · 0.84** judge agreement with two human raters &nbsp;│&nbsp; ✅ **98%** coach answers from a correct source &nbsp;│&nbsp; 🎯 **6/6** held-out questions &nbsp;│&nbsp; ⭐ **4.5/5** usefulness from 8 testers
+🧑‍⚖️ **0.86 · 0.82** judge agreement with two human raters &nbsp;│&nbsp; ✅ **98%** coach answers from a correct source &nbsp;│&nbsp; 🎯 **6/6** held-out questions &nbsp;│&nbsp; ⭐ **4.5/5** usefulness from 8 testers
 
 <sub>Every number has its test data and a 95% interval in <a href="#results">Results</a>, including the less good ones.</sub>
 
@@ -116,11 +116,11 @@ Every main result is measured on test data committed before the test was run. Th
 
 | Question | Result | 95% interval |
 |---|---|---|
-| Does the AI judge agree with human raters? | weighted kappa **0.90** and **0.84** with two raters (the humans with each other: 0.92) | 0.82–0.94 · 0.75–0.90 |
+| Does the AI judge agree with human raters? | weighted kappa **0.86** and **0.82** with two raters (the humans with each other: 0.92) | 0.77–0.91 · 0.70–0.88 |
 | Does it rank better answers higher? | **37 of 37** pairs in the designed order | 91–100% |
-| Is it consistent? | **82%** of scores identical over three runs | 73–89% |
-| Is it fair to second-language speakers? | fluent minus second-language: **+0.17** on a 1–5 scale; no tip about grammar or fluency | −0.02 to +0.38, open |
-| Does semantic search find the right passage? | **97%** of 30 questions in three languages, against 43% for keyword search | 83–99% · 27–61% |
+| Is it consistent? | **75%** of scores identical over three runs | 65–83% |
+| Is it fair to second-language speakers? | fluent minus second-language: **+0.02** on a 1–5 scale; no tip about grammar or fluency | −0.10 to +0.15 |
+| Does semantic search find the right passage? | **93%** of 30 questions in three languages on all 103 passages, against 37% for keyword search | 79–98% · 22–54% |
 | Does the coach answer from a correct source? | **78 of 80** questions in three languages | 91–99% |
 | Does it refuse off-topic questions? | **15 of 15** | 80–100% |
 | Does it work on questions I did not write? | **6 of 6** held-out questions from three students, **2 of 2** off-topic refused, after fixing a bug this test found | 61–100% |
@@ -177,6 +177,8 @@ The judge sees only the original interview topics, exactly the passages it was e
 <a id="run"></a>
 
 ## ፯ · 🚀 Run it yourself
+
+The easiest way to try Tesfa is the [live app](https://tesfa-interview.streamlit.app), with nothing to install. These steps are only for running it on your own computer.
 
 ```bash
 git clone https://github.com/nanbont/tesfa.git
