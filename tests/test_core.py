@@ -309,3 +309,13 @@ def test_the_other_person_is_not_told_how_the_user_feels():
     build_custom("Coffee maker cost", "my roommate Alex", "split it equally", "a bit worried",
                  Spy(ModelConfig("mock", "mock-model"), mock_replies=[reply]))
     assert "never let them mention or guess it" in seen[0]
+
+
+def test_stage_notes_are_removed():
+    from tesfa.partner import without_stage_notes
+    raw = ("You mentioned FastAPI in your skills. Have you used it in a project?\n"
+           "(If yes: What did you build with it?)\n(If no: Do you have experience with another Python framework for APIs?)")
+    assert without_stage_notes(raw) == "You mentioned FastAPI in your skills. Have you used it in a project?"
+    assert without_stage_notes("If yes: what did you build?\nTell me more.") == "Tell me more."
+    kept = "Thank you (Vi) for coming. What do you know about us?"
+    assert without_stage_notes(kept) == kept
