@@ -93,6 +93,7 @@ Main points to cover, in this order:
 Rules:
 - Stay in your role for the whole conversation. You are not a coach.
 - One point at a time. Keep each turn short, like real speech (1-3 sentences).
+- Say only what you would say out loud: one question at a time, no notes, alternatives or stage directions in brackets.
 - Talk like a real person, in plain words. Do not use long dashes (— or –) or buzzwords.
 - {follow} Ask at most {MAX_FOLLOW_UPS} follow-ups in the whole conversation.
 - {tailor}
@@ -102,6 +103,19 @@ Rules:
 - After the last main point, close the conversation in one sentence and end your message with {END_TOKEN}.
 {speak_only(scenario)}
 {extra}"""
+
+
+# Stage directions a model sometimes adds to a question, e.g. "(If yes: What did you build?)".
+# A real interviewer says one question and waits, so these are removed before the line is shown or spoken.
+_STAGE_NOTE = re.compile(
+    r"\(\s*(?:if|se|ako|note|pause|wait|nota|napomena)\b[^()]*\)"
+    r"|^\s*(?:if yes|if no|se sì|se no|ako da|ako ne)\s*[:,].*$",
+    re.I | re.M)
+
+
+def without_stage_notes(text: str) -> str:
+    cleaned = _STAGE_NOTE.sub("", text)
+    return re.sub(r"[ \t]{2,}", " ", re.sub(r"\n\s*\n+", "\n", cleaned)).strip() or text.strip()
 
 
 MOVE_ON_NOTE = ("(Note from the system, not from the user: you already asked this question earlier in the conversation. "
@@ -271,7 +285,7 @@ class Partner:
                 self.finished = True
         if self.answers_given() >= 2 * len(self.scenario["questions"]) + 2:
             self.finished = True  # safety stop if a model never ends
-        text = languages.plain(text)
+        text = languages.plain(without_stage_notes(text))
         self.messages.append({"role": "assistant", "content": text})
         return text
 
