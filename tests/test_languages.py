@@ -85,3 +85,12 @@ def test_the_coach_is_told_not_to_add_points_that_are_not_in_the_sources():
     passages = [h.passage for h in coach.find(kb, "technical coding interview")]
     prompt = coach.grounded_prompt("How do I prepare for a coding interview on LeetCode?", kb, passages, "en")[0]["content"]
     assert "do not add numbers" in prompt and "leave it out" in prompt and "really says that point" in prompt
+
+
+def test_the_coach_drops_a_number_that_its_sources_do_not_give():
+    src = "If you do not know when you will hear back, it is fine to follow up politely. Keep it to two pages."
+    text = ("It is okay to follow up politely [K107]. Wait at least a week after the expected date before writing.\n"
+            "- Keep your CV to 2 pages [K116].\n- Follow up within 48 hours.")
+    out = coach.without_invented_amounts(text, src)
+    assert "follow up politely" in out and "2 pages" in out
+    assert "a week" not in out and "48 hours" not in out
