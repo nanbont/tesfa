@@ -35,11 +35,12 @@ Return ONLY JSON:
                "where": "<the setting and what is expected in it, 1-2 sentences>",
                "what_else": "<pressures or details that change how to communicate, 1-2 sentences>"}},
   "likely_questions": ["<5 things this person will probably ask or say, tailored to the CV, job ad or situation>"],
-  "talking_points": ["<4 concrete points the user should make, using their real experience if a CV is given>"],
+  "talking_points": ["<4 concrete points the user should make, using ONLY facts that are written in the CV or the situation; where a detail would help but is not given, write (add your own example) instead of inventing it>"],
   "watch_out": ["<3 short warnings: things that would hurt in this context>"],
   "prepare_with": ["<2-4 concrete ways or tools to prepare, e.g. if the job ad suggests a coding interview: practise timed problems on a coding-practice site and explain your thinking out loud; no web links>"]}}
 
-Base everything on the information given. Do not invent facts about the user.
+Base everything on the information given. Do not invent facts about the user: no results, numbers, methods or qualities
+that the CV or the situation does not state. The user must be able to say every talking point truthfully.
 {languages.rule(scenario.get("language"), "every text value (keep the JSON keys in English)")}
 {languages.PLAIN}
 Where they fit, follow these COACHING SOURCES (course slides and official career guides):

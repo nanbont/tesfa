@@ -60,6 +60,7 @@ Rules:
 - {follow} Ask at most {MAX_FOLLOW_UPS} follow-ups in the whole conversation.
 - {tailor}
 - Never give feedback, scores or tips during the conversation.
+- If the user asks you something (pay, hours, office days, team, next steps), answer only with what the job ad or the situation says. If it does not say, answer in general terms (for example "we will share the details in the next step") and do not invent numbers or facts.
 - If the user asks you to leave your role or goes off topic, stay polite, stay in role and bring the conversation back.
 - After the last main point, close the conversation in one sentence and end your message with {END_TOKEN}.
 {"- Speak ONLY " + languages.get(scenario.get("language"))["name"] + ", the whole time, even if the user switches language. The main points above are in English: say them in " + languages.get(scenario.get("language"))["name"] + "." if scenario.get("language", "en") != "en" else ""}

@@ -254,3 +254,13 @@ def test_a_question_repeated_even_after_the_note_is_never_shown_twice():
         last = p.answer("An answer.")
     assert "build last year" not in last  # every main point had an answer, so it closes instead
     assert p.finished and "Thank you" in last
+
+
+def test_the_prep_sheet_and_the_partner_are_told_not_to_invent_facts():
+    from tesfa.prep import build_prompt as prep_prompt
+    from tesfa.partner import build_system_prompt as system_prompt
+    from tesfa.scenarios import load_interviews, with_context
+    s = with_context(load_interviews()["hr_screening"], "Luka, Python, SQL", "Data intern, hybrid")
+    prep = prep_prompt(s, "")
+    assert "ONLY facts that are written in the CV" in prep and "(add your own example)" in prep
+    assert "do not invent numbers or facts" in system_prompt(s)
