@@ -178,6 +178,8 @@ The judge sees only the original interview topics, exactly the passages it was e
 
 ## ፯ · 🚀 Run it yourself
 
+The easiest way to try Tesfa is the [live app](https://tesfa-interview.streamlit.app), with nothing to install. These steps are only for running it on your own computer.
+
 ```bash
 git clone https://github.com/nanbont/tesfa.git
 cd tesfa
