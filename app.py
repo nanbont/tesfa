@@ -428,9 +428,14 @@ def page_setup_interview():
     lang = language_picker("lang_interview")
     c1, c2 = st.columns([1, 3])
     c1.button(U("back"), on_click=go, args=("home",), use_container_width=True)
-    if c2.button(U("prepare_me"), type="primary", use_container_width=True, disabled=not (cv.strip() and ad.strip())):
-        ok, _ = safely(start_prep, with_context(INTERVIEWS[choice], cv, ad, lang))
-        st.rerun()
+    # Always active: a pasted text is only registered when the box loses focus, so a disabled button
+    # stayed grey for a moment after pasting. Pressing it registers the text, then we check it.
+    if c2.button(U("prepare_me"), type="primary", use_container_width=True):
+        if not (cv.strip() and ad.strip()):
+            st.warning(U("need_cv_ad"))
+        else:
+            ok, _ = safely(start_prep, with_context(INTERVIEWS[choice], cv, ad, lang))
+            st.rerun()
 
 
 def page_setup_custom():
@@ -446,13 +451,16 @@ def page_setup_custom():
     lang = language_picker("lang_custom")
     c1, c2 = st.columns([1, 3])
     c1.button(U("back"), on_click=go, args=("home",), use_container_width=True)
-    if c2.button(U("prepare_me"), type="primary", use_container_width=True, disabled=not (situation.strip() and goal.strip())):
-        with st.spinner(U("building")):
-            ok, scenario = safely(lambda: build_custom(situation, other, goal, feeling,
-                                  model(LONG_CFG, [demo.custom_reply(situation, other, goal)]), lang))
-        if ok:
-            safely(start_prep, scenario)
-        st.rerun()
+    if c2.button(U("prepare_me"), type="primary", use_container_width=True):
+        if not (situation.strip() and goal.strip()):
+            st.warning(U("need_situation"))
+        else:
+            with st.spinner(U("building")):
+                ok, scenario = safely(lambda: build_custom(situation, other, goal, feeling,
+                                      model(LONG_CFG, [demo.custom_reply(situation, other, goal)]), lang))
+            if ok:
+                safely(start_prep, scenario)
+            st.rerun()
 
 
 def language_picker(key: str, label: str = "conv_lang") -> str:

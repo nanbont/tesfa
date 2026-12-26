@@ -234,10 +234,14 @@ def speak_edge(text: str, voice: str, timeout: float = 10.0) -> tuple[bytes, flo
     return audio, end or max(1.0, len(text.split()) / 2.6)
 
 
-def edge_timeout(text: str) -> float:
+def edge_timeout(text: str, second: bool = False) -> float:
     """Seconds allowed for one neural voice try. A long line (a goodbye, a long question) needs more time
-    to arrive than a short one, so a slow but working voice is not mistaken for a broken one."""
-    return min(10.0, 5.0 + len(text) / 100)
+    to arrive than a short one, so a slow but working voice is not mistaken for a broken one.
+    The second try is shorter: if the service is still slow, the backup voice should speak soon,
+    because a long silence feels like the app has stopped."""
+    if second:
+        return min(6.0, 4.0 + len(text) / 150)
+    return min(9.0, 5.0 + len(text) / 100)
 
 
 AZURE_FORMAT = "audio-24khz-48kbitrate-mono-mp3"  # constant bit rate, so the length follows from the size
@@ -284,7 +288,7 @@ def speak_timed(text: str, partner: dict | None = None, lang: str = "en",
     if os.getenv("EDGE_TTS", "on") == "on":
         # A stuck connection usually works at once on a second try, so the partner keeps the same voice
         # for the whole conversation instead of switching to a backup.
-        tries.append(("Neural voice attempt 2", lambda: speak_edge(text, name, timeout=edge_timeout(text))))
+        tries.append(("Neural voice attempt 2", lambda: speak_edge(text, name, timeout=edge_timeout(text, second=True))))
     failed = 0
     for label, attempt in tries:
         if failed and label.startswith("Neural voice"):

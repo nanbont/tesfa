@@ -133,7 +133,10 @@ def test_neural_voice_is_tried_twice_before_the_backup(monkeypatch):
 def test_long_lines_get_more_time_for_the_neural_voice():
     assert voice.edge_timeout("Hello.") == pytest.approx(5.06)
     assert voice.edge_timeout("x" * 300) == 8.0
-    assert voice.edge_timeout("x" * 2000) == 10.0
+    assert voice.edge_timeout("x" * 2000) == 9.0
+    # the second try is shorter, so the backup voice comes sooner when the service stays slow
+    assert voice.edge_timeout("Hello.", second=True) == pytest.approx(4.04)
+    assert voice.edge_timeout("x" * 2000, second=True) == 6.0
 
 
 @pytest.fixture(autouse=True)

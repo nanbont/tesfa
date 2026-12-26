@@ -220,6 +220,8 @@ START["en"].update({
     "passages_n": "{n} passages", "examples_for": "Example questions",
     "guide_intro": "Each card is one passage, written from the source named under it. The label says whether the advice is a general rule or depends on the context.",
     "earlier": "Earlier questions in this session ({n})", "can_help": "Tesfa can help with these areas:",
+    "need_cv_ad": "Please paste both your CV and the job ad first.",
+    "need_situation": "Please describe the situation and your goal first.",
     "person": "Want to talk to a person? Your university's career office can review your CV and practise with you. In the EU, EURES advisers give free job advice: eures.europa.eu. In Rijeka: karijere@uniri.hr.",
     "other_used": "Other passages used ({n})", "source": "Source",
 })
@@ -239,6 +241,8 @@ START["hr"].update({
     "passages_n": "{n} odlomaka", "examples_for": "Primjeri pitanja",
     "guide_intro": "Svaka kartica je jedan odlomak, napisan prema izvoru navedenom ispod. Oznaka kaže je li savjet opće pravilo ili ovisi o kontekstu.",
     "earlier": "Ranija pitanja u ovoj sesiji ({n})", "can_help": "Tesfa može pomoći u ovim područjima:",
+    "need_cv_ad": "Najprije zalijepi i svoj životopis i oglas za posao.",
+    "need_situation": "Najprije opiši situaciju i svoj cilj.",
     "person": "Želiš razgovarati s osobom? Ured za karijere tvog sveučilišta može pregledati tvoj životopis i vježbati s tobom. U EU-u savjetnici EURES-a besplatno savjetuju o poslu: eures.europa.eu. U Rijeci: karijere@uniri.hr.",
     "other_used": "Ostali korišteni odlomci ({n})", "source": "Izvor",
 })
@@ -258,6 +262,8 @@ START["it"].update({
     "passages_n": "{n} brani", "examples_for": "Esempi di domande",
     "guide_intro": "Ogni scheda è un brano, scritto a partire dalla fonte indicata sotto. L'etichetta dice se il consiglio è una regola generale o dipende dal contesto.",
     "earlier": "Domande precedenti in questa sessione ({n})", "can_help": "Tesfa può aiutarti in queste aree:",
+    "need_cv_ad": "Prima incolla sia il tuo CV sia l'annuncio di lavoro.",
+    "need_situation": "Prima descrivi la situazione e il tuo obiettivo.",
     "person": "Vuoi parlare con una persona? L'ufficio carriere della tua università può rivedere il tuo CV ed esercitarsi con te. Nell'UE i consulenti EURES danno consigli gratuiti sul lavoro: eures.europa.eu. A Fiume: karijere@uniri.hr.",
     "other_used": "Altri brani usati ({n})", "source": "Fonte",
 })
