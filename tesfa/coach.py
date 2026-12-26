@@ -9,6 +9,7 @@ This follows the hybrid design from the course material on Streamlit chatbots:
 In demo mode (no model), step 2 shows the passage itself and step 3 says
 honestly that the guide has no answer.
 """
+import re
 
 from . import languages, ui_text
 from .knowledge import KnowledgeBase, is_relevant
@@ -61,6 +62,38 @@ If it is about something else, reply with exactly one word: OUT_OF_SCOPE
             {"role": "user", "content": question}]
 
 
+NUMBER_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+                "eight": "8", "nine": "9", "ten": "10", "a week": "1 week", "a month": "1 month", "a day": "1 day"}
+_AMOUNT = re.compile(r"\b(\d+(?:[.,]\d+)?\s*(?:%|percent|minutes?|hours?|days?|weeks?|months?|years?|pages?|euros?|seconds?)?)\b"
+                     r"|\b(?:a|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:minutes?|hours?|days?|weeks?|months?|years?|pages?)\b",
+                     re.IGNORECASE)
+
+
+def _amounts(text: str) -> set[str]:
+    """Numbers and durations in a text, written the same way ("two pages" and "2 pages" both give "2 page")."""
+    found = set()
+    for m in _AMOUNT.finditer(text):
+        a = m.group(0).lower()
+        for word, digit in NUMBER_WORDS.items():
+            a = re.sub(rf"\b{word}\b", digit, a)
+        found.add(re.sub(r"s\b", "", re.sub(r"\s+", " ", a)).strip())
+    return found
+
+
+def without_invented_amounts(text: str, sources: str) -> str:
+    """Remove sentences and bullet points with a number or duration that no source (or the question) contains.
+    The prompt already forbids this; this check catches what the model adds anyway (for example "wait a week")."""
+    allowed = _amounts(sources)
+    keep = []
+    for line in text.split("\n"):
+        parts = re.split(r"(?<=[.!?])\s+", line)
+        kept = [x for x in parts if _amounts(re.sub(r"\[[A-Z]?\d+\]|\bK\d+\b", "", x)) <= allowed]
+        if line.strip() and not kept:
+            continue
+        keep.append(" ".join(kept) if len(parts) > 1 or kept else line)
+    return "\n".join(keep).strip()
+
+
 def answer(question: str, kb: KnowledgeBase, model: ChatModel | None, language: str = "en") -> dict:
     """Returns {"mode": "sources" | "general" | "out_of_scope" | "none", "text": str, "passages": [passage, ...]}."""
     hits = find(kb, question)
@@ -71,6 +104,7 @@ def answer(question: str, kb: KnowledgeBase, model: ChatModel | None, language: 
         text = model.chat(grounded_prompt(question, kb, passages, language))
         if "OUT_OF_SCOPE" in text:  # a common word matched a passage, but the question is about something else
             return {"mode": "out_of_scope", "text": REFUSAL.get(language or "en", REFUSAL["en"]), "passages": []}
+        text = without_invented_amounts(text, question + " " + " ".join(p["title"] + " " + p["text"] for p in passages))
         return {"mode": "sources", "text": languages.plain(text), "passages": passages}
     if model is None:
         return {"mode": "none", "text": ui_text.t(language, "nothing_yet"), "passages": []}
