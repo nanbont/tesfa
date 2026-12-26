@@ -94,3 +94,17 @@ def test_the_coach_drops_a_number_that_its_sources_do_not_give():
     out = coach.without_invented_amounts(text, src)
     assert "follow up politely" in out and "2 pages" in out
     assert "a week" not in out and "48 hours" not in out
+
+
+def test_croatian_and_italian_interviews_use_written_questions_and_formal_address():
+    from tesfa.partner import build_system_prompt, main_questions
+    from tesfa.scenarios import load_interviews, with_context
+    for s in load_interviews().values():
+        for lang in ("hr", "it"):
+            assert len(s["questions_local"][lang]) == len(s["questions"])
+    hr = with_context(load_interviews()["hr_screening"], "cv", "ad", "hr")
+    prompt = build_system_prompt(hr)
+    assert "Imate li kakvih pitanja za mene?" in prompt and "Vi, Vas, Vam" in prompt
+    assert main_questions(with_context(load_interviews()["hr_screening"], "cv", "ad", "en"))[0] == "Tell me about yourself."
+    from tesfa import languages as lg
+    assert "plaća not plata" in lg.rule("hr", "x")

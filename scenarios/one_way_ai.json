@@ -59,5 +59,19 @@
       ]
     }
   ],
-  "answer_seconds": 90
+  "answer_seconds": 90,
+  "questions_local": {
+    "hr": [
+      "Molimo predstavite se i ukratko opišite svoje najvažnije iskustvo za ovu poziciju.",
+      "Opišite projekt koji smatrate važnim i svoju ulogu u njemu.",
+      "Opišite situaciju u kojoj ste morali riješiti težak problem.",
+      "Zašto bismo odabrali Vas za ovu poziciju?"
+    ],
+    "it": [
+      "Si presenti e riassuma l'esperienza più rilevante per questo ruolo.",
+      "Descriva un progetto che considera importante e il suo ruolo nel progetto.",
+      "Ci parli di una volta in cui ha dovuto risolvere un problema difficile.",
+      "Perché dovremmo scegliere Lei per questa posizione?"
+    ]
+  }
 }
