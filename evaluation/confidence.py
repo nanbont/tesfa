@@ -77,13 +77,15 @@ def main():
         lines.append(f"| Fluent minus second-language (scale 1 to 5) | {mean(diffs):+.2f} | {boot[int(0.025 * DRAWS)]:+.2f} to "
                      f"{boot[int(0.975 * DRAWS) - 1]:+.2f} | bootstrap over pairs |")
     for label, k, n in [("Answer pairs ranked in the designed order", 37, 37),
-                        ("Retrieval: meaning search, correct passage in top 3", 29, 30),
-                        ("Retrieval: keyword search, correct passage in top 3", 13, 30),
+                        ("Retrieval, final 103 passages: meaning search, correct passage in top 3", 28, 30),
+                        ("Retrieval, final 103 passages: keyword search, correct passage in top 3", 11, 30),
+                        ("Retrieval, first 37 passages: meaning search, correct passage in top 3", 29, 30),
+                        ("Retrieval, first 37 passages: keyword search, correct passage in top 3", 13, 30),
                         ("Coach: answered from a correct source", 78, 80),
                         ("Coach: off-topic questions refused", 15, 15)]:
         lo, hi = wilson(k, n)
         lines.append(f"| {label} | {k}/{n} ({k / n:.0%}) | {lo:.0%} to {hi:.0%} | Wilson |")
-    lines += ["", "The last five counts come from results/judge.md, results/retrieval.md and results/coach_test.md."]
+    lines += ["", "The other counts come from results/judge_v2.md, results/retrieval.md and results/coach_test.md."]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     print(f"\nSaved in {OUT.relative_to(ROOT)}")
