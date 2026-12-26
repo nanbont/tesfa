@@ -39,6 +39,8 @@ Return ONLY JSON:
   "watch_out": ["<3 short warnings: things that would hurt in this context>"],
   "prepare_with": ["<2-4 concrete ways or tools to prepare, e.g. if the job ad suggests a coding interview: practise timed problems on a coding-practice site and explain your thinking out loud; no web links>"]}}
 
+In an interview in Croatian or Italian, write the likely questions the way the interviewer will ask them: formally
+(Croatian Vi, Vas, Vam; Italian Lei), as in a real interview. Address the user in the other parts informally.
 Base everything on the information given. Do not invent facts about the user: no results, numbers, methods or qualities
 that the CV or the situation does not state. The user must be able to say every talking point truthfully.
 {languages.rule(scenario.get("language"), "every text value (keep the JSON keys in English)")}
