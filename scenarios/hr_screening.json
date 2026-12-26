@@ -3,7 +3,7 @@
   "kind": "interview",
   "title": "HR screening call",
   "tag": "Screening",
-  "minutes": 10,
+  "minutes": "5–10",
   "description": "A recruiter checks your background, motivation and fit. Short questions, quick answers.",
   "partner": {
     "name": "Marco",

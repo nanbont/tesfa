@@ -3,7 +3,7 @@
   "kind": "interview",
   "title": "One-way AI interview",
   "tag": "AI interviewer",
-  "minutes": 10,
+  "minutes": "4–10",
   "description": "No human on the other side and no reactions. Each question comes once, and you answer it in one go.",
   "partner": {
     "name": "Screening system",

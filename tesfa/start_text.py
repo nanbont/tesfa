@@ -49,7 +49,7 @@ START = {
         "int_sub": "Your CV and the job ad are used only in this session. They are never saved.",
         "int_example": "Fill in an example (Lena, junior web developer, in English)",
         "cv": "Your CV (paste the text)", "ad": "The job ad", "which": "Which interview do you want to practise?",
-        "about": "about {m} min",
+        "about": "{m} min",
         "desc": {"hr_screening": "A recruiter checks your background, motivation and fit. Short questions, quick answers.",
                  "behavioural": "“Tell me about a time when...” Practise clear stories with a situation, an action and a result.",
                  "classic_questions": "The five classic interview questions from our course slides, each with a hidden goal: "
@@ -113,7 +113,7 @@ START = {
         "int_sub": "Životopis i oglas koriste se samo u ovoj sesiji. Nikad se ne spremaju.",
         "int_example": "Ispuni primjer (Lena, mlađa web programerka, na engleskom)",
         "cv": "Tvoj životopis (zalijepi tekst)", "ad": "Oglas za posao", "which": "Koji razgovor želiš vježbati?",
-        "about": "oko {m} min",
+        "about": "{m} min",
         "desc": {"hr_screening": "Regruter provjerava tvoje iskustvo, motivaciju i uklapanje. Kratka pitanja, brzi odgovori.",
                  "behavioural": "„Opišite situaciju kada...” Vježbaj jasne priče sa situacijom, postupkom i rezultatom.",
                  "classic_questions": "Pet klasičnih pitanja iz slajdova kolegija, svako sa skrivenim ciljem: pet godina, "
@@ -178,7 +178,7 @@ START = {
         "int_sub": "Il CV e l'annuncio vengono usati solo in questa sessione. Non vengono mai salvati.",
         "int_example": "Compila un esempio (Lena, sviluppatrice web junior, in inglese)",
         "cv": "Il tuo CV (incolla il testo)", "ad": "L'annuncio di lavoro", "which": "Quale colloquio vuoi provare?",
-        "about": "circa {m} min",
+        "about": "{m} min",
         "desc": {"hr_screening": "Un recruiter verifica esperienza, motivazione e adattamento al ruolo. Domande brevi, risposte rapide.",
                  "behavioural": "«Mi racconti una volta in cui...» Esercitati a raccontare storie chiare con situazione, azione e risultato.",
                  "classic_questions": "Le cinque domande classiche delle slide del corso, ognuna con uno scopo nascosto: "
