@@ -1404,7 +1404,7 @@
   {
    "id": "K100",
    "source": "S14",
-   "where": "section 'Before the interview' and 'On the day'",
+   "where": "sections 'Before the interview' and 'On the day'",
    "topic": "phone_interview",
    "kind": "general_rule",
    "title": "Phone interview: prepare the place and your notes",
@@ -1580,7 +1580,7 @@
   {
    "id": "K108",
    "source": "S13",
-   "where": "section 'On the day' and 'During'",
+   "where": "sections 'On the day' and 'During'",
    "topic": "interview_day",
    "kind": "general_rule",
    "title": "On the day of the interview",
