@@ -145,17 +145,26 @@ class Partner:
         if self.finished:
             raise RuntimeError("The conversation has already ended.")
         self.messages.append({"role": "user", "content": text})
-        follow_ups = MAX_FOLLOW_UPS if self.scenario.get("follow_ups", True) else 0
+        scripted = not self.scenario.get("follow_ups", True)
+        follow_ups = 0 if scripted else MAX_FOLLOW_UPS
         left = len(self.scenario["questions"]) + follow_ups - self.answers_given()
         closing = left <= 0
         # A short note before every reply, so the partner knows how many questions are left and
         # does not spend them on follow-ups before every main point is asked. It is removed afterwards.
-        note = CLOSE_NOTE if closing else (
+        if scripted and not closing:
+            # A one-way interview is a fixed list: after each answer comes the next question, nothing else.
+            nxt = self.scenario["questions"][self.answers_given()]
+            note = ("(Note from the system, not from the user: this is a one-way interview. Do not react to the answer "
+                    "and do not ask anything else. Say only a short neutral thank-you and then ask exactly this "
+                    f"next question: \"{nxt}\")")
+        else:
+            note = None
+        note = note or (CLOSE_NOTE if closing else (
             f"(Note from the system, not from the user: you may ask {left} more question(s) in this conversation, "
             "follow-ups included. Every main point you have not asked yet must still be asked, so if the questions "
             "left are not more than the main points left, ask the next main point now, with no follow-up. "
             f"These are a limit, not a target: once every main point has been asked and answered, close the "
-            f"conversation now with a short thank-you and {END_TOKEN}.)")
+            f"conversation now with a short thank-you and {END_TOKEN}.)"))
         self.messages.append({"role": "system", "content": note})
         try:
             reply = self._reply()
@@ -164,6 +173,12 @@ class Partner:
             self.messages.pop()  # keep the conversation clean; the app lets the user send it again
             raise
         self.messages.remove({"role": "system", "content": note})
+        if scripted and not closing and self.scenario.get("language", "en") == "en":
+            nxt = self.scenario["questions"][self.answers_given()]
+            if difflib.SequenceMatcher(None, _last_sentence(reply), _last_sentence(nxt)).ratio() < 0.6:
+                # The model asked something else (for example a follow-up): use the next question as written.
+                reply = f"Thank you. Next question: {nxt}"
+                self.messages[-1]["content"] = reply
         if closing:
             if not self.finished:
                 # The model asked something instead of closing (a question or a request like

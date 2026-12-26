@@ -229,4 +229,4 @@ def test_the_one_way_interview_counts_no_follow_ups():
     p = Partner(s, model)
     p.start()
     p.answer("I study computer science.")
-    assert f"{len(s['questions']) - 1} more question(s)" in model.notes[-1][0]
+    assert "one-way interview" in model.notes[-1][0] and s["questions"][1] in model.notes[-1][0]
