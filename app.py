@@ -684,6 +684,9 @@ def answer_box():
                                       voice.hint_words(s.get("cv", ""), s.get("job_ad", "")),
                                       message=t(L, "not_heard"))
                 log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
+                if ok and text and voice.looks_garbled(text, s.get("language") or "en"):
+                    log.warning("voice in looked garbled and was not sent: %s", text[:80])
+                    ok, text = True, ""
                 if not (ok and text) and len(heard.split()) >= 2:
                     ok, text = True, heard  # the model failed, but the browser heard something: use it
             if ok and text:

@@ -261,3 +261,9 @@ def test_safari_on_a_mac_gets_the_tap_player_but_chrome_on_a_mac_does_not():
     assert not MAC_SAFARI.search("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
     assert not MAC_SAFARI.search("Mozilla/5.0 (Macintosh; Intel Mac OS X 14.5; rv:133.0) Gecko/20100101 Firefox/133.0")
     assert not MAC_SAFARI.search("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 Chrome/131.0 Safari/537.36 Edg/131.0")
+
+
+def test_an_english_answer_in_other_letters_is_not_sent():
+    assert voice.looks_garbled("Yes, one time, herr, Thú learn SQL, Thú rætti hverju for reminder sin lón?", "en")
+    assert not voice.looks_garbled("I cleaned data for Primorje-Gorski Kotar County in a café.", "en")
+    assert not voice.looks_garbled("Radio sam na recepciji u Opatiji, gdje sam čekirao goste.", "hr")

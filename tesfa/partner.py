@@ -132,6 +132,11 @@ class Partner:
         if self.scenario.get("kind") == "custom":
             opening = (f"(The user has joined. As {self.scenario['partner']['name']}, greet them briefly in your role "
                        "and let them say why they came. Do not raise their topic yourself.)")
+        elif not self.scenario.get("follow_ups", True):
+            n = len(self.scenario["questions"])
+            opening = (f"(The user has joined. This is a one-way interview with {n} questions. Greet them in one short "
+                       f"sentence, say that there are {n} questions, and ask question 1 of {n}: "
+                       f"\"{self.scenario['questions'][0]}\")")
         else:
             opening = "(The user has joined. Greet them briefly and start.)"
         self.messages.append({"role": "user", "content": opening})
@@ -153,10 +158,11 @@ class Partner:
         # does not spend them on follow-ups before every main point is asked. It is removed afterwards.
         if scripted and not closing:
             # A one-way interview is a fixed list: after each answer comes the next question, nothing else.
-            nxt = self.scenario["questions"][self.answers_given()]
+            k, n = self.answers_given(), len(self.scenario["questions"])
+            nxt = self.scenario["questions"][k]
             note = ("(Note from the system, not from the user: this is a one-way interview. Do not react to the answer "
-                    "and do not ask anything else. Say only a short neutral thank-you and then ask exactly this "
-                    f"next question: \"{nxt}\")")
+                    f"and do not thank the user. Say only \"Question {k + 1} of {n}:\" (in the language of the "
+                    f"conversation) followed by exactly this question: \"{nxt}\")")
         else:
             note = None
         note = note or (CLOSE_NOTE if closing else (
@@ -177,7 +183,7 @@ class Partner:
             nxt = self.scenario["questions"][self.answers_given()]
             if difflib.SequenceMatcher(None, _last_sentence(reply), _last_sentence(nxt)).ratio() < 0.6:
                 # The model asked something else (for example a follow-up): use the next question as written.
-                reply = f"Thank you. Next question: {nxt}"
+                reply = f"Question {self.answers_given() + 1} of {len(self.scenario['questions'])}: {nxt}"
                 self.messages[-1]["content"] = reply
         if closing:
             if not self.finished:
