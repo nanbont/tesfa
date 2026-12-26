@@ -44,7 +44,7 @@ TEXT = {
         "not_found": "(not found in your answers)", "based_on": "📚 Based on: {src}",
         "phrases": "💬 Phrases you can use next time", "try_again": "Try again and compare",
         "back_prep": "Back to the prep sheet", "new_practice": "New practice",
-        "progress": "My progress · this session",
+        "progress": "My progress",
         "rounds": "{n} practice round{s}, average score per round (out of 5)",
     },
     "hr": {
@@ -84,7 +84,7 @@ TEXT = {
         "not_found": "(nije pronađeno u tvojim odgovorima)", "based_on": "📚 Izvor: {src}",
         "phrases": "💬 Rečenice za sljedeći put", "try_again": "Pokušaj ponovno i usporedi",
         "back_prep": "Natrag na pripremu", "new_practice": "Nova vježba",
-        "progress": "Moj napredak · ova sesija",
+        "progress": "Moj napredak",
         "rounds": "Broj vježbi: {n}, prosječna ocjena po vježbi (od 5)",
     },
     "it": {
@@ -124,7 +124,7 @@ TEXT = {
         "not_found": "(non trovato nelle tue risposte)", "based_on": "📚 Fonte: {src}",
         "phrases": "💬 Frasi da usare la prossima volta", "try_again": "Riprova e confronta",
         "back_prep": "Torna alla preparazione", "new_practice": "Nuovo esercizio",
-        "progress": "I miei progressi · questa sessione",
+        "progress": "I miei progressi",
         "rounds": "Esercizi: {n}, punteggio medio per esercizio (su 5)",
     },
 }
