@@ -108,3 +108,12 @@ def test_croatian_and_italian_interviews_use_written_questions_and_formal_addres
     assert main_questions(with_context(load_interviews()["hr_screening"], "cv", "ad", "en"))[0] == "Tell me about yourself."
     from tesfa import languages as lg
     assert "plaća not plata" in lg.rule("hr", "x")
+
+
+def test_prep_sheet_in_english_names_english_and_never_croatian():
+    from tesfa.prep import language_line
+    line = language_line({"language": "en"})
+    assert "English" in line and "Croatian" not in line and "Vi," not in line
+    assert "Vi, Vas, Vam" in language_line({"language": "hr"})
+    assert "Lei" in language_line({"language": "it"})
+    assert "formally" not in language_line({"language": "it", "kind": "custom"})

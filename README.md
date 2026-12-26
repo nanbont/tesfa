@@ -17,7 +17,7 @@ with feedback that quotes your own words and names its source.
 ![ChromaDB](https://img.shields.io/badge/search-ChromaDB%20%2B%20BM25-6E40C9)
 ![Knowledge base](https://img.shields.io/badge/knowledge%20base-103%20passages%20·%2030%20sources-F08A24)
 ![Languages](https://img.shields.io/badge/languages-EN%20·%20HR%20·%20IT-2E9E5B)
-![Tests](https://img.shields.io/badge/tests-149%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-150%20passing-brightgreen)
 
 <br>
 
@@ -197,7 +197,7 @@ Without keys, Tesfa starts in **demo mode** with scripted English replies, so th
 ## ፰ · 🔁 Reproduce the results
 
 ```bash
-python -m pytest                       # 149 tests, no key
+python -m pytest                       # 150 tests, no key
 python evaluation/confidence.py        # all 95% intervals from the saved results, no key
 python evaluation/compare_judges.py    # judge v1 against judge v2, no key
 python evaluation/coach_test.py        # the coach test, needs a Gemini key
@@ -224,7 +224,7 @@ The eight outside testers answered an anonymous [feedback form](https://docs.goo
 | `knowledge/kb.json` | 103 passages from 30 sources |
 | `scenarios/*.json` | The four interview types: interviewer, questions and rubric |
 | `evaluation/` | Plan, frozen test sets, human ratings, scripts and results |
-| `tests/` | 149 automatic tests |
+| `tests/` | 150 automatic tests |
 | `docs/` | The project documentation and the images of this page |
 
 ---

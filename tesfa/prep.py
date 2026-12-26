@@ -11,6 +11,19 @@ from .knowledge import KnowledgeBase, select_for_conversation
 from .llm import ChatModel, ModelUnavailable, chat_json
 
 
+def language_line(scenario: dict) -> str:
+    """The language rule for the prep sheet. English is named too: a job in Rijeka or a CV with Croatian
+    words once made the model write the whole sheet in Croatian, although English was chosen."""
+    lang = scenario.get("language") or "en"
+    if lang == "en":
+        return "Write every text value in English, even if the job, the company or the CV is in another country."
+    line = languages.rule(lang, "every text value (keep the JSON keys in English)")
+    if scenario.get("kind") != "custom":
+        line += (" Write the likely questions the way the interviewer will ask them: formally"
+                 + (" (Vi, Vas, Vam)" if lang == "hr" else " (Lei)")
+                 + ", as in a real interview. Address the user in the other parts informally.")
+    return line
+
 def build_prompt(scenario: dict, sources: str = "") -> str:
     context = ""
     if scenario.get("cv"):
@@ -39,11 +52,9 @@ Return ONLY JSON:
   "watch_out": ["<3 short warnings: things that would hurt in this context>"],
   "prepare_with": ["<2-4 concrete ways or tools to prepare, e.g. if the job ad suggests a coding interview: practise timed problems on a coding-practice site and explain your thinking out loud; no web links>"]}}
 
-In an interview in Croatian or Italian, write the likely questions the way the interviewer will ask them: formally
-(Croatian Vi, Vas, Vam; Italian Lei), as in a real interview. Address the user in the other parts informally.
+{language_line(scenario)}
 Base everything on the information given. Do not invent facts about the user: no results, numbers, methods or qualities
 that the CV or the situation does not state. The user must be able to say every talking point truthfully.
-{languages.rule(scenario.get("language"), "every text value (keep the JSON keys in English)")}
 {languages.PLAIN}
 Where they fit, follow these COACHING SOURCES (course slides and official career guides):
 {sources or "(none)"}"""
