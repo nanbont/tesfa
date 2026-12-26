@@ -12,6 +12,8 @@ CLOSE_NOTE = (f"(Note from the system, not from the user: time is up. Do not ask
               f"Thank the user and close the conversation in one sentence, then write {END_TOKEN}.)")
 
 
+ACKNOWLEDGE = {"en": "Thank you.", "hr": "Hvala.", "it": "Grazie."}
+
 ORDINALS = {
     "en": ["First question", "Second question", "Third question", "Fourth question", "Fifth question", "Sixth question"],
     "hr": ["Prvo pitanje", "Drugo pitanje", "Treće pitanje", "Četvrto pitanje", "Peto pitanje", "Šesto pitanje"],
@@ -34,6 +36,34 @@ def main_questions(scenario: dict) -> list[str]:
     into "Do I still have a question for you?" in Croatian)."""
     local = (scenario.get("questions_local") or {}).get(scenario.get("language", "en"))
     return local if local and len(local) == len(scenario["questions"]) else scenario["questions"]
+
+
+_FILLER_WORDS = set("""a an the and or but to of in on at for with about me you your yours i my we our us is are was were be
+do did does what which who how when where why that this it its can could would will tell time please so then
+ti te se je su da li u na za s sa o od do mi vi vas vam vaš što kako kada gdje koji koja koje
+il lo la le gli un una di da del della in su per con mi lei suo sua che come quando dove quale""".split())
+
+
+def _content_words(text: str) -> set[str]:
+    """The words that carry the meaning of a question, cut to five letters so small changes still match."""
+    return {w[:5] for w in re.findall(r"[^\W\d_]+", text.lower()) if len(w) > 2 and w not in _FILLER_WORDS}
+
+
+def asks_main_point(reply: str, scenario: dict) -> int | None:
+    """Which main point the reply asks (index), or None if it asks something else, such as a follow-up.
+
+    The interviewer adapts the wording to the CV, so a point counts as asked when the last sentences of
+    the reply contain at least half of the point's meaningful words."""
+    tail = " ".join(re.split(r"(?<=[.!?])\s+", reply.strip())[-2:])
+    said = _content_words(tail)
+    best, best_share = None, 0.0
+    for wording in (scenario["questions"], main_questions(scenario)):
+        for i, q in enumerate(wording):
+            words = _content_words(q)
+            share = len(words & said) / len(words) if words else 0.0
+            if share > best_share:
+                best, best_share = i, share
+    return best if best_share >= 0.5 else None
 
 
 def speak_only(scenario: dict) -> str:
@@ -182,6 +212,7 @@ class Partner:
         self.model = model
         self.messages = [{"role": "system", "content": build_system_prompt(scenario)}]
         self.finished = False
+        self.asked: set[int] = set()  # main points the partner has asked so far
 
     def start(self) -> str:
         """Open with a short greeting and the first point."""
@@ -198,10 +229,21 @@ class Partner:
             opening = "(The user has joined. Greet them briefly and start.)"
         self.messages.append({"role": "user", "content": opening})
         try:
-            return self._reply()
+            reply = self._reply()
         except Exception:
             self.messages.pop()
             raise
+        self._note_main_point(reply)
+        return reply
+
+    def _note_main_point(self, reply: str) -> None:
+        k = asks_main_point(reply, self.scenario)
+        if k is not None:
+            self.asked.add(k)
+
+    def _guarded(self) -> bool:
+        """Interview types with follow-ups: the app makes sure follow-ups never push a main point out."""
+        return self.scenario.get("kind") != "custom" and self.scenario.get("follow_ups", True)
 
     def answer(self, text: str) -> str:
         if self.finished:
@@ -222,6 +264,15 @@ class Partner:
                     f"followed by exactly this question, in the language of the conversation: \"{nxt}\")")
         else:
             note = None
+        n_main = len(self.scenario["questions"])
+        open_points = [i for i in range(n_main) if i not in self.asked]
+        forced = None
+        if self._guarded() and not closing and open_points and left <= len(open_points):
+            # Only enough questions left for the main points: the next one must be asked now.
+            forced = open_points[0]
+            note = ("(Note from the system, not from the user: do not ask a follow-up now. Say one short sentence "
+                    "if you like, then ask this main point, adapted to the CV and the job ad if it helps: "
+                    f"\"{main_questions(self.scenario)[forced]}\")")
         note = note or (CLOSE_NOTE if closing else (
             f"(Note from the system, not from the user: you may ask {left} more question(s) in this conversation, "
             "follow-ups included. Every main point you have not asked yet must still be asked, so if the questions "
@@ -242,6 +293,15 @@ class Partner:
                 # The model asked something else (for example a follow-up): use the next question as written.
                 reply = f"{question_label(self.answers_given(), len(self.scenario['questions']))}: {nxt}"
                 self.messages[-1]["content"] = reply
+        if self._guarded() and not closing:
+            k = asks_main_point(reply, self.scenario)
+            if forced is not None and k is None:
+                # The model asked a follow-up anyway: the main point is asked as written instead.
+                reply = f"{ACKNOWLEDGE.get(self.scenario.get('language', 'en'), ACKNOWLEDGE['en'])} {main_questions(self.scenario)[forced]}"
+                self.messages[-1]["content"] = reply
+                k = forced
+            if k is not None:
+                self.asked.add(k)
         if closing:
             if not self.finished:
                 # The model asked something instead of closing (a question or a request like

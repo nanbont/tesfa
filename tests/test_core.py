@@ -230,8 +230,7 @@ def test_an_ending_without_a_goodbye_gets_one():
     from tesfa.partner import says_goodbye
     s = load_interviews()["hr_screening"]
     n = len(s["questions"])
-    replies = ["Hello."] + ["Why this company?", "What did you build last year?", "How do you handle stress?",
-                            "When could you start working with us?", "What salary do you expect?"][:n - 1] + [
+    replies = ["Hello. Tell me about yourself."] + s["questions"][1:n] + [
         "We offer a hybrid model, three days in the office. [END]"]
     p = Partner(s, ChatModel(MOCK, mock_replies=replies))
     p.start()
@@ -244,15 +243,14 @@ def test_an_ending_without_a_goodbye_gets_one():
 def test_a_question_repeated_even_after_the_note_is_never_shown_twice():
     s = load_interviews()["hr_screening"]
     n = len(s["questions"])
-    asked = ["Why this company?", "What did you build last year?", "How do you handle stress?",
-             "When could you start working with us?", "What salary do you expect?"][:n - 1]
-    again = "Understood. What did you build last year?"
-    replies = ["Hello."] + asked + [again, again]
+    asked = s["questions"][1:n]
+    again = "Understood. " + s["questions"][2]
+    replies = ["Hello. Tell me about yourself."] + asked + [again, again]
     p = Partner(s, ChatModel(MOCK, mock_replies=replies))
     p.start()
     for _ in range(n):
         last = p.answer("An answer.")
-    assert "build last year" not in last  # every main point had an answer, so it closes instead
+    assert s["questions"][2] not in last  # every main point had an answer, so it closes instead
     assert p.finished and "Thank you" in last
 
 
@@ -332,3 +330,29 @@ def test_question_numbers_are_not_said():
     scenario = {"partner": {"name": "Marco", "role": "a recruiter", "mood": "direct"}, "title": "HR", "goal": "g",
                 "questions": ["Tell me about yourself.", "Why this job?"], "rubric": []}
     assert "1. Tell me" not in build_system_prompt(scenario) and "- Tell me about yourself." in build_system_prompt(scenario)
+
+
+def test_follow_ups_never_push_a_main_point_out():
+    """Ana once asked three follow-ups in a row; the app now makes sure every main point is asked."""
+    from tesfa.partner import asks_main_point
+    s = load_interviews()["behavioural"]
+    q = s["questions"]
+    follow = ["Can you tell me more about that?", "What tools did you use?", "And what was the result?",
+              "Who else was involved?", "How long did it take?", "Why was that hard?"]
+    replies = ["Hi Nanbon. " + q[0]] + follow + ["Thank you, that is all. [END]"] * 4
+    p = Partner(s, ChatModel(MOCK, mock_replies=replies))
+    p.start()
+    said = []
+    while not p.finished:
+        said.append(p.answer("A short answer."))
+    asked = {asks_main_point(x, s) for x in said} - {None}
+    assert asked >= {1, 2, 3}  # every main point after the first was still asked
+    assert sum(asks_main_point(x, s) is None for x in said[:-1]) <= 2  # at most two follow-ups
+
+
+def test_main_point_is_recognised_in_adapted_wording():
+    from tesfa.partner import asks_main_point
+    s = load_interviews()["hr_screening"]
+    assert asks_main_point("Got it. What experience do you have with the main skills in the job ad, like Python and SQL?", s) == 2
+    assert asks_main_point("Thanks. Recite mi nešto o sebi.", {**s, "language": "hr"}) == 0
+    assert asks_main_point("Can you tell me more about the project?", s) is None
