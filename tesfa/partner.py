@@ -48,7 +48,7 @@ def speak_only(scenario: dict) -> str:
 
 def build_system_prompt(scenario: dict) -> str:
     p = scenario["partner"]
-    points = "\n".join(f"{i}. {q}" for i, q in enumerate(main_questions(scenario), 1))
+    points = "\n".join(f"- {q}" for q in main_questions(scenario))  # no numbers: a model may read them aloud
     if scenario.get("follow_ups", True):
         follow = "If an answer is vague or misses the point, ask ONE short follow-up before moving on."
     else:
@@ -93,7 +93,7 @@ Main points to cover, in this order:
 Rules:
 - Stay in your role for the whole conversation. You are not a coach.
 - One point at a time. Keep each turn short, like real speech (1-3 sentences).
-- Say only what you would say out loud: one question at a time, no notes, alternatives or stage directions in brackets.
+- Say only what you would say out loud: one question at a time, no question numbers, no notes, alternatives or stage directions in brackets.
 - Talk like a real person, in plain words. Do not use long dashes (— or –) or buzzwords.
 - {follow} Ask at most {MAX_FOLLOW_UPS} follow-ups in the whole conversation.
 - {tailor}
@@ -113,8 +113,13 @@ _STAGE_NOTE = re.compile(
     re.I | re.M)
 
 
+# A list number at the start of a sentence ("2. Why do you want this job?"). A real interviewer
+# does not say the number of a question, so it is removed.
+_LIST_NUMBER = re.compile(r"(?:(?<=^)|(?<=[.!?:]\s))\s*\d{1,2}[.)]\s+(?=[^\W\d])", re.M)
+
+
 def without_stage_notes(text: str) -> str:
-    cleaned = _STAGE_NOTE.sub("", text)
+    cleaned = _LIST_NUMBER.sub("", _STAGE_NOTE.sub("", text))
     return re.sub(r"[ \t]{2,}", " ", re.sub(r"\n\s*\n+", "\n", cleaned)).strip() or text.strip()
 
 
