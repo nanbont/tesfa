@@ -202,8 +202,8 @@ details.t-more p {margin-top:6px !important;}
 [class*="st-key-area_"]:hover {box-shadow:0 12px 26px -18px rgba(14,21,38,.35); transform:translateY(-2px);}
 [class*="st-key-area_"][class*="_on"] {border-color:var(--blue) !important; box-shadow:0 0 0 2px #E7ECFF;}
 [class*="st-key-area_"] .ic {width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:8px;}
-[class*="st-key-area_"] h5 {margin:0 0 4px; font-size:15.5px; line-height:1.25; min-height:48px;}
-[class*="st-key-area_"] p {color:#4F586E; margin:0 0 8px; font-size:12.8px; line-height:1.45; min-height:92px;}
+[class*="st-key-area_"] .an {margin:0 0 4px; font-size:15.5px; font-weight:700; line-height:1.25; height:40px; overflow:hidden; color:var(--ink, #0E1526);}
+[class*="st-key-area_"] .ad {color:#4F586E; margin:0 0 10px; font-size:12.8px; line-height:1.45; height:93px; overflow:hidden;}
 [class*="st-key-area_"] .stButton p {color:inherit; margin:0; min-height:0; font-size:13px; line-height:inherit;}
 .st-key-coach_answer {background:#fff; border-radius:18px !important;}
 .t-passage {background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin:8px 0;}
@@ -800,8 +800,8 @@ def coach_area_cards():
         n = len(guide.passages_in(KB, a["id"]))
         chosen = st.session_state.get("coach_area") == a["id"]
         with col.container(key=f"area_{a['id']}{'_on' if chosen else ''}"):
-            st.markdown(f"<div class='ic' style='background:{a['bg']}'>{a['icon']}</div><h5>{esc(names[a['id']][0])}</h5>"
-                        f"<p>{esc(names[a['id']][1])}</p><span class='t-tag grey'>{esc(U('passages_n', n=n))}</span>",
+            st.markdown(f"<div class='ic' style='background:{a['bg']}'>{a['icon']}</div><div class='an'>{esc(names[a['id']][0])}</div>"
+                        f"<div class='ad'>{esc(names[a['id']][1])}</div><span class='t-tag grey'>{esc(U('passages_n', n=n))}</span>",
                         unsafe_allow_html=True)
             st.button(U("examples_for"), key=f"open_{a['id']}", use_container_width=True,
                       type="primary" if chosen else "secondary",
