@@ -9,6 +9,8 @@ TEXT = {
     "en": {
         "tap_to_hear": "Tap to hear {name}",
         "press_to_answer": "Press to answer",
+        "time_left": "left for this answer",
+        "time_up": "Time is up. Finish your sentence and send your answer.",
         "mic_blocked": "Tesfa cannot use your microphone. Allow it in the browser, or type your answer.",
         "steps": ["Your details", "Prep sheet", "Interview", "Report card"],
         "prep_sub": "Before you talk to {name}: read the context, then the plan.",
@@ -50,6 +52,8 @@ TEXT = {
     "hr": {
         "tap_to_hear": "Dodirni i poslušaj ({name})",
         "press_to_answer": "Pritisni za odgovor",
+        "time_left": "preostalo za ovaj odgovor",
+        "time_up": "Vrijeme je isteklo. Završi rečenicu i pošalji odgovor.",
         "mic_blocked": "Tesfa ne može koristiti tvoj mikrofon. Dopusti ga u pregledniku ili upiši odgovor.",
         "steps": ["Tvoji podaci", "Priprema", "Razgovor", "Izvještaj"],
         "prep_sub": "Prije razgovora najprije pročitaj kontekst, a zatim plan.",
@@ -90,6 +94,8 @@ TEXT = {
     "it": {
         "tap_to_hear": "Tocca per ascoltare {name}",
         "press_to_answer": "Premi per rispondere",
+        "time_left": "rimasti per questa risposta",
+        "time_up": "Il tempo è scaduto. Finisci la frase e invia la risposta.",
         "mic_blocked": "Tesfa non può usare il tuo microfono. Consentilo nel browser o scrivi la risposta.",
         "steps": ["I tuoi dati", "Preparazione", "Colloquio", "Valutazione"],
         "prep_sub": "Prima di parlare con {name}: leggi il contesto, poi il piano.",

@@ -92,6 +92,18 @@ def transcribe_whisper(wav_bytes: bytes, lang: str = "en", hints: str = "", time
     return (getattr(result, "text", "") or "").strip()
 
 
+def looks_garbled(text: str, lang: str = "en") -> bool:
+    """True if an English answer came back in letters English does not use (for example "Thú rætti hverju").
+    Whisper sometimes turns unclear speech into words of another language; such a text is not sent."""
+    if lang != "en":
+        return False  # Croatian and Italian use accented letters themselves
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    odd = sum(1 for c in letters if ord(c) > 127)
+    return odd / len(letters) > 0.04 or any(c in text for c in "þðæøÞÐÆØ")
+
+
 def transcribe(wav_bytes: bytes, model: ChatModel | None = None, lang: str = "en", hints: str = "") -> str:
     """Turn a recorded answer into text: Whisper first, then Gemini. Raises ModelUnavailable if all fail."""
     if model is None and whisper_ready():

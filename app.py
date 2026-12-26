@@ -13,6 +13,7 @@ import os
 import time
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 try:  # read keys from a local .env file if python-dotenv is installed
     from dotenv import load_dotenv
@@ -660,6 +661,40 @@ def reveal(text: str, seconds: float) -> str:
     return " ".join(f"<span class='t-w' style='animation-delay:{i * step:.2f}s'>{esc(w)}</span>" for i, w in enumerate(words))
 
 
+LISTEN_SECONDS = 8  # time to hear the question before the answer time starts
+
+
+def answer_timer(question: int, seconds: int, lang: str | None):
+    """A countdown for each answer, as on real one-way interview platforms. It only shows the time;
+    the answer is never cut off. The end time is kept on the server, so a rerun does not restart it."""
+    if st.session_state.get("timer_q") != question:
+        st.session_state.timer_q = question
+        st.session_state.timer_end = time.time() + LISTEN_SECONDS + seconds
+    end_ms = int(st.session_state.timer_end * 1000)
+    components.html(f"""
+<div id="t" style="font-family:'Source Sans 3',sans-serif;font-size:15px;color:#0E1526;display:flex;align-items:center;gap:10px">
+  <b id="n" style="font-variant-numeric:tabular-nums;font-size:18px">--:--</b><span id="l">{html.escape(t(lang, "time_left"))}</span>
+  <div style="flex:1;height:6px;background:#E4E7EF;border-radius:3px;overflow:hidden"><div id="b" style="height:6px;width:100%;background:#3157F6"></div></div>
+</div>
+<script>
+const end = {end_ms}, total = {seconds * 1000};
+function tick() {{
+  const left = Math.max(0, end - Date.now());
+  const s = Math.ceil(Math.min(left, total) / 1000), m = Math.floor(s / 60);  // full time while the question is heard
+  document.getElementById("n").textContent = m + ":" + String(s % 60).padStart(2, "0");
+  const bar = document.getElementById("b");
+  bar.style.width = Math.min(100, left / total * 100) + "%";
+  if (left <= 15000) {{ bar.style.background = "#D64545"; document.getElementById("n").style.color = "#D64545"; }}
+  if (left <= 0) {{
+    document.getElementById("t").innerHTML = '<b style="color:#D64545">{html.escape(t(lang, "time_up"))}</b>';
+    return;
+  }}
+  setTimeout(tick, 250);
+}}
+tick();
+</script>""", height=34)
+
+
 def answer_box():
     """Answer by voice (mic, then ✓ to send or ✕ to cancel) or by typing."""
     s, partner = st.session_state.scenario, st.session_state.partner
@@ -667,6 +702,8 @@ def answer_box():
     name = shown(s)[1]
     turns = partner.transcript()
     answer, secs = None, 0.0
+    if s.get("answer_seconds"):
+        answer_timer(len(turns), int(s["answer_seconds"]), L)
     if VOICE_IN:
         rec = record(key=f"rec_{len(turns)}_{st.session_state.mic_round}", lang=languages.get(s.get("language"))["speech"],
                      words={"hint": t(L, "press_to_answer"), "blocked": t(L, "mic_blocked")})
@@ -684,6 +721,9 @@ def answer_box():
                                       voice.hint_words(s.get("cv", ""), s.get("job_ad", "")),
                                       message=t(L, "not_heard"))
                 log.info("voice in (%.1f s of audio) took %.2f s", secs, time.monotonic() - t0)
+                if ok and text and voice.looks_garbled(text, s.get("language") or "en"):
+                    log.warning("voice in looked garbled and was not sent: %s", text[:80])
+                    ok, text = True, ""
                 if not (ok and text) and len(heard.split()) >= 2:
                     ok, text = True, heard  # the model failed, but the browser heard something: use it
             if ok and text:
