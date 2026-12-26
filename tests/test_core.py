@@ -319,3 +319,16 @@ def test_stage_notes_are_removed():
     assert without_stage_notes("If yes: what did you build?\nTell me more.") == "Tell me more."
     kept = "Thank you (Vi) for coming. What do you know about us?"
     assert without_stage_notes(kept) == kept
+
+
+def test_question_numbers_are_not_said():
+    from tesfa.partner import without_stage_notes, build_system_prompt
+    assert without_stage_notes("Hi Nanbon, thanks for joining. Let's get started. 1. Tell me about yourself.") == \
+        "Hi Nanbon, thanks for joining. Let's get started. Tell me about yourself."
+    assert without_stage_notes("Got it. 5. Do you have any questions for me?") == "Got it. Do you have any questions for me?"
+    assert without_stage_notes("2. Why do you want this job?") == "Why do you want this job?"
+    kept = "It is 20 hours a week. We pay 1.5 times for overtime."
+    assert without_stage_notes(kept) == kept
+    scenario = {"partner": {"name": "Marco", "role": "a recruiter", "mood": "direct"}, "title": "HR", "goal": "g",
+                "questions": ["Tell me about yourself.", "Why this job?"], "rubric": []}
+    assert "1. Tell me" not in build_system_prompt(scenario) and "- Tell me about yourself." in build_system_prompt(scenario)
