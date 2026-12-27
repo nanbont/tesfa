@@ -67,7 +67,7 @@ def tokenize(text: str) -> list[str]:
 
 MIN_SCORE = 4.0  # BM25: below this, a passage is only loosely related to the question
 # Meaning search: cosine similarity at which a passage counts as related. Check it with evaluation/retrieval.py.
-MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.62"))  # test: related 0.65-0.82, off-topic 0.47-0.58
+MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.62"))  # first test: related 0.64-0.82, off-topic 0.47-0.58
 RRF_K = 60  # standard constant for reciprocal rank fusion
 
 
