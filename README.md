@@ -10,7 +10,7 @@ with feedback that quotes your own words and names its source.
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
 [![Live app](https://img.shields.io/badge/Try%20it%20online-tesfa--interview.streamlit.app-1B365D?style=for-the-badge)](https://tesfa-interview.streamlit.app)
-[![Documentation](https://img.shields.io/badge/Documentation-PDF-C9A227?style=for-the-badge)](docs/Tesfa_Project_Documentation.pdf)
+[![Seminar paper](https://img.shields.io/badge/Seminar_paper-PDF-C9A227?style=for-the-badge)](docs/Tesfa_Seminar_Paper.pdf)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
@@ -225,7 +225,7 @@ The eight outside testers answered an anonymous [feedback form](https://docs.goo
 | `scenarios/*.json` | The four interview types: interviewer, questions and rubric |
 | `evaluation/` | Plan, frozen test sets, human ratings, scripts and results |
 | `tests/` | 152 automatic tests |
-| `docs/` | The project documentation and the images of this page |
+| `docs/` | The seminar paper, the knowledge base and the images of this page |
 
 ---
 
