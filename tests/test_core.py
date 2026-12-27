@@ -41,6 +41,7 @@ def test_cv_and_job_ad_reach_the_partner():
     s = with_context(INTERVIEWS["hr_screening"], examples.EXAMPLE_CV, examples.EXAMPLE_JOB_AD)
     prompt = build_system_prompt(s)
     assert "Lena Horvat" in prompt and "Adria Apps" in prompt
+    assert "Never invent a name" in prompt  # names only from the user, the CV, the job ad or the situation
 
 
 def test_one_way_interview_has_no_follow_ups():
@@ -356,3 +357,4 @@ def test_main_point_is_recognised_in_adapted_wording():
     assert asks_main_point("Got it. What experience do you have with the main skills in the job ad, like Python and SQL?", s) == 2
     assert asks_main_point("Thanks. Recite mi nešto o sebi.", {**s, "language": "hr"}) == 0
     assert asks_main_point("Can you tell me more about the project?", s) is None
+
