@@ -31,7 +31,7 @@ with feedback that quotes your own words and names its source.
   </tr>
 </table>
 
-🧑‍⚖️ **0.86 · 0.82** judge agreement with two human raters &nbsp;│&nbsp; ✅ **98%** coach answers from a correct source &nbsp;│&nbsp; 🎯 **6/6** held-out questions &nbsp;│&nbsp; ⭐ **4.5/5** usefulness from 8 testers
+🧑‍⚖️ **0.86 · 0.82** judge agreement with two human raters &nbsp;│&nbsp; ✅ **98%** coach questions with a correct source found &nbsp;│&nbsp; 🎯 **6/6** held-out questions &nbsp;│&nbsp; ⭐ **4.5/5** usefulness from 8 testers
 
 <sub>Every number has its test data and a 95% interval in <a href="#results">Results</a>, including the less good ones.</sub>
 
@@ -123,7 +123,7 @@ Every main result is measured on test data committed before the test was run. Th
 | Is it consistent? | **75%** of scores identical over three runs | 65–83% |
 | Is it fair to second-language speakers? | fluent minus second-language: **+0.02** on a 1–5 scale; no tip about grammar or fluency | −0.10 to +0.15 |
 | Does semantic search find the right passage? | **93%** of 30 questions in three languages on all 103 passages, against 37% for keyword search | 79–98% · 22–54% |
-| Does the coach answer from a correct source? | **78 of 80** questions in three languages | 91–99% |
+| Does the coach find a correct source? | **78 of 80** questions in three languages | 91–99% |
 | Does it refuse off-topic questions? | **15 of 15** | 80–100% |
 | Does it work on questions I did not write? | **6 of 6** held-out questions from three students, **2 of 2** off-topic refused, after fixing a bug this test found | 61–100% |
 | Do people find it useful? | 8 outside testers: usefulness **4.5**, ease of use **4.6** out of 5 | descriptive |
