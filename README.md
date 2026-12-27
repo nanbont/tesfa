@@ -126,7 +126,7 @@ Every main result is measured on test data committed before the test was run. Th
 | Does it work on questions I did not write? | **6 of 6** held-out questions from three students, **2 of 2** off-topic refused, after fixing a bug this test found | 61–100% |
 | Do people find it useful? | 8 outside testers: usefulness **4.5**, ease of use **4.6** out of 5 | descriptive |
 
-> The judge scores higher than the human raters (mean 3.03 against 2.68 and 2.44). This and the open fairness point are discussed in section 5.15 of the documentation.
+> The judge scores higher than the human raters (mean 3.02 against 2.68 and 2.44). This and the open fairness point are discussed in section 5.15 of the seminar paper.
 
 ---
 
@@ -205,7 +205,7 @@ python evaluation/retrieval.py         # the retrieval test, needs a Gemini key
 python evaluation/run_judge.py         # judge the frozen test set again, needs a Nebius key
 ```
 
-The eight outside testers answered an anonymous [feedback form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform); their answers are summarised in section 5.15.10 of the documentation.
+The eight outside testers answered an anonymous [feedback form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform); their answers are summarised in section 5.15.10 of the seminar paper.
 
 ---
 
