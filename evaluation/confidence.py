@@ -1,4 +1,4 @@
-"""95% confidence intervals for the main results in the project documentation.
+"""95% confidence intervals for the main results in the seminar paper.
 
 Shares (for example 78 of 80 questions) get a Wilson interval. The agreement of the judge with
 each rater and the fairness difference get a bootstrap interval: the 24 answers (or the 12 pairs)

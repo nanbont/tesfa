@@ -10,7 +10,9 @@ with feedback that quotes your own words and names its source.
 *Tesfa (ተስፋ) means "hope" in Amharic.*
 
 [![Live app](https://img.shields.io/badge/Try%20it%20online-tesfa--interview.streamlit.app-1B365D?style=for-the-badge)](https://tesfa-interview.streamlit.app)
-[![Documentation](https://img.shields.io/badge/Documentation-PDF-C9A227?style=for-the-badge)](docs/Tesfa_Project_Documentation.pdf)
+[![Seminar paper](https://img.shields.io/badge/Seminar_paper-PDF-C9A227?style=for-the-badge)](docs/Tesfa_Seminar_Paper.pdf)
+[![Demo video 1](https://img.shields.io/badge/Demo_video_1-with_voice-CC0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/ql80m7SLBB4)
+[![Demo video 2](https://img.shields.io/badge/Demo_video_2-with_captions-CC0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/QJd5P6zmqdo)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
@@ -126,7 +128,7 @@ Every main result is measured on test data committed before the test was run. Th
 | Does it work on questions I did not write? | **6 of 6** held-out questions from three students, **2 of 2** off-topic refused, after fixing a bug this test found | 61–100% |
 | Do people find it useful? | 8 outside testers: usefulness **4.5**, ease of use **4.6** out of 5 | descriptive |
 
-> The judge scores higher than the human raters (mean 3.03 against 2.68 and 2.44). This and the open fairness point are discussed in section 5.15 of the documentation.
+> The judge scores higher than the human raters (mean 3.02 against 2.68 and 2.44). This and the open fairness point are discussed in section 5.15 of the seminar paper.
 
 ---
 
@@ -205,7 +207,7 @@ python evaluation/retrieval.py         # the retrieval test, needs a Gemini key
 python evaluation/run_judge.py         # judge the frozen test set again, needs a Nebius key
 ```
 
-The eight outside testers answered an anonymous [feedback form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform); their answers are summarised in section 5.15.10 of the documentation.
+The eight outside testers answered an anonymous [feedback form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform); their answers are summarised in section 5.15.10 of the seminar paper.
 
 ---
 
@@ -225,7 +227,7 @@ The eight outside testers answered an anonymous [feedback form](https://docs.goo
 | `scenarios/*.json` | The four interview types: interviewer, questions and rubric |
 | `evaluation/` | Plan, frozen test sets, human ratings, scripts and results |
 | `tests/` | 152 automatic tests |
-| `docs/` | The project documentation and the images of this page |
+| `docs/` | The seminar paper, the knowledge base and the images of this page |
 
 ---
 

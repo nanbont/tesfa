@@ -832,7 +832,8 @@ def page_feedback():
     angle = avg / 5 * 360
     st.markdown(f"""<div class='t-report'>
       <div><div class='t-dial' style='background:conic-gradient(var(--blue) {angle:.0f}deg, #E6E9F2 0)'>
-        <div><b>{avg:.1f}</b><span>{t(L, 'out_of_5')}</span>{change}</div></div></div>
+        <div><b>{avg:.1f}</b><span>{t(L, 'out_of_5')}</span></div></div>
+        <div style='text-align:center;font-size:13px;margin:10px auto 0;max-width:200px'>{change}</div></div>
       <div>{rows}<div style='font-size:12.5px;color:var(--muted)'>{t(L, 'rubric_note')} {t(L, 'grey') + ' ' if prev else ''}
         {t(L, 'not_scored')}</div></div></div>""", unsafe_allow_html=True)
     st.write("")
