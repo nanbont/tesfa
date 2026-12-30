@@ -81,7 +81,7 @@ def main():
                         ("Retrieval, final 103 passages: keyword search, correct passage in top 3", 11, 30),
                         ("Retrieval, first 37 passages: meaning search, correct passage in top 3", 29, 30),
                         ("Retrieval, first 37 passages: keyword search, correct passage in top 3", 13, 30),
-                        ("Coach: answered from a correct source", 78, 80),
+                        ("Coach: correct source found", 78, 80),
                         ("Coach: off-topic questions refused", 15, 15)]:
         lo, hi = wilson(k, n)
         lines.append(f"| {label} | {k}/{n} ({k / n:.0%}) | {lo:.0%} to {hi:.0%} | Wilson |")

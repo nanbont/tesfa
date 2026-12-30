@@ -53,9 +53,10 @@ with feedback that quotes your own words and names its source.
 ፯ · 🚀 [Run it yourself](#run)  
 ፰ · 🔁 [Reproduce the results](#reproduce)  
 ፱ · 🗂️ [Project structure](#structure)  
-፲ · ⚠️ [Limitations](#limits)  
+፲ · 📄 [The seminar paper and this repository](#paper)  
+፲፩ · ⚠️ [Limitations](#limits)  
 
-<sub>The numbers are Ge'ez numerals (፩ = 1, ፲ = 10), from the same script as Tesfa's name.</sub>
+<sub>The numbers are Ge'ez numerals (፩ = 1, ፲ = 10, ፲፩ = 11), from the same script as Tesfa's name.</sub>
 
 ---
 
@@ -234,14 +235,37 @@ The eight outside testers answered an anonymous [feedback form](https://docs.goo
 
 ---
 
+<a id="paper"></a>
+
+## ፲ · 📄 The seminar paper and this repository
+
+The full seminar paper is in [docs/Tesfa_Seminar_Paper.pdf](docs/Tesfa_Seminar_Paper.pdf) (Word version: [docs/Tesfa_Seminar_Paper.docx](docs/Tesfa_Seminar_Paper.docx)). This table shows where each chapter can be found in the code and on this page.
+
+| Paper chapter | In this repository |
+|---|---|
+| 1. Introduction | [Why I built this](#why) |
+| 2. Chatbot functionalities | [What Tesfa does](#what), [Try these](#try), `scenarios/*.json` |
+| 3. Data sources | [The knowledge base](#kb), `knowledge/kb.json`, `scenarios/*.json` |
+| 4. Architecture and logic | [How it works](#how), `app.py`, `tesfa/partner.py`, `tesfa/judge.py`, `tesfa/knowledge.py`, `tesfa/vectors.py`, `tesfa/llm.py`, `tesfa/voice.py` |
+| 5.1–5.14 Building the chatbot | The commit and pull request history of this repository |
+| 5.15 Testing the solution | [Results](#results), [Reproduce the results](#reproduce), `evaluation/`, `tests/` |
+| 6. Conclusion | [Limitations](#limits) |
+| Appendix A. How to run Tesfa | [Run it yourself](#run) |
+| Appendix B. The knowledge base | `knowledge/kb.json`, [docs/Tesfa_Knowledge_Base.pdf](docs/Tesfa_Knowledge_Base.pdf) |
+| Appendix C. The rubrics | `scenarios/*.json` |
+| Appendix D. Examples from the test set | `evaluation/frozen/answers.json` |
+| Appendix E. The tester form | [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSdYOGivvCsIqdjFhgtF0iJWQNO7GeFKAfSmp7zcVOnvIgY-1Q/viewform) |
+
+---
+
 <a id="limits"></a>
 
-## ፲ · ⚠️ Limitations
+## ፲፩ · ⚠️ Limitations
 
 - The judge scores higher than the human raters, and the fairness test of its final version is too small to rule out a small advantage for fluent answers.
 - The test answers and most questions were written by me, the two raters are not recruiters, and the eight testers come from my own network, so the results are descriptive.
 - I wrote the passages from the sources myself; they are not approved by the course or the organisations.
-- The models run on programme credits and free keys, and the neural voices come from an unofficial free service; when it is busy, a backup voice speaks.
+- The models run on programme credits and free keys. The interviewer's voice uses the free plan of Azure Speech, with an unofficial free service and the browser's voice as backups; when a backup is used, the voice can sound different.
 - Speech to text keeps the words but not the tone of voice, so there is no feedback on delivery.
 - Tesfa is practice feedback, not a hiring decision. It does not store the CV, the job ad or the audio; they are only sent to the model services above to produce the replies.
 
