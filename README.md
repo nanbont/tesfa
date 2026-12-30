@@ -14,6 +14,8 @@ with feedback that quotes your own words and names its source.
 [![Demo video 1](https://img.shields.io/badge/Demo_video_1-with_voice-CC0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/qI80m7SLBB4)
 [![Demo video 2](https://img.shields.io/badge/Demo_video_2-with_captions-CC0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/QJd5P6zmqdo)
 
+> If the live app has been asleep, click **"Yes, get this app back up"** and wait about a minute. The free hosting puts it to sleep when nobody has used it for a while.
+
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
 ![ChromaDB](https://img.shields.io/badge/search-ChromaDB%20%2B%20BM25-6E40C9)
