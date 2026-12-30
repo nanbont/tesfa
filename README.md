@@ -11,6 +11,7 @@ with feedback that quotes your own words and names its source.
 
 [![Live app](https://img.shields.io/badge/Try%20it%20online-tesfa--interview.streamlit.app-1B365D?style=for-the-badge)](https://tesfa-interview.streamlit.app)
 [![Seminar paper](https://img.shields.io/badge/Seminar_paper-PDF-C9A227?style=for-the-badge)](docs/Tesfa_Seminar_Paper.pdf)
+[![Word version](https://img.shields.io/badge/Seminar_paper-Word-2B579A?style=for-the-badge)](docs/Tesfa_Seminar_Paper.docx)
 [![Demo video 1](https://img.shields.io/badge/Demo_video_1-with_voice-CC0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/qI80m7SLBB4)
 [![Demo video 2](https://img.shields.io/badge/Demo_video_2-with_captions-CC0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/QJd5P6zmqdo)
 
