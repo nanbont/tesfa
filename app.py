@@ -778,6 +778,9 @@ def finish():
                     message=t(s.get("language"), "fb_fail"))
     if not ok:
         return  # stay on the practice page with the conversation intact
+    # Ending early is fine for practice, but the report card should say what the score is based on.
+    fb["answers"] = sum(1 for turn in transcript if turn["speaker"] != "partner")
+    fb["ended_early"] = not partner.finished
     st.session_state.attempts.append(fb)
     avg = sum(x["score"] for x in fb["scores"]) / max(len(fb["scores"]), 1)
     st.session_state.setdefault("history", []).append({"title": s["title"], "avg": avg})
@@ -829,6 +832,8 @@ def page_feedback():
         summary = t(L, "summary", best=esc(named[best["criterion"]]), bs=best["score"],
                     worst=esc(named[worst["criterion"]]), ws=worst["score"])
     st.markdown(f"<div class='t-summary'>{summary}</div>", unsafe_allow_html=True)
+    if fb.get("ended_early"):
+        st.caption(t(L, "early_note", n=fb.get("answers", 0)))
     angle = avg / 5 * 360
     st.markdown(f"""<div class='t-report'>
       <div><div class='t-dial' style='background:conic-gradient(var(--blue) {angle:.0f}deg, #E6E9F2 0)'>
